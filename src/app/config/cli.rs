@@ -1,3 +1,4 @@
+use crate::source::custom::Location;
 use anyhow::{Context, Result};
 use clap::Parser;
 use ipnet::IpNet;
@@ -54,7 +55,7 @@ pub enum CliCommand {
     ListLanguages,
 
     /// Print third-party dependency licenses and exit.
-    /// Use 'licenses <dependency>' to view the full license text for a specific dependency.
+    /// Use `licenses <dependency>` to view the full license text for a specific dependency.
     Licenses {
         /// Show the full license text for a specific dependency.
         dependency: Option<String>,
@@ -73,17 +74,23 @@ pub struct CommonArgs {
     #[arg(short = 'i', visible_short_alias = 'b', long, env = "KOSHELF_LIBRARY_PATH", alias = "books-path", action = clap::ArgAction::Append)]
     pub library_path: Vec<PathBuf>,
 
-    /// Path to KOReader's docsettings folder (for users who store metadata separately). Requires --library-path. Mutually exclusive with --hashdocsettings-path.
+    /// Path to KOReader's docsettings folder (for users who store metadata separately). Requires --library-path. May be combined with --hashdocsettings-path; adjacent sidecars are also considered and newest valid metadata wins.
     #[arg(long, env = "KOSHELF_DOCSETTINGS_PATH")]
     pub docsettings_path: Option<PathBuf>,
 
-    /// Path to KOReader's hashdocsettings folder (for users who store metadata by hash). Requires --library-path. Mutually exclusive with --docsettings-path.
+    /// Path to KOReader's hashdocsettings folder (for users who store metadata by hash). Requires --library-path. May be combined with --docsettings-path; adjacent sidecars are also considered and newest valid metadata wins.
     #[arg(long, env = "KOSHELF_HASHDOCSETTINGS_PATH")]
     pub hashdocsettings_path: Option<PathBuf>,
 
-    /// Path to the statistics.sqlite3 file for additional reading stats (optional if library_path is provided)
-    #[arg(short, long, env = "KOSHELF_STATISTICS_DB")]
-    pub statistics_db: Option<PathBuf>,
+    /// KOReader's "Book metadata location" setting (`document_metadata_folder`):
+    /// doc, dir or hash. Defaults to doc, like KOReader.
+    #[arg(long, env = "KOSHELF_DOCUMENT_METADATA_FOLDER", value_enum)]
+    pub document_metadata_folder: Option<Location>,
+
+    /// Path to the statistics.sqlite3 file for additional reading stats (optional if library_path is provided).
+    /// Can be specified multiple times to merge stats from several devices.
+    #[arg(short, long, env = "KOSHELF_STATISTICS_DB", action = clap::ArgAction::Append)]
+    pub statistics_db: Vec<PathBuf>,
 
     /// Path to KOReader's collection.lua for the Collections view (optional).
     /// If omitted, KoShelf looks for `collection.lua` next to the statistics database.
@@ -97,6 +104,14 @@ pub struct CommonArgs {
     /// Include unread books (EPUBs without KoReader metadata) in the generated site
     #[arg(long, env = "KOSHELF_INCLUDE_UNREAD", default_value = "false")]
     pub include_unread: bool,
+
+    /// Preserve missing books as archives (requires persistent storage).
+    #[arg(long, env = "KOSHELF_ARCHIVE_ENABLED", default_value = "true", action = clap::ArgAction::Set)]
+    pub archive_enabled: bool,
+
+    /// Retired bundle retention: days, 0 for immediate deletion, or forever.
+    #[arg(long, env = "KOSHELF_ARCHIVE_RETENTION_DAYS", default_value = "30")]
+    pub archive_retention_days: crate::store::bundles::Retention,
 
     // ── Data ────────────────────────────────────────────────────
     /// Persistent runtime data directory for cache files (for example library.sqlite).
@@ -177,6 +192,15 @@ pub struct ServeArgs {
     /// Intended for local/desktop use; leave off for headless deployments.
     #[arg(long, env = "KOSHELF_OPEN", default_value = "false")]
     pub open: bool,
+    /// Address to bind. Use loopback when deployed behind a local reverse proxy.
+    #[arg(long, env = "KOSHELF_BIND_ADDRESS", default_value = "0.0.0.0")]
+    pub bind_address: std::net::IpAddr,
+
+    /// Peers allowed to assert X-KoShelf-User and X-Forwarded-Prefix.
+    /// Requires password auth for requests without an assertion. The proxy MUST
+    /// strip these headers from unauthenticated requests. Empty disables proxy auth.
+    #[arg(long, env = "KOSHELF_AUTH_PROXY_PEERS", value_delimiter = ',', action = clap::ArgAction::Append)]
+    pub auth_proxy_peers: Vec<String>,
 
     /// Enable password authentication.
     /// On first run, generates a random password and prints it to stderr.
@@ -186,6 +210,15 @@ pub struct ServeArgs {
     /// Enable metadata writeback (allows editing KoReader metadata via API).
     #[arg(long, env = "KOSHELF_ENABLE_WRITEBACK", default_value = "false")]
     pub enable_writeback: bool,
+
+    /// Enable library management (removing archived items from the library).
+    /// Does not touch ebooks or KOReader sidecars.
+    #[arg(
+        long,
+        env = "KOSHELF_ENABLE_LIBRARY_MANAGEMENT",
+        default_value = "false"
+    )]
+    pub enable_library_management: bool,
 
     /// Trusted reverse proxy IPs/CIDRs allowed to provide Forwarded/X-Forwarded-* headers.
     /// Repeat the flag or pass comma-separated values.
@@ -261,29 +294,39 @@ pub fn parse_trusted_proxy_nets(entries: &[String]) -> Result<Vec<IpNet>> {
         .collect()
 }
 
+fn validate_library_access(
+    path: &std::path::Path,
+    access: std::io::Result<()>,
+    archive_enabled: bool,
+) -> Result<()> {
+    if let Err(error) = access {
+        let message = crate::source::scanner::library_access_warning(path, &error);
+        if !archive_enabled || error.kind() == std::io::ErrorKind::NotADirectory {
+            anyhow::bail!("{message}");
+        }
+        log::warn!(
+            "{message} Continuing with saved records; books without readable sources will appear as archives."
+        );
+    }
+    Ok(())
+}
+
 impl CommonArgs {
     pub fn validate(&self) -> Result<()> {
-        if self.library_path.is_empty() && self.statistics_db.is_none() {
+        if self.library_path.is_empty() && self.statistics_db.is_empty() {
             anyhow::bail!("Either --library-path or --statistics-db (or both) must be provided");
         }
 
         for library_path in &self.library_path {
-            if !library_path.exists() {
-                anyhow::bail!("Library path does not exist: {:?}", library_path);
-            }
-            if !library_path.is_dir() {
-                anyhow::bail!("Library path is not a directory: {:?}", library_path);
-            }
+            validate_library_access(
+                library_path,
+                crate::source::scanner::library_root_metadata(library_path).map(|_| ()),
+                self.data_path.is_some() && self.archive_enabled,
+            )?;
         }
 
         if self.include_unread && self.library_path.is_empty() {
             anyhow::bail!("--include-unread can only be used when --library-path is provided");
-        }
-
-        if self.docsettings_path.is_some() && self.hashdocsettings_path.is_some() {
-            anyhow::bail!(
-                "--docsettings-path and --hashdocsettings-path are mutually exclusive. Please use only one."
-            );
         }
 
         if self.docsettings_path.is_some() && self.library_path.is_empty() {
@@ -298,37 +341,28 @@ impl CommonArgs {
             anyhow::bail!("--kobo-db requires --library-path to be provided");
         }
 
-        if let Some(ref docsettings_path) = self.docsettings_path {
-            if !docsettings_path.exists() {
-                anyhow::bail!("Docsettings path does not exist: {:?}", docsettings_path);
-            }
-            if !docsettings_path.is_dir() {
-                anyhow::bail!(
-                    "Docsettings path is not a directory: {:?}",
-                    docsettings_path
-                );
-            }
-        }
-
-        if let Some(ref hashdocsettings_path) = self.hashdocsettings_path {
-            if !hashdocsettings_path.exists() {
-                anyhow::bail!(
-                    "Hashdocsettings path does not exist: {:?}",
-                    hashdocsettings_path
-                );
-            }
-            if !hashdocsettings_path.is_dir() {
-                anyhow::bail!(
-                    "Hashdocsettings path is not a directory: {:?}",
-                    hashdocsettings_path
-                );
-            }
-        }
-
-        if let Some(ref stats_path) = self.statistics_db
-            && !stats_path.exists()
+        // Central metadata may be on a temporarily unavailable sync mount.
+        // Discovery diagnoses missing roots; the watcher retries them in serve mode.
+        for path in [&self.docsettings_path, &self.hashdocsettings_path]
+            .into_iter()
+            .flatten()
         {
-            anyhow::bail!("Statistics database does not exist: {:?}", stats_path);
+            if path.exists() && !path.is_dir() {
+                anyhow::bail!("Metadata path is not a directory: {:?}", path);
+            }
+        }
+
+        let mut seen_stats_dbs = std::collections::HashSet::new();
+        for stats_path in &self.statistics_db {
+            if !stats_path.exists() {
+                anyhow::bail!("Statistics database does not exist: {:?}", stats_path);
+            }
+            let canonical = stats_path
+                .canonicalize()
+                .unwrap_or_else(|_| stats_path.clone());
+            if !seen_stats_dbs.insert(canonical) {
+                anyhow::bail!("Statistics database supplied twice: {:?}", stats_path);
+            }
         }
 
         if let Some(ref collections_path) = self.collections_path
@@ -378,6 +412,10 @@ impl ServeArgs {
         }
 
         parse_trusted_proxy_nets(&self.trusted_proxies)?;
+        parse_trusted_proxy_nets(&self.auth_proxy_peers)?;
+        if !self.auth_proxy_peers.is_empty() && !self.enable_auth {
+            anyhow::bail!("--auth-proxy-peers requires --enable-auth to protect direct requests");
+        }
 
         Ok(())
     }
@@ -407,6 +445,167 @@ mod tests {
     #[test]
     fn parse_time_off_alias_maps_to_none() {
         assert_eq!(parse_time_to_seconds("off").unwrap(), None);
+    }
+
+    #[test]
+    fn unavailable_metadata_roots_are_allowed_but_regular_files_are_rejected() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("missing/docsettings");
+        let matches = Cli::command()
+            .try_get_matches_from([
+                "koshelf",
+                "serve",
+                "--library-path",
+                dir.path().to_str().unwrap(),
+                "--docsettings-path",
+                root.to_str().unwrap(),
+            ])
+            .unwrap();
+        let CliCommand::Serve(args) = Cli::from_arg_matches(&matches).unwrap().command else {
+            panic!("serve");
+        };
+        args.common.validate().unwrap();
+        std::fs::create_dir_all(root.parent().unwrap()).unwrap();
+        std::fs::write(&root, "not a directory").unwrap();
+        assert!(args.common.validate().is_err());
+    }
+
+    #[test]
+    fn missing_library_roots_require_persistent_storage() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("offline-books");
+        let CliCommand::Serve(mut args) = Cli::from_arg_matches(
+            &Cli::command()
+                .try_get_matches_from([
+                    "koshelf",
+                    "serve",
+                    "--library-path",
+                    root.to_str().unwrap(),
+                ])
+                .unwrap(),
+        )
+        .unwrap()
+        .command
+        else {
+            panic!("serve");
+        };
+        args.common.data_path = None;
+        assert!(args.common.validate().is_err());
+        args.common.data_path = Some(dir.path().join("data"));
+        args.validate().unwrap();
+        args.common.archive_enabled = false;
+        assert!(args.common.validate().is_err());
+        args.common.archive_enabled = true;
+        std::fs::write(&root, "not a directory").unwrap();
+        assert!(args.common.validate().is_err());
+        args.common.data_path = None;
+        assert!(args.common.validate().is_err());
+    }
+
+    #[test]
+    fn inaccessible_library_errors_fall_back_only_with_archives() {
+        use std::io::{Error, ErrorKind};
+        let path = std::path::Path::new("/offline/books");
+        for kind in [
+            ErrorKind::NotFound,
+            ErrorKind::PermissionDenied,
+            ErrorKind::Other,
+        ] {
+            assert!(super::validate_library_access(path, Err(Error::from(kind)), true).is_ok());
+            let error = super::validate_library_access(path, Err(Error::from(kind)), false)
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains("/offline/books"));
+            assert!(error.contains(&Error::from(kind).to_string()));
+            assert!(error.contains("Check"));
+        }
+        for enabled in [true, false] {
+            assert!(
+                super::validate_library_access(
+                    path,
+                    Err(Error::from(ErrorKind::NotADirectory)),
+                    enabled
+                )
+                .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn statistics_db_flag_is_repeatable() {
+        let matches = Cli::command()
+            .try_get_matches_from([
+                "koshelf",
+                "serve",
+                "-s",
+                "/kobo/statistics.sqlite3",
+                "--statistics-db",
+                "/boox/statistics.sqlite3",
+            ])
+            .expect("CLI args should parse");
+
+        let cli = Cli::from_arg_matches(&matches).expect("CLI should convert from matches");
+        let CliCommand::Serve(args) = cli.command else {
+            panic!("expected serve command");
+        };
+        assert_eq!(
+            args.common.statistics_db,
+            vec![
+                PathBuf::from("/kobo/statistics.sqlite3"),
+                PathBuf::from("/boox/statistics.sqlite3"),
+            ]
+        );
+    }
+
+    #[test]
+    fn validate_rejects_duplicate_statistics_dbs() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let db_path = dir.path().join("statistics.sqlite3");
+        std::fs::write(&db_path, b"db").expect("db file");
+
+        let matches = Cli::command()
+            .try_get_matches_from([
+                "koshelf",
+                "serve",
+                "-s",
+                db_path.to_str().unwrap(),
+                "-s",
+                db_path.to_str().unwrap(),
+            ])
+            .expect("CLI args should parse");
+        let cli = Cli::from_arg_matches(&matches).expect("CLI should convert from matches");
+        let CliCommand::Serve(args) = cli.command else {
+            panic!("expected serve command");
+        };
+
+        let err = args.common.validate().expect_err("duplicates should fail");
+        assert!(err.to_string().contains("supplied twice"), "{err}");
+    }
+
+    #[test]
+    fn validate_rejects_missing_statistics_db_among_several() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let existing = dir.path().join("statistics.sqlite3");
+        std::fs::write(&existing, b"db").expect("db file");
+        let missing = dir.path().join("missing.sqlite3");
+
+        let matches = Cli::command()
+            .try_get_matches_from([
+                "koshelf",
+                "serve",
+                "-s",
+                existing.to_str().unwrap(),
+                "-s",
+                missing.to_str().unwrap(),
+            ])
+            .expect("CLI args should parse");
+        let cli = Cli::from_arg_matches(&matches).expect("CLI should convert from matches");
+        let CliCommand::Serve(args) = cli.command else {
+            panic!("expected serve command");
+        };
+
+        let err = args.common.validate().expect_err("missing db should fail");
+        assert!(err.to_string().contains("does not exist"), "{err}");
     }
 
     #[test]

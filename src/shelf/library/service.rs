@@ -4,7 +4,8 @@ use anyhow::Result;
 
 use crate::server::api::responses::library::{
     CollectionsData, LibraryCompletionEntry, LibraryCompletions, LibraryDetailData,
-    LibraryDetailStatistics, LibraryItemStats, LibraryListData, LibrarySessionStats, UserCollection,
+    LibraryDetailStatistics, LibraryItemStats, LibraryListData, LibrarySessionStats,
+    UserCollection,
 };
 use crate::shelf::library::lookup_stat_book;
 use crate::shelf::library::queries::{IncludeToken, LibraryDetailQuery, LibraryListQuery};
@@ -41,6 +42,7 @@ pub async fn detail(
         return Ok(None);
     };
 
+    item.archive_retention = repo.bundles.as_ref().map(|s| s.retention);
     let includes = &query.includes;
 
     let reader_presentation = if includes.has(IncludeToken::ReaderPresentation) {

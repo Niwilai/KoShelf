@@ -455,7 +455,6 @@ delete-note = Удалить заметку
 delete-highlight = Удалить выделение
 delete-highlight-and-note = Удалить выделение и заметку
 delete-bookmark = Удалить закладку
-change-status = Изменить статус
 highlight-color =
     .aria-label = Цвет
 highlight-drawer =
@@ -516,3 +515,67 @@ page-activity = Активность по страницам
     .legend-bookmark = Закладка
     .legend-chapter = Глава
     .info = Номера страниц зависят от текущих параметров форматирования документа. В отличие от других разделов KoShelf, это представление не поддерживает синтетическое масштабирование страниц.
+
+metadata-edit-stale = Метаданные изменились во время редактирования. Черновик сохранён. Закройте редактор и проверьте актуальные данные перед повторным редактированием.
+metadata-backup-edit = Эти данные восстановлены из резервной копии KOReader. При сохранении изменений будет восстановлен основной файл метаданных.
+
+library-archived = В архиве
+library-available = Доступно
+library-all = Все
+library-availability = Доступность
+library-remove = Удалить архив
+library-remove-book-body = Эта книга больше не будет отображаться в вашей библиотеке.
+library-remove-comic-body = Этот комикс больше не будет отображаться в вашей библиотеке.
+library-remove-immediate = KoShelf сразу удалит архив.
+library-remove-forever = KoShelf будет бессрочно хранить архив в своей папке данных.
+library-remove-days = { $days ->
+    [one] KoShelf будет хранить архив в своей папке данных { $days } день, а затем удалит его.
+    [few] KoShelf будет хранить архив в своей папке данных { $days } дня, а затем удалит его.
+    [many] KoShelf будет хранить архив в своей папке данных { $days } дней, а затем удалит его.
+   *[other] KoShelf будет хранить архив в своей папке данных { $days } дня, а затем удалит его.
+}
+library-remove-error = Не удалось убрать из библиотеки. Обновите страницу и попробуйте снова.
+library-backup-pending = Изменения сохранены в исходном файле. Резервное копирование ещё не завершено; попытка будет повторена.
+
+library-reading-status = Статус чтения
+
+# Custom metadata and covers
+custom-edit-title = Изменить сведения
+custom-tab-status = Статус
+custom-metadata = Метаданные
+custom-cover = Обложка
+custom-override = Переопределено
+custom-reset = Сбросить
+custom-reset-original = Восстановить исходное
+custom-metadata-reset-pending = Исходные метаданные будут восстановлены при сохранении.
+custom-cover-reset-pending = Исходная обложка будет восстановлена при сохранении.
+custom-cover-choose = Перетащите изображение сюда или нажмите, чтобы выбрать
+koreader-cache-notice =
+    .title = Изменения могут появиться не сразу
+    .body = KOReader и некоторые его плагины кешируют сведения о книгах, поэтому изменение может появиться на устройстве не сразу.
+    .step-refresh = В файловом браузере KOReader нажмите и удерживайте книгу и выберите «Обновить кешированную информацию о книге».
+    .step-bookshelf = Пользуетесь плагином Bookshelf? Нажмите и удерживайте обложку, откройте вкладку «Изменить» и выберите «Обновить метаданные».
+    .step-restart = Если изменение так и не появилось, перезапустите KOReader.
+    .step-repeat = Всё ещё не видно? Повторите эти шаги ещё несколько раз: иногда KOReader и его плагинам нужно несколько попыток, чтобы подхватить изменение.
+    .dismiss = Больше не показывать
+    .ok = Понятно
+custom-issues = Сведения об источнике
+custom-cover-preview = Предпросмотр обложки
+custom-series-index-invalid = Номер в серии должен быть числом, например 2 или 2.5.
+custom-lists-help = Укажите каждого автора или ключевое слово на отдельной строке.
+custom-edit-stale = Источник изменился. Отмените изменения и откройте редактор заново.
+custom-edit-unavailable = Редактирование недоступно
+custom-field-title = Название
+custom-field-authors = Авторы
+custom-field-series = Серия
+custom-field-series_index = Номер в серии
+custom-field-language = Язык
+custom-field-keywords = Ключевые слова
+custom-field-description = Описание
+custom-reason-writeback_disabled = Запись отключена
+custom-reason-archived = Архивный элемент
+custom-reason-inaccessible_custom_files = Не удалось прочитать пользовательские файлы
+custom-saving = Сохранение…
+
+
+library-metadata = Метаданные

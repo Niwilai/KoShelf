@@ -423,7 +423,6 @@ delete-note = Notiz löschen
 delete-highlight = Markierung löschen
 delete-highlight-and-note = Markierung und Notiz löschen
 delete-bookmark = Lesezeichen löschen
-change-status = Status ändern
 highlight-color =
     .aria-label = Farbe
 highlight-drawer =
@@ -480,3 +479,65 @@ page-activity = Seitenaktivität
     .legend-bookmark = Lesezeichen
     .legend-chapter = Kapitel
     .info = Die Seitenzahlen werden durch die aktuellen Formatierungsoptionen des Dokuments beeinflusst. Im Gegensatz zu anderen Bereichen von KoShelf unterstützt diese Ansicht keine synthetische Seitenskalierung.
+
+metadata-edit-stale = Die Metadaten wurden während der Bearbeitung geändert. Dein Entwurf bleibt erhalten. Schließe diesen Editor und prüfe die aktuellen Daten, bevor du weiterbearbeitest.
+metadata-backup-edit = Diese Daten wurden aus einer KOReader-Sicherung wiederhergestellt. Beim Speichern einer Änderung wird die primäre Metadatendatei wiederhergestellt.
+
+library-archived = Archiviert
+library-available = Verfügbar
+library-all = Alle
+library-availability = Verfügbarkeit
+library-remove = Archiv entfernen
+library-remove-book-body = Dieses Buch wird nicht mehr in deiner Bibliothek angezeigt.
+library-remove-comic-body = Dieser Comic wird nicht mehr in deiner Bibliothek angezeigt.
+library-remove-immediate = KoShelf löscht das Archiv sofort.
+library-remove-forever = KoShelf bewahrt das Archiv unbegrenzt in seinem Datenordner auf.
+library-remove-days = { $days ->
+    [one] KoShelf bewahrt das Archiv einen Tag lang in seinem Datenordner auf, bevor es gelöscht wird.
+   *[other] KoShelf bewahrt das Archiv { $days } Tage lang in seinem Datenordner auf, bevor es gelöscht wird.
+}
+library-remove-error = Entfernen aus der Bibliothek fehlgeschlagen. Lade die Seite neu und versuche es erneut.
+library-backup-pending = Die Änderungen wurden im Original gespeichert. Die Sicherung steht noch aus und wird erneut versucht.
+
+library-reading-status = Lesestatus
+
+# Custom metadata and covers
+custom-edit-title = Details bearbeiten
+custom-tab-status = Status
+custom-metadata = Metadaten
+custom-cover = Cover
+custom-override = Überschrieben
+custom-reset = Zurücksetzen
+custom-reset-original = Original wiederherstellen
+custom-metadata-reset-pending = Die Originalmetadaten werden beim Speichern wiederhergestellt.
+custom-cover-reset-pending = Das Originalcover wird beim Speichern wiederhergestellt.
+custom-cover-choose = Bild hierher ziehen oder klicken, um eines auszuwählen
+koreader-cache-notice =
+    .title = Änderungen erscheinen eventuell nicht sofort
+    .body = KOReader und einige seiner Plugins speichern Buchdetails zwischen, daher erscheint deine Änderung eventuell nicht sofort auf deinem Gerät.
+    .step-refresh = Tippe im Dateibrowser von KOReader lange auf das Buch und wähle „Zwischengespeicherte Buchinformationen aktualisieren“.
+    .step-bookshelf = Du nutzt das Bookshelf-Plugin? Tippe lange auf das Cover, öffne den Tab „Bearbeiten“ und wähle „Metadaten aktualisieren“.
+    .step-restart = Wenn sie danach noch nicht erscheint, starte KOReader neu.
+    .step-repeat = Immer noch nicht da? Wiederhole diese Schritte noch ein paar Mal; KOReader und seine Plugins brauchen manchmal mehrere Versuche, bis sie die Änderung übernehmen.
+    .dismiss = Nicht mehr anzeigen
+    .ok = Verstanden
+custom-issues = Details zur Quelle
+custom-cover-preview = Cover-Vorschau
+custom-series-index-invalid = Die Bandnummer muss eine Zahl sein, z. B. 2 oder 2.5.
+custom-lists-help = Ein Autor oder Schlagwort pro Zeile.
+custom-edit-stale = Die Quelldatei wurde geändert. Bearbeitung abbrechen und erneut öffnen.
+custom-edit-unavailable = Bearbeitung nicht verfügbar
+custom-field-title = Titel
+custom-field-authors = Autoren
+custom-field-series = Reihe
+custom-field-series_index = Bandnummer
+custom-field-language = Sprache
+custom-field-keywords = Schlagwörter
+custom-field-description = Beschreibung
+custom-reason-writeback_disabled = Zurückschreiben deaktiviert
+custom-reason-archived = Archivierter Eintrag
+custom-reason-inaccessible_custom_files = Benutzerdefinierte Dateien nicht lesbar
+custom-saving = Wird gespeichert…
+
+
+library-metadata = Metadaten

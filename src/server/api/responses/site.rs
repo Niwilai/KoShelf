@@ -9,6 +9,8 @@ pub struct SiteCapabilities {
     pub has_files: bool,
 
     pub has_writeback: bool,
+    pub has_archive: bool,
+    pub has_library_management: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -19,6 +21,8 @@ pub struct PasswordPolicy {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SiteAuth {
     pub authenticated: bool,
+    #[serde(default)]
+    pub method: Option<String>,
     pub password_policy: PasswordPolicy,
 }
 

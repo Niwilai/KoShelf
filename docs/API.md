@@ -2,6 +2,8 @@
 
 All endpoints are served under `/api/` when running in web server mode.
 
+Requests other than `GET`, `HEAD` and `OPTIONS` must include the header `X-KoShelf-Request: 1`; otherwise they are rejected with `403 Forbidden`. Browser requests whose `Sec-Fetch-Site` is not `same-origin` are rejected as well. See [Write Request Protection](authentication.md#write-request-protection).
+
 ## Response Envelope
 
 Every successful response is wrapped in an `ApiResponse<T>` envelope:
@@ -91,10 +93,19 @@ Returns site metadata and capabilities.
     "has_reading_data": true,
     "has_files": false,
     "auth_enabled": true,
-    "has_writeback": false
+    "has_writeback": false,
+    "has_archive": true,
+    "has_library_management": false
+  },
+  "auth": {
+    "authenticated": true,
+    "method": "password",
+    "password_policy": { "min_chars": 8 }
   }
 }
 ```
+
+`auth` is present only when authentication is enabled. `method` is `"proxy"` when the request was authenticated by a trusted reverse proxy (see [Reverse-Proxy Authentication](authentication.md#reverse-proxy-authentication)) and `"password"` otherwise.
 
 Capability flags:
 
@@ -106,6 +117,8 @@ Capability flags:
 | `has_files` | boolean | Original item files are available at `/assets/files/{id}.{format}` |
 | `auth_enabled` | boolean | Serve-mode authentication is enabled |
 | `has_writeback` | boolean | Metadata writeback is enabled (`--enable-writeback`) |
+| `has_archive` | boolean | Archive preservation is active (enabled and backed by persistent storage); controls availability filters |
+| `has_library_management` | boolean | Archived items can be removed (`--enable-library-management`) |
 
 ---
 
@@ -166,6 +179,7 @@ Returns all library items with optional filtering and sorting.
 | `annotation_count` | number | Number of annotations |
 | `cover_url` | string | Path to cover image |
 | `content_type` | string | `book` or `comic` |
+| `availability` | string | `available` (document present), `metadata` (KOReader sidecar only), or `archived` (saved capture only) |
 
 ---
 
@@ -215,6 +229,7 @@ The `item` object extends the list item with additional fields:
 | `subjects` | string[] | Genres / subjects |
 | `identifiers` | object[] | External identifiers (see below) |
 | `has_metadata` | boolean | Whether a KOReader sidecar file exists for this item |
+| `archive_retention` | number \| `"forever"` ? | Retention applied if this item is removed (`0` = immediate). Server mode with a persistent data path only |
 
 Each identifier:
 
@@ -298,6 +313,18 @@ Each identifier:
 
 ---
 
+### Metadata revisions and write conflicts
+
+Item details include `metadata_revision` (an opaque string, or null without a captured source) and `metadata_source` (`"primary"`, `"backup"`, or null). `has_metadata` indicates whether the accepted reading state has a valid source available for editing, including a recoverable backup. Cached reading data can remain visible while this is false.
+
+All three writeback endpoints require the `X-Metadata-Revision` header with the revision from the item details used to prepare the edit. Missing headers return 400. Stale revisions, source changes, and unavailable current sources return 409. Refetch the item and let the user review it before another edit; do not automatically retry the mutation. This also applies to annotation deletion. Older clients must be updated to send the header.
+
+When `metadata_source` is `"backup"`, a successful explicit edit writes the edited backup contents to the corresponding primary path. It never modifies the selected `.old` file. The revision includes the primary's observed state: a newly appearing or changed primary requires a new review. Clients must pin the revision when an edit or confirmation opens, preserve drafts across background refreshes, and prevent stale submissions. They must not substitute a newer revision onto an existing draft.
+
+KoShelf resolves current configured sources under its metadata lock before editing and rechecks source selection and the captured file before writing. Its lock coordinates KoShelf operations; it cannot exclude concurrent writes by KOReader or external synchronization tools.
+
+If an edit was written but KoShelf couldn't update its saved copy, these endpoints return `200 OK` with `{"backup_pending": true}` instead of `204`. Treat this as a successful edit with a warning; don't roll back or resend. KoShelf retries the backup automatically.
+
 ### `PATCH /api/items/{id}`
 
 Update item metadata. Only available when writeback is enabled (`--enable-writeback`).
@@ -328,7 +355,7 @@ All fields use three-state patch semantics: omit the field to leave it unchanged
 
 **Response:** 204 No Content
 
-**Status Codes:** 204, 400 (invalid rating or status), 404 (item not found or writeback not enabled), 409 (metadata file modified externally — re-fetch and retry)
+**Status Codes:** 204, 400 (invalid rating or status), 404 (item not found), 405 (writeback not enabled), 409 (metadata file modified externally — re-fetch and retry)
 
 ---
 
@@ -363,7 +390,7 @@ The `note` field uses three-state patch semantics (omit / value / `null` to clea
 
 **Response:** 204 No Content
 
-**Status Codes:** 204, 400 (invalid color or drawer), 404 (annotation or item not found, or writeback not enabled), 409 (metadata file modified externally — re-fetch and retry)
+**Status Codes:** 204, 400 (invalid color or drawer), 404 (annotation or item not found, or writeback not enabled — empty body), 409 (metadata file modified externally — re-fetch and retry)
 
 ---
 
@@ -380,7 +407,23 @@ Delete an annotation. Only available when writeback is enabled (`--enable-writeb
 
 **Response:** 204 No Content
 
-**Status Codes:** 204, 404 (annotation or item not found, or writeback not enabled), 409 (metadata file modified externally — re-fetch and retry)
+**Status Codes:** 204, 404 (annotation or item not found, or writeback not enabled — empty body), 409 (metadata file modified externally — re-fetch and retry)
+
+---
+
+### `DELETE /api/items/{id}`
+
+Remove an archived item from the library. Only available when archive mode and library management are enabled (`--archive-enabled true --enable-library-management`). Original ebooks and sidecars are never modified; saved files are deleted according to the [retention setting](configuration.md#removal-retention).
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string | Yes | Library item ID |
+
+**Response:** 204 No Content
+
+**Status Codes:** 204, 404 (item not found), 405 (library management not enabled), 409 (item is not archived — its ebook is available — or has a conflicting identity)
 
 ---
 
@@ -820,3 +863,91 @@ Server-Sent Events (SSE) stream for real-time data change notifications.
 - Event type: `data_changed`
 - Keep-alive sent every 15 seconds
 - Clients should reconnect on disconnect and reload relevant data when a `data_changed` event is received
+
+## Custom metadata and covers
+
+Custom edits require `--enable-writeback`. They also work for imported ebooks that
+have never been opened in KOReader. Archived entries remain read-only.
+
+Item detail responses include `custom_edit` with `base`, `overrides`,
+`has_custom_cover`, `issues`, and separate `metadata` and `cover` capabilities.
+Each capability has `available`, `reasons`, and `revision`. Base values and
+overrides use KOReader's seven field names. A description override is plain
+text, including literal markup and line breaks; ebook descriptions keep
+sanitized rich-text rendering. `has_custom_cover` is true while a custom cover
+file exists, i.e. when resetting the cover has an effect.
+
+Each mutation requires `X-Edit-Revision` with the matching capability's
+`revision` (`none` when the file doesn't exist yet). Missing revisions return
+400; stale revisions or blocked operations return 409. Metadata and cover have
+independent revisions, so saving one doesn't invalidate the other. Existing
+reading and annotation routes continue to use `X-Metadata-Revision`.
+
+KoShelf finds custom files like KOReader: it checks the `.sdr` locations in the
+order of `document_metadata_folder` (default `doc`) and uses the first file
+found. `custom_metadata.lua` is shared by ebooks with the same name in the same
+folder (e.g. `Book.epub` and `Book.pdf`), as in KOReader.
+
+### PATCH `/api/items/{id}/metadata`
+
+Accepts a JSON object with any of `title`, `authors`, `series`, `series_index`,
+`language`, `keywords`, and `description`. Each value is a string or null.
+Omitted fields remain unchanged; null, whitespace-only, and values equal to the
+ebook's reset an override. Authors and keywords contain one value per line.
+`series_index` is a string holding a number (e.g. `"2"` or `"2.5"`); it is
+stored as a Lua number like KOReader does, and other values return 400. Invalid
+JSON types and unknown fields return 400. Existing Lua fields and original
+`doc_props` are preserved; newly created files contain the ebook's original
+metadata, omitting missing values as KOReader does.
+Removing the last override deletes the file.
+
+### PUT `/api/items/{id}/cover`
+
+Accepts a raw JPEG, PNG, GIF, or WebP image body (20 MiB maximum); the format
+is detected from the bytes. KOReader receives the original bytes when they fit
+within 1600 × 2560 pixels (after EXIF orientation); larger images are
+downscaled into that box and written as JPEG, or PNG when they have
+transparency. Any other `cover.*` in the folder is removed. Browsers receive
+WebP.
+
+### DELETE `/api/items/{id}/cover`
+
+Removes the custom cover files and restores the ebook's cover, or the
+placeholder when it has none.
+
+Successful mutations return 204. If the files were written but refreshing the
+library record failed, the response is 200 with `backup_pending: true`;
+ingestion retries the refresh.
+
+Unreadable or malformed custom files keep the last accepted overrides, are
+reported in `issues`, and block edits until fixed. A custom cover that can't be
+decoded falls back to the ebook's cover. Cover URLs include `?v=<digest>` of the
+custom cover in use.
+
+With writeback disabled, the custom `/metadata` and `/cover` routes are not
+registered (404); PATCH on the existing `/api/items/{id}` GET route returns 405.
+Annotation mutation-only routes are also unregistered (404).
+
+KOReader's CoverBrowser may continue displaying cached metadata in mosaic/list
+views after external edits. Use **Refresh cached book information** for the book.
+Book information, reader, and history views read the updated custom files.
+
+### Document availability
+
+List and detail responses include `availability`. A `metadata` entry retains
+reading data, custom metadata, and covers from a KOReader sidecar even when the
+document is absent. Metadata, cover, and annotation editing remain available
+when writeback is enabled and the source is writable. Document download and
+reader actions are disabled; archive deletion is not allowed while a sidecar
+remains. A returning document enriches the same identity.
+
+Unparsed formats such as PDF, DjVu, XPS, and comic archives can be tracked and
+downloaded when present. The in-app reader still supports only EPUB, FB2, MOBI,
+and CBZ. Paged annotations expose text, note, page number, and styling;
+PDF geometry is preserved during edits but is not exposed or rendered.
+An incomplete scan or unreachable root preserves the last known availability.
+
+Storage remains bundle version 1 with an additive `document_state` field
+(`present`, `missing`, `never`). Older bundles default to `present`. Older
+KoShelf binaries do not understand Metadata entries and may archive them;
+use a current binary when rebuilding a cache containing these entries.

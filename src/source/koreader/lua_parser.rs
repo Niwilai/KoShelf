@@ -2,9 +2,12 @@ use crate::shelf::models::{
     Annotation, BookStatus, DocProps, FlowPoint, KoReaderMetadata, ReaderPresentation, Stats,
     Summary,
 };
-use anyhow::{Context, Result, anyhow};
-use log::{debug, warn};
-use mlua::{ChunkMode, Lua, LuaOptions, StdLib, Table, Value};
+use anyhow::Context;
+use anyhow::{Result, anyhow};
+use log::debug;
+use log::warn;
+use mlua::chunk::ChunkMode;
+use mlua::{Lua, LuaOptions, StdLib, Table, Value};
 use std::fs;
 use std::path::Path;
 
@@ -47,13 +50,13 @@ impl LuaParser {
     }
 
     /// Evaluate a KOReader Lua metadata file and extract its fields.
+    #[cfg(test)]
     pub fn parse(&self, lua_path: &Path) -> Result<KoReaderMetadata> {
         debug!("Parsing Lua metadata: {:?}", lua_path);
 
-        match self.eval_file(lua_path)? {
-            Value::Table(table) => self.parse_metadata_table(table),
-            _ => Err(anyhow!("Expected Lua file to return a table")),
-        }
+        let bytes = fs::read(lua_path)
+            .with_context(|| format!("Failed to read Lua file: {:?}", lua_path))?;
+        self.parse_bytes(lua_path, &bytes)
     }
 
     /// Evaluate KOReader's `collection.lua` and return its user collections.
@@ -74,7 +77,20 @@ impl LuaParser {
     fn eval_file(&self, lua_path: &Path) -> Result<Value> {
         let bytes = fs::read(lua_path)
             .with_context(|| format!("Failed to read Lua file: {:?}", lua_path))?;
-        let content = match String::from_utf8(bytes) {
+        self.eval_bytes(lua_path, &bytes)
+    }
+
+    /// Parse the exact bytes captured by source resolution or writeback.
+    pub fn parse_bytes(&self, lua_path: &Path, bytes: &[u8]) -> Result<KoReaderMetadata> {
+        match self.eval_bytes(lua_path, bytes)? {
+            Value::Table(table) if !table.is_empty() => self.parse_metadata_table(table),
+            Value::Table(_) => Err(anyhow!("metadata table is empty")),
+            _ => Err(anyhow!("Expected Lua file to return a table")),
+        }
+    }
+
+    fn eval_bytes(&self, lua_path: &Path, bytes: &[u8]) -> Result<Value> {
+        let content = match String::from_utf8(bytes.to_vec()) {
             Ok(content) => content,
             Err(error) => {
                 warn!(
@@ -243,9 +259,19 @@ impl LuaParser {
             chapter: self.get_optional_string(&table, "chapter")?,
             datetime: self.get_optional_string(&table, "datetime")?,
             datetime_updated: self.get_optional_string(&table, "datetime_updated")?,
-            pageno: self.get_optional_u32(&table, "pageno")?,
-            pos0: self.get_optional_string(&table, "pos0")?,
-            pos1: self.get_optional_string(&table, "pos1")?,
+            // Paged documents store `page` as a number (rolling ones as an
+            // xpointer string) and positions as tables of page geometry.
+            pageno: match self.get_optional_u32(&table, "pageno")? {
+                Some(page) => Some(page),
+                None => match table.get("page") {
+                    Ok(Value::Integer(_) | Value::Number(_)) => {
+                        self.get_optional_u32(&table, "page")?
+                    }
+                    _ => None,
+                },
+            },
+            pos0: self.get_optional_position(&table, "pos0")?,
+            pos1: self.get_optional_position(&table, "pos1")?,
             text: self.get_optional_string(&table, "text")?,
             note: self.get_optional_string(&table, "note")?,
             color: self.get_optional_string(&table, "color")?,
@@ -261,6 +287,12 @@ impl LuaParser {
                 identifiers: self.get_optional_string(&props_table, "identifiers")?,
                 keywords: self.get_optional_string(&props_table, "keywords")?,
                 language: self.get_optional_string(&props_table, "language")?,
+                series: self.get_optional_string(&props_table, "series")?,
+                series_index: match props_table.get("series_index") {
+                    Ok(Value::Integer(n)) => Some(n.to_string()),
+                    Ok(Value::Number(n)) if n.is_finite() => Some(n.to_string()),
+                    _ => self.get_optional_string(&props_table, "series_index")?,
+                },
                 title: self.get_optional_string(&props_table, "title")?,
             }))
         } else {
@@ -325,6 +357,15 @@ impl LuaParser {
                 Ok(None)
             }
             Err(_) => Ok(None),
+        }
+    }
+
+    /// Rolling documents store positions as xpointer strings. Paged ones use
+    /// tables, which KoShelf leaves untouched and does not expose.
+    fn get_optional_position(&self, table: &Table, key: &str) -> Result<Option<String>> {
+        match table.get(key) {
+            Ok(Value::Table(_)) => Ok(None),
+            _ => self.get_optional_string(table, key),
         }
     }
 

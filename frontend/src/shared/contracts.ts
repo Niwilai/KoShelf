@@ -6,6 +6,8 @@ export interface SiteCapabilities {
     has_files?: boolean;
 
     has_writeback?: boolean;
+    has_archive?: boolean;
+    has_library_management?: boolean;
 }
 
 export interface PasswordPolicy {
@@ -13,6 +15,7 @@ export interface PasswordPolicy {
 }
 
 export interface SiteAuth {
+    method?: 'password' | 'proxy';
     authenticated: boolean;
     password_policy: PasswordPolicy;
 }
@@ -200,6 +203,8 @@ export interface ReadingCompletionsData {
 
 // ── Library types (shared) ───────────────────────────────────────────────
 
+export type LibraryAvailability = 'available' | 'metadata' | 'archived';
+
 export type LibraryContentType = 'book' | 'comic';
 export type LibraryStatus = 'reading' | 'complete' | 'abandoned' | 'unknown';
 
@@ -209,6 +214,7 @@ export interface LibrarySeries {
 }
 
 export interface LibraryListItem {
+    availability: LibraryAvailability;
     id: string;
     title: string;
     authors: string[];
@@ -229,7 +235,26 @@ export interface ExternalIdentifier {
     url?: string | null;
 }
 
+export interface CustomEditCapability {
+    available: boolean;
+    reasons: string[];
+    /** Sent back as `X-Edit-Revision`; `none` when the file doesn't exist. */
+    revision: string;
+}
+export interface CustomEdit {
+    base: Record<string, string>;
+    overrides: Record<string, string>;
+    metadata: CustomEditCapability;
+    cover: CustomEditCapability;
+    /** A custom cover file exists, so restoring the original has an effect. */
+    has_custom_cover: boolean;
+    issues: string[];
+}
 export interface LibraryDetailItem {
+    custom_edit?: CustomEdit | null;
+    /** Retired-record retention in days (0 = immediate) or `'forever'`. */
+    archive_retention?: number | 'forever';
+    availability: LibraryAvailability;
     id: string;
     title: string;
     authors: string[];
@@ -249,6 +274,8 @@ export interface LibraryDetailItem {
     subjects: string[];
     identifiers: ExternalIdentifier[];
     has_metadata?: boolean;
+    metadata_revision?: string | null;
+    metadata_source?: 'primary' | 'backup' | null;
 }
 
 export interface LibraryReaderPresentation {

@@ -1,5 +1,7 @@
+import { appUrl } from './app-url';
 import type {
     ApiClient,
+    MetadataPatch,
     CompletionsParams,
     ScopeValue,
     UpdateAnnotationPayload,
@@ -117,13 +119,13 @@ export class StaticApiClient implements ApiClient {
     }
 
     async getAllAnnotations(): Promise<AllAnnotationsData> {
-        return (await fetchJson('/data/annotations.json')) as AllAnnotationsData;
+        return (await fetchJson(
+            '/data/annotations.json',
+        )) as AllAnnotationsData;
     }
 
     async getCollections(): Promise<CollectionsData> {
-        return (await fetchJson(
-            '/data/collections.json',
-        )) as CollectionsData;
+        return (await fetchJson('/data/collections.json')) as CollectionsData;
     }
 
     async getItems(scope?: ScopeValue): Promise<LibraryListData> {
@@ -299,12 +301,36 @@ export class StaticApiClient implements ApiClient {
     }
 
     getItemDownloadHref(id: string): string {
-        return `/data/items/${id}.json`;
+        return appUrl(`/data/items/${id}.json`);
     }
 
     getItemFileHref(id: string, format?: string | null): string | null {
-        if (!format) return null;
-        return `/assets/files/${encodeURIComponent(id)}.${encodeURIComponent(format)}`;
+        if (format == null) return null;
+        return appUrl(
+            `/assets/files/${encodeURIComponent(id)}${format ? `.${encodeURIComponent(format)}` : ''}`,
+        );
+    }
+
+    async updateMetadata(
+        id: string,
+        payload: MetadataPatch,
+        revision: string,
+    ): Promise<void> {
+        void id;
+        void payload;
+        void revision;
+        throw writeUnavailableError();
+    }
+    async uploadCover(id: string, file: File, revision: string): Promise<void> {
+        void id;
+        void file;
+        void revision;
+        throw writeUnavailableError();
+    }
+    async resetCover(id: string, revision: string): Promise<void> {
+        void id;
+        void revision;
+        throw writeUnavailableError();
     }
 
     async updateItem(id: string, payload: UpdateItemPayload): Promise<void> {

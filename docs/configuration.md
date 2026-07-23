@@ -21,9 +21,12 @@ Start the web server. Serves the embedded React app at `/` with API endpoints un
 **Serve-specific options:**
 
 - `-p, --port`: Port for web server (default: 3000)
+- `--bind-address`: Address to listen on (default: `0.0.0.0`). Use `127.0.0.1` when KoShelf is only reached through a reverse proxy on the same host
 - `--enable-auth`: Enable password authentication
 - `--enable-writeback`: Enable metadata writeback — allows editing annotations, review notes, ratings, and reading status from the UI, with changes written back to KOReader sidecar files
+- `--enable-library-management`: Enable library management — allows removing archived books from the library via the UI. Ebooks and KOReader sidecars are never modified
 - `--trusted-proxies`: Comma-separated or repeated trusted reverse proxy IP/CIDR entries for forwarded client IP/proto resolution
+- `--auth-proxy-peers`: Comma-separated or repeated IP/CIDR entries of reverse proxies allowed to authenticate users via `X-KoShelf-User` and serve KoShelf under a sub-path via `X-Forwarded-Prefix`. Requires `--enable-auth`. See [Reverse-Proxy Authentication](authentication.md#reverse-proxy-authentication)
 
 Requires `--data-path` for persistent data storage.
 
@@ -81,15 +84,18 @@ These flags are shared by both `serve` and `export`:
 **Library source:**
 
 - `-i, --library-path`: Path(s) to folders containing ebooks (EPUB, FB2, MOBI) and/or comics (CBZ, CBR) with KoReader metadata. Can be specified multiple times. (optional if `--statistics-db` is provided)
-- `--docsettings-path`: Path to KOReader's `docsettings` folder for users who store metadata separately (requires `--library-path`, mutually exclusive with `--hashdocsettings-path`)
-- `--hashdocsettings-path`: Path to KOReader's `hashdocsettings` folder for users who store metadata by content hash (requires `--library-path`, mutually exclusive with `--docsettings-path`)
-- `-s, --statistics-db`: Path to the `statistics.sqlite3` file for additional reading stats (optional if `--library-path` is provided)
+- `--docsettings-path`: Path to KOReader's `docsettings` folder for users who store metadata separately (requires `--library-path`, may be combined with `--hashdocsettings-path`)
+- `--hashdocsettings-path`: Path to KOReader's `hashdocsettings` folder for users who store metadata by content hash (requires `--library-path`, may be combined with `--docsettings-path`)
+- `--document-metadata-folder <doc|dir|hash>`: KOReader's "Book metadata location" setting (`document_metadata_folder`), used to find and create custom metadata and covers. Default: `doc`. See [Custom Metadata and Covers](koreader-setup.md#custom-metadata-and-covers).
+- `-s, --statistics-db`: Path to the `statistics.sqlite3` file for additional reading stats (optional if `--library-path` is provided). Can be specified multiple times to merge stats from several devices that don't sync their statistics database — see [Reading Statistics from Multiple Devices](koreader-setup.md#reading-statistics-from-multiple-devices). The `KOSHELF_STATISTICS_DB` environment variable accepts a single path only; use repeated flags or the config file for multiple databases.
 - `--kobo-db`: Path to Kobo's `KoboReader.sqlite` database. Used to discover matched extensionless kepub files and parse them as EPUBs. Requires `--library-path`.
 - `--include-unread`: Include unread items (files without KoReader metadata)
 
 **Data:**
 
 - `--data-path`: Persistent runtime data directory. Required for `serve`, optional for `export` (uses a temp dir when omitted).
+- `--archive-enabled <true|false>`: Enable archive preservation with persistent storage (default: `true`). Also set via `KOSHELF_ARCHIVE_ENABLED` or `[library] archive_enabled`. Restart after changing this setting.
+- `--archive-retention-days`: How long to keep files of removed archived books: a number of days, `0` for immediate deletion, or `forever` (default: `30`). See [Library preservation](#library-preservation).
 
 **Site display:**
 
@@ -123,12 +129,17 @@ Common environment variables:
 - `KOSHELF_LIBRARY_PATH`
 - `KOSHELF_STATISTICS_DB`
 - `KOSHELF_KOBO_DB`
+- `KOSHELF_DOCUMENT_METADATA_FOLDER`
 - `KOSHELF_OUTPUT`
 - `KOSHELF_INCLUDE_FILES`
 - `KOSHELF_DATA_PATH`
+- `KOSHELF_ARCHIVE_RETENTION_DAYS`
 - `KOSHELF_ENABLE_AUTH`
 - `KOSHELF_ENABLE_WRITEBACK`
+- `KOSHELF_ENABLE_LIBRARY_MANAGEMENT`
 - `KOSHELF_TRUSTED_PROXIES`
+- `KOSHELF_BIND_ADDRESS`
+- `KOSHELF_AUTH_PROXY_PEERS`
 - `KOSHELF_TITLE`
 - `KOSHELF_LANGUAGE`
 
@@ -200,3 +211,71 @@ koshelf set-password --data-path ~/koshelf-data --overwrite
 # Rotate to a generated random password
 koshelf set-password --data-path ~/koshelf-data --overwrite --random
 ```
+
+### Migrating KOReader metadata locations
+
+KOReader supports three metadata locations: adjacent `.sdr` folders, `docsettings`, and `hashdocsettings`. It changes locations gradually as books are saved. KoShelf always considers adjacent sidecars, plus whichever central directories you explicitly configure. To support migration among all three locations:
+
+```sh
+koshelf serve --library-path ~/Books \
+  --docsettings-path ~/KOReaderSettings/docsettings \
+  --hashdocsettings-path ~/KOReaderSettings/hashdocsettings \
+  --data-path ~/koshelf-data
+```
+
+The same settings can be supplied through `KOSHELF_DOCSETTINGS_PATH` and `KOSHELF_HASHDOCSETTINGS_PATH`, or together in TOML:
+
+```toml
+[library]
+paths = ["/home/me/Books"]
+docsettings_path = "/home/me/KOReaderSettings/docsettings"
+hashdocsettings_path = "/home/me/KOReaderSettings/hashdocsettings"
+```
+
+Each setting retains its normal CLI/environment/TOML precedence. KoShelf always searches adjacent `.sdr` folders and only searches central directories that you explicitly configure; it never infers an unconfigured central directory. Without either central setting, discovery remains adjacent-only. Restart with the changed configuration to switch configured directories.
+
+Modern sidecar selection is checked against [KOReader v2026.07.1](https://github.com/koreader/koreader/blob/v2026.07.1/frontend/docsettings.lua). KoShelf intentionally preserves invalid files and old metadata locations rather than deleting or migrating them as KOReader can on open/save. Legacy sidecars, history files, and `.kpdfview` files are outside this compatibility scope.
+
+For each ebook, KoShelf considers valid primary files and their `.old` backups using KOReader's ordering. Candidates sort newest first using whole-second timestamps, matching KOReader’s LuaFileSystem; ties prefer adjacent primary/backup, then docsettings primary/backup, then hashdocsettings primary/backup. If a backup is newer than its primary, the primary receives the backup's ranking timestamp so it is tried first. Invalid or empty candidates are skipped without deleting them. Hash lookup uses the ebook's calculated checksum and expected metadata filename. Ambiguous associations and conflicting identities block editing rather than choosing arbitrarily. Legacy history files and `.kpdfview` files are not imported.
+
+When the selected file disappears or becomes invalid, KoShelf accepts the next valid candidate, including an older primary or backup. Valid metadata without annotations clears previous annotations. When no valid source remains, KoShelf keeps showing the last saved reading data with editing disabled (see [Library preservation](#library-preservation)).
+
+Reading a backup does not restore or modify files. The editor identifies backup-derived data; an explicit edit restores the primary in the same directory using the backup's contents plus the requested change. The backup remains untouched. A changed source, backup, or destination causes a conflict and requires reviewing refreshed data before another edit. Open editors preserve drafts and prevent saving against a revision that changed in the background. Backup file events trigger reevaluation just like primary file events.
+
+Unavailable central directories do not stop library watching. KoShelf watches the nearest available ancestor and retries central watch registration every five seconds; restored directories trigger reconciliation.
+
+
+## Library preservation
+
+Archive mode is enabled by default when a persistent data path is configured. To disable it, set `archive_enabled = false` under `[library]`, use `KOSHELF_ARCHIVE_ENABLED=false`, or pass `--archive-enabled false`. CLI values override environment variables, which override TOML values.
+
+While disabled, entries with neither a document nor a sidecar are removed from the visible library, archive filters and removal controls are hidden, and no saved bundles are loaded, updated, recovered, or expired. Existing saved files remain untouched; startup logs an informational message with their location when any exist. Library management is unavailable even when explicitly enabled. Configured library roots must exist at startup.
+
+Restart to apply the setting. Re-enabling restores saved archives and resumes normal reconciliation and retention cleanup, including cleanup of retired files that became due while disabled. Persistent storage still uses an exclusive writer lock in either mode. Exports accept the same setting; without persistent storage, archiving is always inactive.
+
+With a persistent `--data-path` (always the case for `serve`), KoShelf saves each document's KOReader metadata and cover under `<data-path>/library/`. When the document disappears but its sidecar remains, the entry shows a **Metadata** badge. Reading and document downloads are unavailable, but metadata, cover, and annotation editing remain available when writeback is enabled. Qualifying sidecars can also create entries without a document, including PDF and DjVu reading data.
+
+When neither document nor sidecar remains, a saved entry becomes **Archived**. Its status, annotations, statistics, and cover remain available, but editing and document actions are disabled. Returning sources restore the matching state automatically. An incomplete scan or unreachable root keeps the last known availability.
+
+Missing or inaccessible library roots do not prevent startup when persistent archives are enabled. Warnings identify the affected path and filesystem error, with guidance to reconnect the drive or check permissions. In watch mode, KoShelf retries automatically, suppresses repeated identical watch warnings, and logs when access is restored. A path that is confirmed to be a file instead of a directory remains a configuration error.
+
+- The saved copy mirrors the current KOReader metadata; it is not a version history.
+- Archived books never expire on their own. You can remove them from the book's page (requires `--enable-library-management`). Original ebooks and sidecars are never touched.
+- A removed book reappears if its ebook shows up again.
+- Exports without `--data-path` are ephemeral and preserve nothing.
+
+### Removal retention
+
+`--archive-retention-days` (`KOSHELF_ARCHIVE_RETENTION_DAYS`, `[library] archive_retention_days`) controls how long saved files are kept after you remove an archived book:
+
+| Value | After removal |
+|---|---|
+| Positive number (default `30`) | Files are kept for that many days, then deleted |
+| `0` | Files are deleted immediately |
+| `forever` | Files are kept indefinitely |
+
+Removed books disappear from the library immediately regardless of this setting.
+
+### Recovering metadata manually
+
+Each book is stored in its own directory, `<data-path>/library/{snapshots,archived,retired}/<id>/`, containing the original KOReader metadata file (e.g. `metadata.epub.lua`) and `cover.webp`. To restore, copy the metadata file back into the book's `.sdr` folder (or its docsettings/hashdocsettings location). Don't modify these directories otherwise, and only run one KoShelf process per data path.

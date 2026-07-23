@@ -1,7 +1,11 @@
 use serde::{Deserialize, Serialize};
 use sqlx::types::Json;
 
-use crate::shelf::models::{ChapterEntry, ReaderPresentation as LibraryReaderPresentation};
+use crate::server::api::handlers::custom::CustomEdit;
+use crate::shelf::models::{
+    Availability, ChapterEntry, ReaderPresentation as LibraryReaderPresentation,
+};
+use crate::source::koreader::custom_metadata::Metadata as CustomMetadata;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
@@ -41,6 +45,7 @@ pub struct ExternalIdentifier {
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 pub struct LibraryListItem {
+    pub availability: Availability,
     pub id: String,
     pub title: String,
     #[sqlx(rename = "authors_json")]
@@ -63,6 +68,17 @@ pub struct LibraryListItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 pub struct LibraryDetailItem {
+    #[sqlx(skip)]
+    #[serde(default)]
+    pub custom_edit: Option<CustomEdit>,
+    #[sqlx(skip)]
+    #[serde(default)]
+    #[serde(skip_serializing)]
+    pub custom_metadata: Option<CustomMetadata>,
+    #[sqlx(skip)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub archive_retention: Option<crate::store::bundles::Retention>,
+    pub availability: Availability,
     pub id: String,
     pub title: String,
     #[sqlx(rename = "authors_json")]
@@ -93,9 +109,11 @@ pub struct LibraryDetailItem {
     pub subjects: Json<Vec<String>>,
     #[sqlx(rename = "identifiers_json")]
     pub identifiers: Json<Vec<ExternalIdentifier>>,
-    /// Whether this item has a KOReader metadata sidecar file that can be
-    /// written back to.  `false` for unread books included via `--include-unread`.
+    /// Whether this item has a valid primary or recoverable backup for editing.
     pub has_metadata: bool,
+    /// Revision required on writeback; absent when no source was captured.
+    pub metadata_revision: Option<String>,
+    pub metadata_source: Option<String>,
     /// Populated from DB but not serialized directly; moved to `LibraryDetailData`
     /// when the `reader_presentation` include token is present.
     #[serde(skip)]
@@ -309,4 +327,10 @@ pub struct PageActivityEvent {
     pub page: i64,
     pub start_time: i64,
     pub duration: i64,
+}
+
+impl LibraryDetailItem {
+    pub fn is_archived(&self) -> bool {
+        self.availability == Availability::Archived
+    }
 }

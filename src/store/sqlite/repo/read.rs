@@ -33,35 +33,46 @@ impl LibraryRepository {
     pub async fn get_item(&self, id: &str) -> Result<Option<LibraryDetailItem>> {
         let sql = if self.use_stable_page_metadata {
             "SELECT
-                i.id, i.title, i.authors_json, i.series_json, i.status,
+                CASE WHEN i.is_archived THEN 'archived' WHEN i.document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability, i.id, i.title, i.authors_json, i.series_json, i.status,
                 i.progress_percentage, i.rating, i.cover_url, i.content_type, i.format,
                 i.language, i.publisher, i.description, i.review_note,
                 COALESCE(i.pagemap_doc_pages, i.doc_pages, i.parser_pages) as pages,
                 i.search_base_path, i.subjects_json, i.identifiers_json,
-                (f.metadata_path IS NOT NULL) AS has_metadata,
+                COALESCE(f.metadata_writable, 0) AS has_metadata,
+                f.metadata_revision, f.metadata_source,
                 i.partial_md5_checksum, i.reader_presentation
              FROM library_items i
              LEFT JOIN library_item_fingerprints f ON f.item_id = i.id
              WHERE i.id = ?1"
         } else {
             "SELECT
-                i.id, i.title, i.authors_json, i.series_json, i.status,
+                CASE WHEN i.is_archived THEN 'archived' WHEN i.document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability, i.id, i.title, i.authors_json, i.series_json, i.status,
                 i.progress_percentage, i.rating, i.cover_url, i.content_type, i.format,
                 i.language, i.publisher, i.description, i.review_note,
                 COALESCE(i.doc_pages, i.parser_pages) as pages,
                 i.search_base_path, i.subjects_json, i.identifiers_json,
-                (f.metadata_path IS NOT NULL) AS has_metadata,
+                COALESCE(f.metadata_writable, 0) AS has_metadata,
+                f.metadata_revision, f.metadata_source,
                 i.partial_md5_checksum, i.reader_presentation
              FROM library_items i
              LEFT JOIN library_item_fingerprints f ON f.item_id = i.id
              WHERE i.id = ?1"
         };
 
-        sqlx::query_as::<_, LibraryDetailItem>(sql)
+        let mut item = sqlx::query_as::<_, LibraryDetailItem>(sql)
             .bind(id)
             .fetch_optional(&self.pool)
             .await
-            .context("Failed to get library item")
+            .context("Failed to get library item")?;
+        if let Some(item) = &mut item {
+            let json: Option<String> =
+                sqlx::query_scalar("SELECT custom_metadata_json FROM library_items WHERE id = ?")
+                    .bind(id)
+                    .fetch_one(&self.pool)
+                    .await?;
+            item.custom_metadata = json.map(|j| serde_json::from_str(&j)).transpose()?;
+        }
+        Ok(item)
     }
 
     /// Load all annotations across all items, joined with item metadata.
@@ -157,7 +168,8 @@ impl LibraryRepository {
     pub async fn load_all_fingerprints(&self) -> Result<Vec<FingerprintRow>> {
         sqlx::query_as::<_, FingerprintRow>(
             "SELECT item_id, book_path, book_size_bytes, book_modified_unix_ms,
-                    metadata_path, metadata_size_bytes, metadata_modified_unix_ms, updated_at
+                    metadata_path, metadata_size_bytes, metadata_modified_unix_ms, updated_at,
+                    (SELECT custom_metadata_json FROM library_items WHERE id = item_id) AS custom_state
              FROM library_item_fingerprints",
         )
         .fetch_all(&self.pool)
@@ -167,19 +179,16 @@ impl LibraryRepository {
 
     /// Whether at least one non-empty collection exists.
     pub async fn collections_exist(&self) -> Result<bool> {
-        let exists: bool =
-            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM collection_items)")
-                .fetch_one(&self.pool)
-                .await
-                .context("Failed to query collection existence")?;
+        let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM collection_items)")
+            .fetch_one(&self.pool)
+            .await
+            .context("Failed to query collection existence")?;
         Ok(exists)
     }
 
     /// Load all collections with their books as `LibraryListItem`s, preserving
     /// KOReader's manual ordering both for collections and for books within them.
-    pub async fn load_collections_with_items(
-        &self,
-    ) -> Result<Vec<(String, Vec<LibraryListItem>)>> {
+    pub async fn load_collections_with_items(&self) -> Result<Vec<(String, Vec<LibraryListItem>)>> {
         let names: Vec<(String,)> =
             sqlx::query_as("SELECT name FROM collections ORDER BY display_order ASC, name ASC")
                 .fetch_all(&self.pool)
@@ -190,6 +199,7 @@ impl LibraryRepository {
         for (name,) in names {
             let items = sqlx::query_as::<_, LibraryListItem>(
                 "SELECT
+                    CASE WHEN li.is_archived THEN 'archived' WHEN li.document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability,
                     li.id, li.title, li.authors_json, li.series_json, li.status,
                     li.progress_percentage, li.rating, li.annotation_count,
                     li.cover_url, li.content_type, li.last_open_at
@@ -231,7 +241,8 @@ impl LibraryRepository {
     ) -> Result<Option<FingerprintRow>> {
         sqlx::query_as::<_, FingerprintRow>(
             "SELECT item_id, book_path, book_size_bytes, book_modified_unix_ms,
-                    metadata_path, metadata_size_bytes, metadata_modified_unix_ms, updated_at
+                    metadata_path, metadata_size_bytes, metadata_modified_unix_ms, updated_at,
+                    (SELECT custom_metadata_json FROM library_items WHERE id = item_id) AS custom_state
              FROM library_item_fingerprints
              WHERE book_path = ?1",
         )
@@ -239,22 +250,6 @@ impl LibraryRepository {
         .fetch_optional(&self.pool)
         .await
         .context("Failed to find fingerprint by book path")
-    }
-
-    /// Find the book_path whose metadata_path matches the given path.
-    pub async fn find_book_path_by_metadata_path(
-        &self,
-        metadata_path: &str,
-    ) -> Result<Option<String>> {
-        let row: Option<(String,)> = sqlx::query_as(
-            "SELECT book_path FROM library_item_fingerprints WHERE metadata_path = ?1",
-        )
-        .bind(metadata_path)
-        .fetch_optional(&self.pool)
-        .await
-        .context("Failed to find book path by metadata path")?;
-
-        Ok(row.map(|r| r.0))
     }
 
     /// Load all item IDs (canonical MD5s, used as library_md5s for stats filtering).
@@ -342,12 +337,22 @@ impl LibraryRepository {
         Ok(rows.into_iter().collect())
     }
 
+    /// Match collections against every visible entry, including missing documents.
+    pub async fn load_collection_item_paths(&self) -> Result<Vec<(String, String)>> {
+        sqlx::query_as("SELECT id, file_path FROM library_items ORDER BY id ASC")
+            .fetch_all(&self.pool)
+            .await
+            .context("Failed to load collection item paths")
+    }
+
     /// Load `(id, file_path, format)` for every library item.
     ///
     /// Used by the static export pipeline to copy item files into the output.
     pub async fn load_all_item_file_info(&self) -> Result<Vec<(String, String, String)>> {
         let rows: Vec<(String, String, String)> =
-            sqlx::query_as("SELECT id, file_path, format FROM library_items")
+            sqlx::query_as(
+                "SELECT id, file_path, format FROM library_items WHERE is_archived = 0 AND document_state = 'present'",
+            )
                 .fetch_all(&self.pool)
                 .await
                 .context("Failed to load item file info")?;
@@ -381,55 +386,6 @@ impl LibraryRepository {
         .await
         .context("Failed to find annotation write info")?;
         Ok(row)
-    }
-
-    /// Delete an annotation row and shift lua_index for remaining annotations.
-    pub async fn delete_annotation_and_shift(
-        &self,
-        item_id: &str,
-        annotation_id: &str,
-        lua_index: i32,
-    ) -> Result<()> {
-        let mut tx = self.pool.begin().await.context("begin tx")?;
-
-        sqlx::query("DELETE FROM library_annotations WHERE id = ?1 AND item_id = ?2")
-            .bind(annotation_id)
-            .bind(item_id)
-            .execute(&mut *tx)
-            .await
-            .context("delete annotation")?;
-
-        sqlx::query(
-            "UPDATE library_annotations SET lua_index = lua_index - 1 WHERE item_id = ?1 AND lua_index > ?2",
-        )
-        .bind(item_id)
-        .bind(lua_index)
-        .execute(&mut *tx)
-        .await
-        .context("shift lua_index after deletion")?;
-
-        tx.commit().await.context("commit annotation deletion")?;
-        Ok(())
-    }
-
-    /// Find the metadata sidecar path and fingerprint for an item.
-    ///
-    /// Returns `(metadata_path, metadata_size_bytes, metadata_modified_unix_ms)`.
-    /// Returns `None` if the item has no metadata sidecar or fingerprint data.
-    pub async fn find_metadata_fingerprint_by_item_id(
-        &self,
-        item_id: &str,
-    ) -> Result<Option<(String, i64, i64)>> {
-        let row: Option<(Option<String>, Option<i64>, Option<i64>)> = sqlx::query_as(
-            "SELECT metadata_path, metadata_size_bytes, metadata_modified_unix_ms
-             FROM library_item_fingerprints WHERE item_id = ?1",
-        )
-        .bind(item_id)
-        .fetch_optional(&self.pool)
-        .await
-        .context("Failed to find metadata fingerprint by item id")?;
-
-        Ok(row.and_then(|(path, size, modified)| Some((path?, size?, modified?))))
     }
 
     /// Find the file_path for an item by its canonical ID.
@@ -495,6 +451,7 @@ macro_rules! list_items_query {
     ($order_by:literal) => {
         concat!(
             "SELECT
+                CASE WHEN is_archived THEN 'archived' WHEN document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability,
                 id, title, authors_json, series_json, status,
                 progress_percentage, rating, annotation_count,
                 cover_url, content_type, last_open_at
@@ -535,6 +492,55 @@ mod tests {
     use crate::server::api::responses::common::ContentTypeFilter;
     use crate::shelf::library::queries::{ItemSort, LibraryListQuery, SortOrder};
     use crate::store::sqlite::repo::tests::{sample_annotation, sample_item, test_repo};
+
+    #[tokio::test]
+    async fn collections_include_current_item_availability() {
+        use crate::store::sqlite::repo::rows::{CollectionItemRow, CollectionRow};
+
+        let repo = test_repo().await;
+        let states = [
+            ("available", false, "present"),
+            ("metadata", false, "missing"),
+            ("archived", true, "missing"),
+        ];
+        let mut members = Vec::new();
+        for (index, (id, archived, document_state)) in states.iter().enumerate() {
+            repo.upsert_item(&sample_item(id)).await.unwrap();
+            sqlx::query(
+                "UPDATE library_items SET is_archived = ?2, document_state = ?3 WHERE id = ?1",
+            )
+            .bind(id)
+            .bind(archived)
+            .bind(document_state)
+            .execute(&repo.pool)
+            .await
+            .unwrap();
+            members.push(CollectionItemRow {
+                collection_name: "Reading".into(),
+                item_id: (*id).into(),
+                item_order: index as i64,
+            });
+        }
+        repo.replace_collections(
+            &[CollectionRow {
+                name: "Reading".into(),
+                display_order: 0,
+            }],
+            &members,
+        )
+        .await
+        .unwrap();
+        let paths = repo.load_collection_item_paths().await.unwrap();
+        assert_eq!(paths.len(), 3);
+        assert_eq!(repo.load_all_item_file_info().await.unwrap().len(), 1);
+        let collections = repo.load_collections_with_items().await.unwrap();
+        assert_eq!(collections.len(), 1);
+        assert_eq!(collections[0].0, "Reading");
+        for (item, (expected, _, _)) in collections[0].1.iter().zip(states) {
+            assert_eq!(serde_json::to_value(&item.availability).unwrap(), expected);
+        }
+        assert_eq!(collections[0].1.len(), 3);
+    }
 
     #[tokio::test]
     async fn get_item_returns_none_for_missing_id() {
@@ -699,8 +705,16 @@ mod tests {
 
         // Sync reading stats
         let updates = vec![
-            ("aaa".to_string(), Some("2024-01-01T00:00:00Z".to_string()), Some(100)),
-            ("bbb".to_string(), Some("2025-06-01T00:00:00Z".to_string()), Some(200)),
+            (
+                "aaa".to_string(),
+                Some("2024-01-01T00:00:00Z".to_string()),
+                Some(100),
+            ),
+            (
+                "bbb".to_string(),
+                Some("2025-06-01T00:00:00Z".to_string()),
+                Some(200),
+            ),
         ];
         let changed = repo.sync_reading_stats(&updates).await.unwrap();
         assert_eq!(changed, 2);

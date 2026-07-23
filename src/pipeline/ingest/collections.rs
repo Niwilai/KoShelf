@@ -23,10 +23,9 @@ fn resolve_collections_path(config: &SiteConfig) -> Option<PathBuf> {
     }
 
     config
-        .statistics_db_path
-        .as_ref()
-        .and_then(|stats| stats.parent())
-        .map(|dir| dir.join("collection.lua"))
+        .statistics_db_paths
+        .iter()
+        .find_map(|stats| stats.parent().map(|dir| dir.join("collection.lua")))
         .filter(|path| path.exists())
 }
 
@@ -56,9 +55,9 @@ pub async fn sync_collections(config: &SiteConfig, repo: &LibraryRepository) -> 
     };
 
     // Map basename -> item id; keep the first on collision (basenames aren't unique).
-    let file_info = repo.load_all_item_file_info().await?;
+    let file_info = repo.load_collection_item_paths().await?;
     let mut by_basename: HashMap<String, String> = HashMap::new();
-    for (id, file_path, _format) in file_info {
+    for (id, file_path) in file_info {
         if let Some(name) = Path::new(&file_path).file_name().and_then(|n| n.to_str()) {
             if by_basename.insert(name.to_string(), id.clone()).is_some() {
                 warn!(
@@ -111,7 +110,8 @@ pub async fn sync_collections(config: &SiteConfig, repo: &LibraryRepository) -> 
     }
 
     let collection_count = collection_rows.len();
-    repo.replace_collections(&collection_rows, &item_rows).await?;
+    repo.replace_collections(&collection_rows, &item_rows)
+        .await?;
     info!(
         "Synced {} collection(s) with {} book(s)",
         collection_count,

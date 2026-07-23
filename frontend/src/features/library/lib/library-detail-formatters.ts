@@ -163,7 +163,9 @@ export function estimateTimeToFinishSeconds(params: {
     if (hasSpeed && hasTotalPages && isFiniteNumber(pagesRead)) {
         const remainingPages = Math.max(0, totalPages - pagesRead);
         if (remainingPages > 0) {
-            return Math.round((remainingPages / readingSpeedPagesPerHour) * 3600);
+            return Math.round(
+                (remainingPages / readingSpeedPagesPerHour) * 3600,
+            );
         }
     }
 

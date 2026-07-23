@@ -35,6 +35,7 @@ pub(crate) async fn export(args: ExportArgs) -> Result<()> {
         false,
         false,
         false,
+        false,
         args.include_files,
     )
     .await?;
@@ -74,7 +75,6 @@ pub(crate) async fn export(args: ExportArgs) -> Result<()> {
             Some(reading_data_store),
             None,
             Some(state.repo),
-            None,
         );
         if let Err(e) = file_watcher.run().await {
             log::error!("File watcher error: {}", e);

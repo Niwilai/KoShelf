@@ -3,6 +3,7 @@
 pub mod api;
 pub mod auth;
 mod frontend;
+pub mod proxy;
 
 use crate::store::memory::{SharedReadingDataStore, SharedSiteStore, UpdateNotifier};
 use crate::store::sqlite::repo::LibraryRepository;
@@ -14,7 +15,6 @@ use log::info;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Instant;
 use tokio::sync::Mutex;
 use tower::ServiceBuilder;
 use tower_http::compression::CompressionLayer;
@@ -30,15 +30,7 @@ use tower_http::set_header::SetResponseHeaderLayer;
 #[derive(Clone, Default)]
 pub struct WriteCoordinator {
     locks: Arc<DashMap<PathBuf, Arc<Mutex<()>>>>,
-    recent_writes: Arc<DashMap<PathBuf, Instant>>,
 }
-
-/// Shared map of recently-written metadata paths to the time they were written.
-///
-/// Write handlers insert paths after modifying a metadata file; the file
-/// watcher checks timestamps to suppress self-triggered events within a
-/// suppression window.
-pub type RecentWrites = Arc<DashMap<PathBuf, Instant>>;
 
 impl WriteCoordinator {
     pub fn new() -> Self {
@@ -52,23 +44,6 @@ impl WriteCoordinator {
             .or_insert_with(|| Arc::new(Mutex::new(())))
             .clone()
     }
-
-    /// Mark a metadata path as recently written by a write handler.
-    pub fn mark_written(&self, path: &Path) {
-        self.recent_writes
-            .insert(path.to_path_buf(), Instant::now());
-    }
-
-    /// Remove a path from the recent-writes map so the file watcher will
-    /// pick up the change and trigger re-ingestion.
-    pub fn unmark_written(&self, path: &Path) {
-        self.recent_writes.remove(path);
-    }
-
-    /// Get a shared handle to the recent-writes map for the file watcher.
-    pub fn recent_writes(&self) -> RecentWrites {
-        self.recent_writes.clone()
-    }
 }
 
 #[derive(Clone)]
@@ -78,7 +53,9 @@ pub struct ServerState {
     pub update_notifier: UpdateNotifier,
     pub library_repo: LibraryRepository,
     pub auth_state: Option<auth::AuthState>,
+    pub auth_proxy_peers: Vec<ipnet::IpNet>,
     pub write_coordinator: Option<WriteCoordinator>,
+    pub library_management: bool,
     pub timezone: Option<chrono_tz::Tz>,
 }
 
@@ -87,12 +64,15 @@ pub struct WebServer {
     media_cache_dir: PathBuf,
     port: u16,
     open_browser: bool,
+    bind_address: std::net::IpAddr,
     site_store: SharedSiteStore,
     reading_data_store: SharedReadingDataStore,
     update_notifier: UpdateNotifier,
     library_repo: LibraryRepository,
     auth_state: Option<auth::AuthState>,
+    auth_proxy_peers: Vec<ipnet::IpNet>,
     write_coordinator: Option<WriteCoordinator>,
+    library_management: bool,
     timezone: Option<chrono_tz::Tz>,
 }
 
@@ -100,12 +80,15 @@ pub struct WebServerOptions {
     pub media_cache_dir: PathBuf,
     pub port: u16,
     pub open_browser: bool,
+    pub bind_address: std::net::IpAddr,
     pub site_store: SharedSiteStore,
     pub reading_data_store: SharedReadingDataStore,
     pub update_notifier: UpdateNotifier,
     pub library_repo: LibraryRepository,
     pub auth_state: Option<auth::AuthState>,
+    pub auth_proxy_peers: Vec<ipnet::IpNet>,
     pub write_coordinator: Option<WriteCoordinator>,
+    pub library_management: bool,
     pub timezone: Option<chrono_tz::Tz>,
 }
 
@@ -115,12 +98,15 @@ impl WebServer {
             media_cache_dir,
             port,
             open_browser,
+            bind_address,
             site_store,
             reading_data_store,
             update_notifier,
             library_repo,
             auth_state,
+            auth_proxy_peers,
             write_coordinator,
+            library_management,
             timezone,
         } = options;
 
@@ -128,12 +114,15 @@ impl WebServer {
             media_cache_dir,
             port,
             open_browser,
+            bind_address,
             site_store,
             reading_data_store,
             update_notifier,
             library_repo,
             auth_state,
+            auth_proxy_peers,
             write_coordinator,
+            library_management,
             timezone,
         }
     }
@@ -146,7 +135,9 @@ impl WebServer {
             update_notifier: self.update_notifier.clone(),
             library_repo: self.library_repo,
             auth_state: self.auth_state,
+            auth_proxy_peers: self.auth_proxy_peers,
             write_coordinator: self.write_coordinator,
+            library_management: self.library_management,
             timezone: self.timezone,
         };
         let covers_cache_dir = self.media_cache_dir.join("covers");
@@ -177,6 +168,16 @@ impl WebServer {
 
         if state.write_coordinator.is_some() {
             let write_routes = Router::new()
+                .route(
+                    "/api/items/{id}/metadata",
+                    patch(api::handlers::custom::metadata),
+                )
+                .route(
+                    "/api/items/{id}/cover",
+                    put(api::handlers::custom::upload)
+                        .delete(api::handlers::custom::reset)
+                        .layer(axum::extract::DefaultBodyLimit::max(21 * 1024 * 1024)),
+                )
                 .route("/api/items/{id}", patch(api::handlers::update_item))
                 .route(
                     "/api/items/{id}/annotations/{annotation_id}",
@@ -188,6 +189,13 @@ impl WebServer {
                 )
                 .with_state(state.clone());
             app = app.merge(write_routes);
+        }
+
+        if state.library_management {
+            let management_routes = Router::new()
+                .route("/api/items/{id}", delete(api::handlers::remove_item))
+                .with_state(state.clone());
+            app = app.merge(management_routes);
         }
 
         app = app.layer(axum::middleware::from_fn_with_state(
@@ -212,10 +220,16 @@ impl WebServer {
                 )),
         );
 
-        let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", self.port)).await?;
+        app = app.layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            proxy::request_context,
+        ));
+        let listener =
+            tokio::net::TcpListener::bind(SocketAddr::new(self.bind_address, self.port)).await?;
 
         info!(
-            "Listening on http://0.0.0.0:{} (auth: {}, writeback: {})",
+            "Listening on http://{}:{} (auth: {}, writeback: {}, library management: {})",
+            self.bind_address,
             self.port,
             if state.auth_state.is_some() {
                 "on"
@@ -223,6 +237,11 @@ impl WebServer {
                 "off"
             },
             if state.write_coordinator.is_some() {
+                "on"
+            } else {
+                "off"
+            },
+            if state.library_management {
                 "on"
             } else {
                 "off"

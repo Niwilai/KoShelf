@@ -59,10 +59,7 @@ export function NotesRoute() {
     const [selectedBooks, setSelectedBooks] = useState<Set<string>>(new Set());
     const [searchTerm, setSearchTerm] = useState('');
 
-    useDocumentTitle(
-        translation.get('all-notes'),
-        siteQuery.data?.title,
-    );
+    useDocumentTitle(translation.get('all-notes'), siteQuery.data?.title);
 
     const bookOptions = useMemo<SelectOption[]>(() => {
         const annotations = transition.displayData?.annotations;
@@ -118,7 +115,12 @@ export function NotesRoute() {
             else if (kind === 'note') notes++;
             else bookmarks++;
         }
-        return { all: annotations.length, highlights: highlights + notes, notes, bookmarks };
+        return {
+            all: annotations.length,
+            highlights: highlights + notes,
+            notes,
+            bookmarks,
+        };
     }, [transition.displayData]);
 
     return (
@@ -180,9 +182,15 @@ export function NotesRoute() {
                                     options={bookOptions}
                                     selected={selectedBooks}
                                     onChange={setSelectedBooks}
-                                    allLabel={translation.get('notes-book-filter')}
-                                    ariaLabel={translation.get('notes-book-filter')}
-                                    searchPlaceholder={translation.get('notes-book-search-placeholder')}
+                                    allLabel={translation.get(
+                                        'notes-book-filter',
+                                    )}
+                                    ariaLabel={translation.get(
+                                        'notes-book-filter',
+                                    )}
+                                    searchPlaceholder={translation.get(
+                                        'notes-book-search-placeholder',
+                                    )}
                                     triggerClassName="sm:max-w-48 md:max-w-64"
                                 />
 
@@ -218,7 +226,10 @@ export function NotesRoute() {
                                         <NotesAnnotationCard
                                             key={annotation.id}
                                             annotation={annotation}
-                                            hasFiles={siteQuery.data?.capabilities.has_files}
+                                            hasFiles={
+                                                siteQuery.data?.capabilities
+                                                    .has_files
+                                            }
                                         />
                                     ))}
                                 </div>

@@ -71,30 +71,30 @@ export function ShellSidebar({
                                 to={item.href}
                                 className={`sidebar-item-modern group ${active ? 'sidebar-item-modern-active' : ''}`}
                             >
-                            <div
-                                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ease-out border-2 border-transparent ${
-                                    active
-                                        ? 'bg-linear-to-br from-primary-500 to-primary-600 shadow-lg border-primary-400/50!'
-                                        : 'bg-gray-100 dark:bg-dark-700 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/40 group-hover:border-primary-200 dark:group-hover:border-primary-600/50 group-hover:-translate-y-0.5'
-                                }`}
-                            >
-                                <ItemIcon
-                                    className={`w-4 h-4 transition-colors duration-200 ${
+                                <div
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ease-out border-2 border-transparent ${
                                         active
-                                            ? 'text-white'
-                                            : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+                                            ? 'bg-linear-to-br from-primary-500 to-primary-600 shadow-lg border-primary-400/50!'
+                                            : 'bg-gray-100 dark:bg-dark-700 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/40 group-hover:border-primary-200 dark:group-hover:border-primary-600/50 group-hover:-translate-y-0.5'
                                     }`}
-                                    aria-hidden="true"
-                                />
-                            </div>
-                            <span
-                                className={`transition-colors duration-200 ${
-                                    active
-                                        ? 'text-gray-900 dark:text-white font-semibold'
-                                        : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300 font-medium'
-                                }`}
-                            >
-                                {item.label}
+                                >
+                                    <ItemIcon
+                                        className={`w-4 h-4 transition-colors duration-200 ${
+                                            active
+                                                ? 'text-white'
+                                                : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+                                        }`}
+                                        aria-hidden="true"
+                                    />
+                                </div>
+                                <span
+                                    className={`transition-colors duration-200 ${
+                                        active
+                                            ? 'text-gray-900 dark:text-white font-semibold'
+                                            : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300 font-medium'
+                                    }`}
+                                >
+                                    {item.label}
                                 </span>
                             </Link>
                         </Fragment>
