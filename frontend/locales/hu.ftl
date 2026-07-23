@@ -399,7 +399,6 @@ delete-note = Jegyzet törlése
 delete-highlight = Kiemelés törlése
 delete-highlight-and-note = Kiemelés és jegyzet törlése
 delete-bookmark = Könyvjelző törlése
-change-status = Állapot módosítása
 highlight-color =
     .aria-label = Szín
 highlight-drawer =
@@ -456,3 +455,62 @@ page-activity = Oldalaktivitás
     .legend-bookmark = Könyvjelző
     .legend-chapter = Fejezet
     .info = Az oldalszámokat a dokumentum aktuális formázási beállításai befolyásolják. A KoShelf többi részétől eltérően ez a nézet nem támogatja a szintetikus oldalszámozást.
+
+metadata-edit-stale = A metaadatok szerkesztés közben megváltoztak. A piszkozat megmaradt. Zárd be a szerkesztőt, és ellenőrizd az aktuális adatokat az újabb szerkesztés előtt.
+metadata-backup-edit = Ezek az adatok egy KOReader biztonsági mentésből származnak. Egy módosítás mentése visszaállítja az elsődleges metaadatfájlt.
+
+library-archived = Archivált
+library-available = Elérhető
+library-all = Összes
+library-availability = Elérhetőség
+library-remove = Archívum eltávolítása
+library-remove-book-body = Ez a könyv többé nem jelenik meg a könyvtáradban.
+library-remove-comic-body = Ez a képregény többé nem jelenik meg a könyvtáradban.
+library-remove-immediate = A KoShelf azonnal törli az archívumot.
+library-remove-forever = A KoShelf korlátlan ideig megőrzi az archívumot az adatmappájában.
+library-remove-days = A KoShelf { $days } napig megőrzi az archívumot az adatmappájában, majd törli azt.
+library-remove-error = Nem sikerült eltávolítani a könyvtárból. Frissítsd az oldalt, és próbáld újra.
+library-backup-pending = A módosítások az eredeti fájlba mentve. A biztonsági mentés még függőben van, és újra meg lesz próbálva.
+
+library-reading-status = Olvasási állapot
+
+# Custom metadata and covers
+custom-edit-title = Részletek szerkesztése
+custom-tab-status = Állapot
+custom-metadata = Metaadatok
+custom-cover = Borító
+custom-override = Felülírva
+custom-reset = Visszaállítás
+custom-reset-original = Eredeti visszaállítása
+custom-metadata-reset-pending = Mentéskor az eredeti metaadatok visszaállnak.
+custom-cover-reset-pending = Mentéskor az eredeti borító visszaáll.
+custom-cover-choose = Húzzon ide egy képet, vagy kattintson a kiválasztáshoz
+koreader-cache-notice =
+    .title = Előfordulhat, hogy a módosítások nem jelennek meg azonnal
+    .body = A KOReader és egyes bővítményei gyorsítótárazzák a könyvadatokat, ezért a módosítás nem biztos, hogy azonnal megjelenik az eszközén.
+    .step-refresh = A KOReader fájlböngészőjében nyomja hosszan a könyvet, és válassza a „Gyorsítótárazott könyvinformációk frissítése” lehetőséget.
+    .step-bookshelf = A Bookshelf bővítményt használja? Nyomja hosszan a borítót, nyissa meg a „Szerkesztés” lapot, és válassza a „Metaadatok frissítése” lehetőséget.
+    .step-restart = Ha továbbra sem jelenik meg, indítsa újra a KOReadert.
+    .step-repeat = Még mindig nem látszik? Ismételje meg ezeket a lépéseket még néhányszor; a KOReadernek és bővítményeinek néha több próbálkozás kell a módosítás átvételéhez.
+    .dismiss = Ne jelenjen meg többé
+    .ok = Értem
+custom-issues = Forrás részletei
+custom-cover-preview = Borító előnézete
+custom-series-index-invalid = A sorszámnak számnak kell lennie, például 2 vagy 2.5.
+custom-lists-help = Soronként egy szerzőt vagy kulcsszót adjon meg.
+custom-edit-stale = A forrás megváltozott. Lépjen ki, majd nyissa meg újra a szerkesztőt.
+custom-edit-unavailable = A szerkesztés nem érhető el
+custom-field-title = Cím
+custom-field-authors = Szerzők
+custom-field-series = Sorozat
+custom-field-series_index = Sorszám
+custom-field-language = Nyelv
+custom-field-keywords = Kulcsszavak
+custom-field-description = Leírás
+custom-reason-writeback_disabled = A visszaírás le van tiltva
+custom-reason-archived = Archivált elem
+custom-reason-inaccessible_custom_files = Az egyéni fájlok nem olvashatók
+custom-saving = Mentés…
+
+
+library-metadata = Metaadatok

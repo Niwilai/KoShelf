@@ -25,7 +25,10 @@ type NotesAnnotationCardProps = {
     hasFiles?: boolean;
 };
 
-export function NotesAnnotationCard({ annotation, hasFiles }: NotesAnnotationCardProps) {
+export function NotesAnnotationCard({
+    annotation,
+    hasFiles,
+}: NotesAnnotationCardProps) {
     const isHighlight = annotation.drawer != null;
     const hasText = annotation.text != null;
     const hasNote = annotation.note != null;
@@ -50,9 +53,7 @@ export function NotesAnnotationCard({ annotation, hasFiles }: NotesAnnotationCar
     const detailReturnState = createDetailReturnState('/notes');
 
     const readerRouteId =
-        annotation.item_content_type === 'comic'
-            ? 'comics-read'
-            : 'books-read';
+        annotation.item_content_type === 'comic' ? 'comics-read' : 'books-read';
     const readerBaseHref =
         hasFiles && isReaderFormatSupported(annotation.item_format)
             ? buildRoutePath(readerRouteId as 'books-read', {
@@ -125,7 +126,10 @@ export function NotesAnnotationCard({ annotation, hasFiles }: NotesAnnotationCar
                 <div className="flex items-center gap-2 shrink-0">
                     {formattedDate && (
                         <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-gray-200/50 dark:bg-dark-700/50 text-gray-500 dark:text-dark-400">
-                            <LuClock3 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <LuClock3
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                            />
                             {formattedDate}
                         </span>
                     )}

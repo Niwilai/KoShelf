@@ -424,7 +424,6 @@ delete-note = Supprimer la note
 delete-highlight = Supprimer le surlignage
 delete-highlight-and-note = Supprimer le surlignage et la note
 delete-bookmark = Supprimer le signet
-change-status = Changer le statut
 highlight-color =
     .aria-label = Couleur
 highlight-drawer =
@@ -481,3 +480,65 @@ page-activity = Activité des pages
     .legend-bookmark = Signet
     .legend-chapter = Chapitre
     .info = Les numéros de page sont influencés par les options de formatage actuelles du document. Contrairement aux autres parties de KoShelf, cette vue ne prend pas en charge la mise à l'échelle synthétique des pages.
+
+metadata-edit-stale = Les métadonnées ont changé pendant la modification. Votre brouillon est conservé. Fermez cet éditeur et vérifiez les données actuelles avant de modifier à nouveau.
+metadata-backup-edit = Ces données proviennent d’une sauvegarde KOReader. Enregistrer une modification restaurera le fichier principal de métadonnées.
+
+library-archived = Archivé
+library-available = Disponible
+library-all = Tous
+library-availability = Disponibilité
+library-remove = Supprimer l’archive
+library-remove-book-body = Ce livre n’apparaîtra plus dans votre bibliothèque.
+library-remove-comic-body = Cette bande dessinée n’apparaîtra plus dans votre bibliothèque.
+library-remove-immediate = KoShelf supprimera immédiatement l’archive.
+library-remove-forever = KoShelf conservera indéfiniment l’archive dans son dossier de données.
+library-remove-days = { $days ->
+    [one] KoShelf conservera l’archive dans son dossier de données pendant { $days } jour avant de la supprimer.
+   *[other] KoShelf conservera l’archive dans son dossier de données pendant { $days } jours avant de la supprimer.
+}
+library-remove-error = Impossible de le retirer de la bibliothèque. Actualisez la page et réessayez.
+library-backup-pending = Les modifications ont été enregistrées dans l’original. La sauvegarde est en attente et sera réessayée.
+
+library-reading-status = Statut de lecture
+
+# Custom metadata and covers
+custom-edit-title = Modifier les détails
+custom-tab-status = Statut
+custom-metadata = Métadonnées
+custom-cover = Couverture
+custom-override = Personnalisé
+custom-reset = Réinitialiser
+custom-reset-original = Restaurer l’original
+custom-metadata-reset-pending = Les métadonnées d’origine seront restaurées à l’enregistrement.
+custom-cover-reset-pending = La couverture d’origine sera restaurée à l’enregistrement.
+custom-cover-choose = Déposez une image ici ou cliquez pour en choisir une
+koreader-cache-notice =
+    .title = Les modifications peuvent ne pas apparaître immédiatement
+    .body = KOReader et certains de ses plugins mettent en cache les détails des livres ; votre modification peut donc ne pas apparaître immédiatement sur votre appareil.
+    .step-refresh = Dans l’explorateur de fichiers de KOReader, appuyez longuement sur le livre et choisissez « Actualiser les informations du livre en cache ».
+    .step-bookshelf = Vous utilisez le plugin Bookshelf ? Appuyez longuement sur la couverture, ouvrez l’onglet « Modifier » et choisissez « Actualiser les métadonnées ».
+    .step-restart = Si elle n’apparaît toujours pas, redémarrez KOReader.
+    .step-repeat = Toujours rien ? Répétez ces étapes encore quelques fois ; KOReader et ses plugins ont parfois besoin de plusieurs essais pour prendre en compte la modification.
+    .dismiss = Ne plus afficher
+    .ok = Compris
+custom-issues = Détails de la source
+custom-cover-preview = Aperçu de la couverture
+custom-series-index-invalid = Le numéro dans la série doit être un nombre, comme 2 ou 2.5.
+custom-lists-help = Saisissez un auteur ou un mot-clé par ligne.
+custom-edit-stale = La source a changé. Annulez et rouvrez l’éditeur.
+custom-edit-unavailable = Modification indisponible
+custom-field-title = Titre
+custom-field-authors = Auteurs
+custom-field-series = Série
+custom-field-series_index = Numéro dans la série
+custom-field-language = Langue
+custom-field-keywords = Mots-clés
+custom-field-description = Description
+custom-reason-writeback_disabled = Écriture désactivée
+custom-reason-archived = Élément archivé
+custom-reason-inaccessible_custom_files = Fichiers personnalisés illisibles
+custom-saving = Enregistrement…
+
+
+library-metadata = Métadonnées

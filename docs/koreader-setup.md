@@ -2,7 +2,7 @@
 
 ## Metadata Storage Options
 
-KOReader offers three ways to store book metadata (reading progress, highlights, annotations). KoShelf supports all three.
+KOReader offers three ways to store book metadata (reading progress, highlights, annotations). KoShelf supports all three, including mixed layouts during migration. Adjacent sidecars are always considered alongside any explicitly configured central directories. Primary files and `.old` backups follow KOReader’s candidate ordering, including fallback to older valid files. Backup data is restored to the primary only on an explicit edit. See [metadata migration configuration](configuration.md#migrating-koreader-metadata-locations) for combined examples.
 
 ### 1. Default: Metadata Next to Books (Recommended)
 
@@ -66,6 +66,31 @@ KOReaderSettings/
 koshelf serve --library-path ~/Books --docsettings-path ~/KOReaderSettings/docsettings --data-path ~/koshelf-data
 ```
 
+## Custom Metadata and Covers
+
+KoShelf imports KOReader's `custom_metadata.lua` and `cover.*` from adjacent,
+configured docsettings, and configured hashdocsettings `.sdr` folders. With
+writeback enabled, book details offer metadata overrides and cover replacement
+or reset, including for never-opened books. Archived books retain their
+captured metadata and cover and remain read-only.
+
+Set `--document-metadata-folder doc|dir|hash`,
+`KOSHELF_DOCUMENT_METADATA_FOLDER`, or `document_metadata_folder` in the TOML
+`[library]` section to KOReader's "Book metadata location" setting. Like
+KOReader, KoShelf checks the locations in that order (default `doc`) and uses
+the first custom file it finds.
+
+Uploads support JPEG, PNG, GIF, and WebP (20 MiB maximum). Images larger than
+1600 × 2560 pixels are downscaled before they are written for KOReader.
+Resetting a custom cover restores the ebook's own cover.
+
+KOReader and some of its plugins cache book details. If a change doesn't appear
+on your device, long-press the book in KOReader's file browser and choose
+"Refresh cached book information". With the Bookshelf plugin, long-press the
+cover, open the "Edit" tab and choose "Refresh metadata". If it still doesn't
+appear, restart KOReader. KoShelf shows these steps after saving an edit until
+you choose not to see them again.
+
 ## Typical Deployment Setup
 
 One common deployment pattern:
@@ -86,6 +111,35 @@ koshelf serve --library-path ~/syncthing/Books \
 ```
 
 With this setup, each Syncthing update refreshes the site with your latest reading progress, highlights, and statistics.
+
+## Reading Statistics from Multiple Devices
+
+When you read on more than one device, there are three ways to get all reading statistics into KoShelf:
+
+### 1. Sync the database file itself (e.g. Syncthing)
+
+Sync `statistics.sqlite3` between devices with a file sync tool so all devices share one database, and point `--statistics-db` at any synced copy.
+
+This only works with **strictly serial reading**: finish on one device, let the sync complete, then pick up the next device. SQLite files cannot be merged at the file level — if two devices write to their copies before syncing, one version wins (or the sync tool creates a conflict file) and the other device's sessions are silently lost.
+
+### 2. KOReader's built-in statistics sync
+
+The statistics plugin can synchronize through KOReader's cloud storage (WebDAV or Dropbox): each device merges the shared history into its own database, so every synced device converges to the complete reading history. This handles concurrent reading correctly and also shows combined statistics on the devices themselves.
+
+With this setup KoShelf only needs **one** database — point `--statistics-db` at (a synced copy of) any device's `statistics.sqlite3` after it has synced.
+
+### 3. Supply each device's database to KoShelf
+
+If you don't want to sync anything between devices, give KoShelf every device's database directly — pass `-s`/`--statistics-db` multiple times or use a path array in `koshelf.toml`:
+
+```bash
+koshelf serve -i ~/Books \
+              -s ~/syncthing/Kobo/statistics.sqlite3 \
+              -s ~/syncthing/Boox/statistics.sqlite3 \
+              --data-path ~/koshelf-data
+```
+
+KoShelf merges the databases in memory on every load using the same semantics as KOReader's own sync; the source files are never modified, and overlapping or partially synced databases never double count. The devices themselves won't show combined statistics; only KoShelf does. See [Statistics Database](statistics_database.md#merging-multiple-databases) for the technical merge details.
 
 ## User-Contributed Setups
 

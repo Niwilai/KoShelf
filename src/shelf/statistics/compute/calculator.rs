@@ -8,8 +8,8 @@ use crate::shelf::statistics::compute::completion_detection::{
 use crate::shelf::statistics::compute::sessions;
 use crate::shelf::time_config::TimeConfig;
 use crate::source::koreader::types::{
-    BookCompletions, BookSessionStats, DailyStats, PageStat, ReadCompletion, ReadingStats, StatBook,
-    StatisticsData, StreakInfo, WeeklyStats,
+    BookCompletions, BookSessionStats, DailyStats, PageStat, ReadCompletion, ReadingStats,
+    StatBook, StatisticsData, StreakInfo, WeeklyStats,
 };
 
 /// Trait for calculating book session statistics

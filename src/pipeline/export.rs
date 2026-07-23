@@ -125,6 +125,8 @@ pub async fn export_data_files(
                 has_files: config.include_files,
 
                 has_writeback: false,
+                has_archive: library_repo.bundles.is_some(),
+                has_library_management: false,
             },
         },
     )?;
@@ -283,10 +285,7 @@ async fn export_page_activity(
 
 // ── All annotations export ─────────────────────────────────────────────
 
-async fn export_all_annotations(
-    data_dir: &Path,
-    library_repo: &LibraryRepository,
-) -> Result<()> {
+async fn export_all_annotations(data_dir: &Path, library_repo: &LibraryRepository) -> Result<()> {
     use crate::server::api::responses::library::AllAnnotationsData;
 
     let annotations = library_repo.get_all_annotations().await?;
@@ -824,7 +823,7 @@ mod tests {
 
     /// API routes that intentionally have no static export equivalent.
     const NON_EXPORTED: &[&str] = &[
-        "/api/events/stream",   // SSE — live-only, not exportable
+        "/api/events/stream", // SSE — live-only, not exportable
     ];
 
     /// Verifies every API route is accounted for in either `EXPORTED` or

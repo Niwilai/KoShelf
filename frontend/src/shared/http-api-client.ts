@@ -1,5 +1,9 @@
+import { appUrl } from './app-url';
+import { translation } from './i18n';
+import { addToast } from './ui/toast';
 import type {
     ApiClient,
+    MetadataPatch,
     CompletionsParams,
     ScopeValue,
     UpdateAnnotationPayload,
@@ -228,18 +232,65 @@ export class HttpApiClient implements ApiClient {
     }
 
     getItemDownloadHref(id: string): string {
-        return `/api/items/${id}`;
+        return appUrl(`/api/items/${id}`);
     }
 
     getItemFileHref(id: string, format?: string | null): string | null {
-        if (!format) return null;
-        return `/assets/files/${encodeURIComponent(id)}.${encodeURIComponent(format)}`;
+        if (format == null) return null;
+        return appUrl(
+            `/assets/files/${encodeURIComponent(id)}${format ? `.${encodeURIComponent(format)}` : ''}`,
+        );
     }
 
-    async updateItem(id: string, payload: UpdateItemPayload): Promise<void> {
-        await fetchJson(`/api/items/${encodeURIComponent(id)}`, {
+    async updateMetadata(
+        id: string,
+        payload: MetadataPatch,
+        revision: string,
+    ): Promise<void> {
+        await captureAwareMutation(
+            `/api/items/${encodeURIComponent(id)}/metadata`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Edit-Revision': revision,
+                },
+                body: JSON.stringify(payload),
+            },
+        );
+    }
+    async uploadCover(id: string, file: File, revision: string): Promise<void> {
+        // The server detects the image format from the bytes.
+        await captureAwareMutation(
+            `/api/items/${encodeURIComponent(id)}/cover`,
+            {
+                method: 'PUT',
+                headers: { 'X-Edit-Revision': revision },
+                body: file,
+            },
+        );
+    }
+    async resetCover(id: string, revision: string): Promise<void> {
+        await captureAwareMutation(
+            `/api/items/${encodeURIComponent(id)}/cover`,
+            {
+                method: 'DELETE',
+                headers: { 'X-Edit-Revision': revision },
+            },
+        );
+    }
+
+    async updateItem(
+        id: string,
+        payload: UpdateItemPayload,
+        revision: string,
+    ): Promise<void> {
+        await captureAwareMutation(`/api/items/${encodeURIComponent(id)}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Metadata-Revision': revision,
+            },
             body: JSON.stringify(payload),
         });
     }
@@ -248,12 +299,16 @@ export class HttpApiClient implements ApiClient {
         itemId: string,
         annotationId: string,
         payload: UpdateAnnotationPayload,
+        revision: string,
     ): Promise<void> {
-        await fetchJson(
+        await captureAwareMutation(
             `/api/items/${encodeURIComponent(itemId)}/annotations/${encodeURIComponent(annotationId)}`,
             {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Metadata-Revision': revision,
+                },
                 body: JSON.stringify(payload),
             },
         );
@@ -262,14 +317,29 @@ export class HttpApiClient implements ApiClient {
     async deleteAnnotation(
         itemId: string,
         annotationId: string,
+        revision: string,
     ): Promise<void> {
-        await fetchJson(
+        await captureAwareMutation(
             `/api/items/${encodeURIComponent(itemId)}/annotations/${encodeURIComponent(annotationId)}`,
-            { method: 'DELETE' },
+            { method: 'DELETE', headers: { 'X-Metadata-Revision': revision } },
         );
     }
 
     clearCache(): void {
         // No client-side cache in HTTP mode.
+    }
+}
+
+async function captureAwareMutation(
+    ...args: Parameters<typeof fetchJson>
+): Promise<void> {
+    const result = await fetchJson(...args);
+    if (
+        result &&
+        typeof result === 'object' &&
+        'backup_pending' in result &&
+        result.backup_pending === true
+    ) {
+        addToast('warning', translation.get('library-backup-pending'));
     }
 }

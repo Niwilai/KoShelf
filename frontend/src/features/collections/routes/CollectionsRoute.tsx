@@ -11,13 +11,18 @@ import { QueryStateLayout } from '../../../shared/ui/feedback/QueryStateLayout';
 import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { PageHeader } from '../../../shared/ui/layout/PageHeader';
 import { CollapsibleSection } from '../../../shared/ui/sections/CollapsibleSection';
-import type { LibraryListItem } from '../../../shared/contracts';
+import type {
+    LibraryListItem,
+    UserCollection,
+} from '../../../shared/contracts';
 import { LibraryCard } from '../../library/components/LibraryCard';
 import {
     sectionFromLibraryItem,
     type LibraryCollection,
 } from '../../library/model/library-model';
 import { useCollectionsQuery } from '../hooks/useCollectionsQuery';
+
+const EMPTY_COLLECTIONS: UserCollection[] = [];
 
 function collectionForItem(item: LibraryListItem): LibraryCollection {
     return item.content_type === 'comic' ? 'comics' : 'books';
@@ -35,7 +40,8 @@ export function CollectionsRoute() {
 
     useDocumentTitle(translation.get('collections'), siteQuery.data?.title);
 
-    const collections = transition.displayData?.collections ?? [];
+    const collections =
+        transition.displayData?.collections ?? EMPTY_COLLECTIONS;
 
     const sectionKeys = useMemo(
         () => collections.map((collection) => collection.name),
@@ -43,9 +49,10 @@ export function CollectionsRoute() {
     );
     const defaults = useMemo(
         () =>
-            Object.fromEntries(
-                sectionKeys.map((key) => [key, true]),
-            ) as Record<string, boolean>,
+            Object.fromEntries(sectionKeys.map((key) => [key, true])) as Record<
+                string,
+                boolean
+            >,
         [sectionKeys],
     );
 
@@ -112,18 +119,20 @@ export function CollectionsRoute() {
                                             }
                                         >
                                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-4 md:gap-6 mb-6 md:mb-8">
-                                                {collection.items.map((item) => (
-                                                    <LibraryCard
-                                                        key={item.id}
-                                                        item={item}
-                                                        collection={collectionForItem(
-                                                            item,
-                                                        )}
-                                                        sectionKey={sectionFromLibraryItem(
-                                                            item,
-                                                        )}
-                                                    />
-                                                ))}
+                                                {collection.items.map(
+                                                    (item) => (
+                                                        <LibraryCard
+                                                            key={item.id}
+                                                            item={item}
+                                                            collection={collectionForItem(
+                                                                item,
+                                                            )}
+                                                            sectionKey={sectionFromLibraryItem(
+                                                                item,
+                                                            )}
+                                                        />
+                                                    ),
+                                                )}
                                             </div>
                                         </CollapsibleSection>
                                     );

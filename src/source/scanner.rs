@@ -3,12 +3,40 @@
 //! Stripped to pure path discovery — all parsing, metadata resolution, and
 //! cover generation now live in `runtime::ingest::library`.
 
-use crate::shelf::models::LibraryItemFormat;
+use crate::shelf::models::{LibraryItemFormat, is_ignored_path};
 use crate::source::kobo::{KoboDbParser, KoboFileHints};
 use log::{info, warn};
 use std::collections::HashMap;
 use std::path::Path;
 use std::path::PathBuf;
+
+/// Check both the root's type and whether its contents can be enumerated.
+pub(crate) fn library_root_metadata(path: &Path) -> std::io::Result<std::fs::Metadata> {
+    let metadata = std::fs::metadata(path)?;
+    if !metadata.is_dir() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotADirectory,
+            "library path is not a directory",
+        ));
+    }
+    std::fs::read_dir(path)?;
+    Ok(metadata)
+}
+
+pub(crate) fn library_access_warning(path: &Path, error: &std::io::Error) -> String {
+    let guidance = match error.kind() {
+        std::io::ErrorKind::NotFound => "Check the configured path or reconnect the drive.",
+        std::io::ErrorKind::PermissionDenied => {
+            "Check read and directory access permissions for the user running KoShelf."
+        }
+        std::io::ErrorKind::NotADirectory => "Configure a directory as the library path.",
+        _ => "Check that the drive is connected and the filesystem is accessible.",
+    };
+    format!(
+        "Cannot access library path '{}': {error}. {guidance}",
+        path.display()
+    )
+}
 
 /// Configuration for where to find KOReader metadata
 #[derive(Clone, Debug, Default)]
@@ -20,6 +48,24 @@ pub enum MetadataLocation {
     DocSettings(PathBuf),
     /// Metadata stored in hashdocsettings folder organized by partial MD5 hash
     HashDocSettings(PathBuf),
+    /// Both explicitly configured central locations.
+    Central {
+        docsettings: PathBuf,
+        hashdocsettings: PathBuf,
+    },
+}
+
+impl MetadataLocation {
+    pub fn central_paths(&self) -> Vec<&Path> {
+        match self {
+            Self::InBookFolder => vec![],
+            Self::DocSettings(p) | Self::HashDocSettings(p) => vec![p],
+            Self::Central {
+                docsettings,
+                hashdocsettings,
+            } => vec![docsettings, hashdocsettings],
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -27,6 +73,9 @@ pub struct CollectedItem {
     pub path: PathBuf,
     pub format: LibraryItemFormat,
     pub kobo_hints: Option<KoboFileHints>,
+    /// Set when the document is absent: its identity comes from the KOReader
+    /// sidecar, and `path` is where the document would be.
+    pub sidecar_checksum: Option<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -40,14 +89,32 @@ pub struct CollectionOptions {
 /// (epub, fb2, mobi, cbz, cbr), plus extensionless Kobo kepub
 /// entries matched by KoboReader.sqlite when configured. No parsing, no
 /// metadata, no covers.
+#[cfg(test)]
 pub async fn collect_paths(
     library_paths: &[PathBuf],
     options: &CollectionOptions,
 ) -> Vec<CollectedItem> {
+    scan_paths(library_paths, options, &[]).await.items
+}
+
+pub struct ScanResult {
+    pub items: Vec<CollectedItem>,
+    /// Primary paths of the `*.sdr/metadata.*.lua` files found in the walk.
+    pub sidecars: Vec<PathBuf>,
+    pub complete: bool,
+}
+
+pub async fn scan_paths(
+    library_paths: &[PathBuf],
+    options: &CollectionOptions,
+    excluded: &[PathBuf],
+) -> ScanResult {
+    let mut complete = true;
     let kobo_index = match &options.kobo_db_path {
         Some(path) => match KoboMatchIndex::from_db(path).await {
             Ok(index) => Some(index),
             Err(e) => {
+                complete = false;
                 warn!("Failed to read Kobo database {:?}: {}", path, e);
                 None
             }
@@ -56,23 +123,76 @@ pub async fn collect_paths(
     };
 
     let mut items = Vec::new();
+    let mut sidecars = Vec::new();
 
     for library_path in library_paths {
-        for entry in walkdir::WalkDir::new(library_path) {
+        let library_path = match std::path::absolute(library_path) {
+            Ok(p) => p,
+            Err(e) => {
+                warn!("{}", library_access_warning(library_path, &e));
+                complete = false;
+                continue;
+            }
+        };
+        for entry in walkdir::WalkDir::new(library_path)
+            .into_iter()
+            .filter_entry(|e| {
+                !excluded.iter().any(|p| e.path().starts_with(p))
+                    && !is_ignored_path(Path::new(e.file_name()))
+            })
+        {
             let entry = match entry {
                 Ok(e) => e,
                 Err(e) => {
-                    warn!("Failed to read directory entry: {}", e);
+                    complete = false;
+                    if let Some(error) = e.io_error() {
+                        warn!(
+                            "{} Skipping unreadable files during this scan.",
+                            library_access_warning(
+                                e.path().unwrap_or(Path::new("<unknown>")),
+                                error
+                            )
+                        );
+                    } else {
+                        warn!("Cannot scan library entry: {e}. Skipping this entry.");
+                    }
                     continue;
                 }
             };
 
+            if !entry.file_type().is_file() {
+                if !entry.file_type().is_symlink() {
+                    continue;
+                }
+                match std::fs::metadata(entry.path()) {
+                    Ok(metadata) if metadata.is_file() => {}
+                    Ok(_) => continue,
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(e) => {
+                        complete = false;
+                        warn!(
+                            "{} Skipping this library link.",
+                            library_access_warning(entry.path(), &e)
+                        );
+                        continue;
+                    }
+                }
+            }
             let path = entry.path();
+            if LibraryItemFormat::is_metadata_path(path) {
+                let name = path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or_default();
+                sidecars.push(path.with_file_name(name.strip_suffix(".old").unwrap_or(name)));
+                continue;
+            }
             if let Some(format) = LibraryItemFormat::from_path(path) {
                 items.push(CollectedItem {
                     path: entry.into_path(),
                     format,
                     kobo_hints: None,
+                    sidecar_checksum: None,
                 });
                 continue;
             }
@@ -85,6 +205,7 @@ pub async fn collect_paths(
                     path: entry.into_path(),
                     format: LibraryItemFormat::Epub,
                     kobo_hints: Some(hints),
+                    sidecar_checksum: None,
                 });
             }
         }
@@ -95,7 +216,14 @@ pub async fn collect_paths(
         items.len(),
         library_paths.len()
     );
-    items
+    items.sort_by(|a, b| a.path.cmp(&b.path));
+    sidecars.sort();
+    sidecars.dedup();
+    ScanResult {
+        items,
+        sidecars,
+        complete,
+    }
 }
 
 fn is_extensionless_file(path: &Path) -> bool {
@@ -324,6 +452,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn collects_fb2_zip_as_book() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let book_path = dir.path().join("book.fb2.zip");
+        fs::write(&book_path, b"not parsed here").expect("book file");
+
+        let items = collect_paths(&[dir.path().to_path_buf()], &CollectionOptions::default()).await;
+
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].path, book_path);
+        assert_eq!(
+            items[0].format,
+            crate::shelf::models::LibraryItemFormat::Fb2
+        );
+    }
+
+    #[tokio::test]
     async fn matches_file_url_by_final_filename() {
         let dir = tempfile::tempdir().expect("temp dir");
         let book_path = dir.path().join(".kobo").join("kepub").join("file row");
@@ -341,5 +485,24 @@ mod tests {
 
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].path, book_path);
+    }
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn scans_readable_ebook_symlinks_and_confirms_broken_targets() {
+        let dir = tempfile::tempdir().unwrap();
+        let library = dir.path().join("books");
+        std::fs::create_dir(&library).unwrap();
+        let original = dir.path().join("original.epub");
+        std::fs::write(&original, b"ebook").unwrap();
+        let link = library.join("Book.epub");
+        std::os::unix::fs::symlink(&original, &link).unwrap();
+        let options = super::CollectionOptions { kobo_db_path: None };
+        let scan = super::scan_paths(std::slice::from_ref(&library), &options, &[]).await;
+        assert!(scan.complete);
+        assert_eq!(scan.items.len(), 1);
+        std::fs::remove_file(original).unwrap();
+        let scan = super::scan_paths(&[library], &options, &[]).await;
+        assert!(scan.complete);
+        assert!(scan.items.is_empty());
     }
 }

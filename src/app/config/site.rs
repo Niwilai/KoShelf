@@ -1,6 +1,7 @@
 //! Site configuration module - bundles generator/watcher configuration.
 
 use crate::shelf::time_config::TimeConfig;
+use crate::source::custom::Location;
 use crate::source::scanner::MetadataLocation;
 use crate::store::lifecycle::RuntimeDataPolicy;
 use std::path::PathBuf;
@@ -18,8 +19,9 @@ pub struct SiteConfig {
     pub library_paths: Vec<PathBuf>,
     /// Where to look for KoReader metadata
     pub metadata_location: MetadataLocation,
-    /// Path to the statistics database (optional)
-    pub statistics_db_path: Option<PathBuf>,
+    pub document_metadata_folder: Option<Location>,
+    /// Paths to statistics databases (empty when none; multiple are merged)
+    pub statistics_db_paths: Vec<PathBuf>,
     /// Path to KOReader's `collection.lua` (optional)
     pub collections_path: Option<PathBuf>,
     /// Path to KoboReader.sqlite for extensionless kepub discovery (optional)
@@ -44,6 +46,10 @@ pub struct SiteConfig {
     pub auth_enabled: bool,
     /// Whether metadata writeback is enabled in serve mode
     pub writeback_enabled: bool,
+    /// Whether library management (archived-item removal) is enabled in serve mode
+    pub library_management_enabled: bool,
+    /// Whether archive preservation is active (requires persistent storage).
+    pub archive_enabled: bool,
     /// Whether to include item files in static export output
     pub include_files: bool,
     /// Resolved runtime lifecycle policy for shared runtime data storage

@@ -1,3 +1,4 @@
+import { documentAvailable } from '../../../shared/library-availability';
 import {
     useCallback,
     useEffect,
@@ -142,9 +143,10 @@ export function useReaderView(
     const normalizedFormat = supportsReader
         ? normalizeLibraryFormat(item?.format)
         : null;
-    const fileHref = supportsReader
-        ? api.getItemFileHref(id ?? '', item?.format)
-        : null;
+    const fileHref =
+        supportsReader && documentAvailable(item)
+            ? api.getItemFileHref(id ?? '', item?.format)
+            : null;
     const backHref = id
         ? buildRoutePath(detailRouteIdForCollection(collection), { id })
         : `/${collection}`;

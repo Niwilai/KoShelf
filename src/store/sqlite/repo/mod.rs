@@ -4,25 +4,46 @@
 //! Read queries return contract types directly via `FromRow`.
 //! Write operations use dedicated row types from `rows`.
 
+mod metadata;
+mod preservation;
 mod read;
 mod write;
 
 pub mod rows;
+pub(crate) use preservation::ItemSource;
 
+use crate::app::config::SiteConfig;
 use sqlx::SqlitePool;
 
 /// SQLite-backed repository for library items, annotations, and fingerprints.
 #[derive(Clone)]
 pub struct LibraryRepository {
     pool: SqlitePool,
+    pub(crate) storage_lock: Option<std::sync::Arc<std::fs::File>>,
+    pub(crate) bundles: Option<std::sync::Arc<crate::store::bundles::BundleStore>>,
+    pub(crate) runtime_config: std::sync::Arc<std::sync::RwLock<Option<SiteConfig>>>,
+    pub(crate) preservation_config: Option<std::sync::Arc<crate::app::config::SiteConfig>>,
+    pub(crate) lifecycle_gate: std::sync::Arc<tokio::sync::Mutex<()>>,
+    pub(crate) source_index:
+        std::sync::Arc<std::sync::Mutex<crate::pipeline::ingest::sources::SourceIndex>>,
     use_stable_page_metadata: bool,
+    metadata_gate: std::sync::Arc<tokio::sync::Mutex<()>>,
+    metadata_location: std::sync::Arc<std::sync::RwLock<crate::source::scanner::MetadataLocation>>,
 }
 
 impl LibraryRepository {
     pub fn new(pool: SqlitePool, use_stable_page_metadata: bool) -> Self {
         Self {
             pool,
+            bundles: None,
+            storage_lock: None,
+            preservation_config: None,
+            runtime_config: Default::default(),
+            lifecycle_gate: Default::default(),
+            source_index: Default::default(),
             use_stable_page_metadata,
+            metadata_gate: Default::default(),
+            metadata_location: Default::default(),
         }
     }
 
@@ -50,6 +71,8 @@ pub(crate) mod tests {
 
     pub fn sample_item(id: &str) -> LibraryItemRow {
         LibraryItemRow {
+            custom_metadata_json: None,
+            document_state: Default::default(),
             id: id.to_string(),
             file_path: format!("/books/{id}.epub"),
             format: "epub".to_string(),
@@ -107,10 +130,11 @@ pub(crate) mod tests {
 
     pub fn sample_fingerprint(item_id: &str) -> FingerprintRow {
         FingerprintRow {
+            custom_state: None,
             item_id: item_id.to_string(),
             book_path: format!("/books/{item_id}.epub"),
-            book_size_bytes: 1024,
-            book_modified_unix_ms: 1700000000000,
+            book_size_bytes: Some(1024),
+            book_modified_unix_ms: Some(1700000000000),
             metadata_path: Some(format!("/books/{item_id}.sdr/metadata.epub.lua")),
             metadata_size_bytes: Some(512),
             metadata_modified_unix_ms: Some(1700000001000),

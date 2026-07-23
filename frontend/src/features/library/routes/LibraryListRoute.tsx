@@ -25,12 +25,14 @@ import {
     bucketLibraryItems,
     defaultLibrarySectionState,
     itemMatchesSearch,
+    itemMatchesAvailability,
     libraryTitleTranslationKey,
     normalizeLibraryFilterValue,
     normalizeLibrarySortOrder,
     normalizeSearchTerm,
     sectionMatchesFilter,
     type LibraryCollection,
+    type LibraryAvailability,
     type LibraryFilterValue,
     type LibrarySectionKey,
     type LibrarySortOrder,
@@ -62,6 +64,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 export function LibraryListRoute({ collection }: LibraryListRouteProps) {
+    const [selectedAvailability, setAvailability] =
+        useState<LibraryAvailability>('all');
     const location = useLocation();
     const navigate = useNavigate();
     const routeId = useMemo(
@@ -112,6 +116,8 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
     });
 
     const { siteQuery } = useSiteQuery();
+    const archiveEnabled = siteQuery.data?.capabilities.has_archive === true;
+    const availability = archiveEnabled ? selectedAvailability : 'all';
     const listQuery = useLibraryListQuery(collection);
     const listTransition = useQueryTransitionState({
         data: listQuery.data,
@@ -155,7 +161,8 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
     }, []);
     const handleSortToggle = useCallback(() => {
         setSortOrder((prev) => {
-            const next = prev === 'last-opened' ? 'alphabetical' : 'last-opened';
+            const next =
+                prev === 'last-opened' ? 'alphabetical' : 'last-opened';
             patchRouteState(routeId, 'local', { sortOrder: next });
             return next;
         });
@@ -314,12 +321,14 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
                     return { sectionKey, items: [] };
                 }
 
-                const items = baseItems.filter((item) =>
-                    itemMatchesSearch(item, normalizedSearch),
+                const items = baseItems.filter(
+                    (item) =>
+                        itemMatchesSearch(item, normalizedSearch) &&
+                        itemMatchesAvailability(item, availability),
                 );
                 return { sectionKey, items };
             }),
-        [effectiveFilterValue, normalizedSearch, sectionBuckets],
+        [effectiveFilterValue, normalizedSearch, sectionBuckets, availability],
     );
 
     const visibleCardKey = useMemo(
@@ -358,6 +367,9 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
                 onFilterChange={handleFilterChange}
                 sortOrder={sortOrder}
                 onSortToggle={handleSortToggle}
+                archiveEnabled={archiveEnabled}
+                availability={availability}
+                onAvailabilityChange={setAvailability}
                 mobileSearchOpen={mobileSearchOpen}
                 onOpenMobileSearch={() => setMobileSearchOpen(true)}
                 onCloseMobileSearch={() => {

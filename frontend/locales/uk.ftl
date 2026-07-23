@@ -455,7 +455,6 @@ delete-note = Видалити нотатку
 delete-highlight = Видалити виділення
 delete-highlight-and-note = Видалити виділення та нотатку
 delete-bookmark = Видалити закладку
-change-status = Змінити статус
 highlight-color =
     .aria-label = Колір
 highlight-drawer =
@@ -516,3 +515,67 @@ page-activity = Активність по сторінках
     .legend-bookmark = Закладка
     .legend-chapter = Розділ
     .info = Номери сторінок залежать від поточних параметрів форматування документа. На відміну від інших розділів KoShelf, це подання не підтримує синтетичне масштабування сторінок.
+
+metadata-edit-stale = Метадані змінилися під час редагування. Чернетку збережено. Закрийте редактор і перевірте актуальні дані перед повторним редагуванням.
+metadata-backup-edit = Ці дані відновлено з резервної копії KOReader. Збереження змін відновить основний файл метаданих.
+
+library-archived = В архіві
+library-available = Доступно
+library-all = Усі
+library-availability = Доступність
+library-remove = Видалити архів
+library-remove-book-body = Ця книга більше не відображатиметься у вашій бібліотеці.
+library-remove-comic-body = Цей комікс більше не відображатиметься у вашій бібліотеці.
+library-remove-immediate = KoShelf одразу видалить архів.
+library-remove-forever = KoShelf безстроково зберігатиме архів у своїй папці даних.
+library-remove-days = { $days ->
+    [one] KoShelf зберігатиме архів у своїй папці даних { $days } день, а потім видалить його.
+    [few] KoShelf зберігатиме архів у своїй папці даних { $days } дні, а потім видалить його.
+    [many] KoShelf зберігатиме архів у своїй папці даних { $days } днів, а потім видалить його.
+   *[other] KoShelf зберігатиме архів у своїй папці даних { $days } дня, а потім видалить його.
+}
+library-remove-error = Не вдалося прибрати з бібліотеки. Оновіть сторінку та спробуйте ще раз.
+library-backup-pending = Зміни збережено в оригіналі. Резервне копіювання ще не завершено; спробу буде повторено.
+
+library-reading-status = Статус читання
+
+# Custom metadata and covers
+custom-edit-title = Редагувати відомості
+custom-tab-status = Статус
+custom-metadata = Метадані
+custom-cover = Обкладинка
+custom-override = Перевизначено
+custom-reset = Скинути
+custom-reset-original = Відновити початкове
+custom-metadata-reset-pending = Початкові метадані буде відновлено під час збереження.
+custom-cover-reset-pending = Початкову обкладинку буде відновлено під час збереження.
+custom-cover-choose = Перетягніть зображення сюди або натисніть, щоб вибрати
+koreader-cache-notice =
+    .title = Зміни можуть з’явитися не одразу
+    .body = KOReader і деякі його плагіни кешують відомості про книги, тому зміна може з’явитися на пристрої не одразу.
+    .step-refresh = У файловому браузері KOReader натисніть і утримуйте книгу та виберіть «Оновити кешовану інформацію про книгу».
+    .step-bookshelf = Користуєтеся плагіном Bookshelf? Натисніть і утримуйте обкладинку, відкрийте вкладку «Редагувати» та виберіть «Оновити метадані».
+    .step-restart = Якщо зміна так і не з’явилася, перезапустіть KOReader.
+    .step-repeat = Досі не видно? Повторіть ці кроки ще кілька разів: іноді KOReader і його плагінам потрібно кілька спроб, щоб підхопити зміну.
+    .dismiss = Більше не показувати
+    .ok = Зрозуміло
+custom-issues = Відомості про джерело
+custom-cover-preview = Попередній перегляд обкладинки
+custom-series-index-invalid = Номер у серії має бути числом, наприклад 2 або 2.5.
+custom-lists-help = Вкажіть кожного автора або ключове слово в окремому рядку.
+custom-edit-stale = Джерело змінилося. Скасуйте зміни та відкрийте редактор знову.
+custom-edit-unavailable = Редагування недоступне
+custom-field-title = Назва
+custom-field-authors = Автори
+custom-field-series = Серія
+custom-field-series_index = Номер у серії
+custom-field-language = Мова
+custom-field-keywords = Ключові слова
+custom-field-description = Опис
+custom-reason-writeback_disabled = Запис вимкнено
+custom-reason-archived = Архівний елемент
+custom-reason-inaccessible_custom_files = Не вдалося прочитати користувацькі файли
+custom-saving = Збереження…
+
+
+library-metadata = Метадані

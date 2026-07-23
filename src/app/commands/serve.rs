@@ -1,5 +1,6 @@
 use crate::app::bootstrap::initialize_pipeline;
 use crate::app::config::{ServeArgs, parse_trusted_proxy_nets};
+use crate::pipeline::media::resolve_media_dirs;
 use crate::pipeline::watcher::FileWatcher;
 use crate::server::auth::AuthState;
 use crate::server::auth::client_addr::ClientAddrResolver;
@@ -44,6 +45,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         true,
         args.enable_auth,
         args.enable_writeback,
+        args.enable_library_management,
         false,
     )
     .await?;
@@ -133,7 +135,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
     };
 
     // ── Start server ─────────────────────────────────────────────────
-    let revision_epoch = format!("serve_{}", &state.generated_at);
+    let revision_epoch = format!("serve_{}", state.generated_at);
     let initial_generated_at = state.generated_at;
 
     let site_store = Arc::new(SiteStore::new());
@@ -153,6 +155,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
     };
 
     let timezone = state.config.time_config.timezone;
+    let library_management = state.config.library_management_enabled;
 
     let file_watcher = FileWatcher::new(
         state.config,
@@ -160,19 +163,21 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         Some(reading_data_store.clone()),
         Some(update_notifier.clone()),
         Some(state.repo.clone()),
-        write_coordinator.as_ref().map(|wc| wc.recent_writes()),
     );
 
     let web_server = WebServer::new(WebServerOptions {
-        media_cache_dir: output_dir,
+        media_cache_dir: resolve_media_dirs(&output_dir).assets_dir,
         port: args.port,
         open_browser: args.open,
+        bind_address: args.bind_address,
+        auth_proxy_peers: parse_trusted_proxy_nets(&args.auth_proxy_peers)?,
         site_store,
         reading_data_store,
         update_notifier,
         library_repo: state.repo,
         auth_state,
         write_coordinator,
+        library_management,
         timezone,
     });
 

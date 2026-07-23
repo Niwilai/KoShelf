@@ -69,7 +69,9 @@ export function normalizeLibraryFilterValue(
     return value as LibraryFilterValue;
 }
 
-export function sectionFromLibraryItem(item: LibraryListItem): LibrarySectionKey {
+export function sectionFromLibraryItem(
+    item: LibraryListItem,
+): LibrarySectionKey {
     if (item.status === 'reading') {
         return 'reading';
     }
@@ -88,10 +90,7 @@ export function sectionFromLibraryItem(item: LibraryListItem): LibrarySectionKey
 export function normalizeLibrarySortOrder(
     value: string | null | undefined,
 ): LibrarySortOrder {
-    if (
-        value &&
-        (LIBRARY_SORT_VALUES as readonly string[]).includes(value)
-    ) {
+    if (value && (LIBRARY_SORT_VALUES as readonly string[]).includes(value)) {
         return value as LibrarySortOrder;
     }
     return 'last-opened';
@@ -101,7 +100,9 @@ function compareAlphabetical(
     left: LibraryListItem,
     right: LibraryListItem,
 ): number {
-    return left.title.localeCompare(right.title) || left.id.localeCompare(right.id);
+    return (
+        left.title.localeCompare(right.title) || left.id.localeCompare(right.id)
+    );
 }
 
 function compareLastOpened(
@@ -167,4 +168,18 @@ export function sectionMatchesFilter(
     filterValue: LibraryFilterValue,
 ): boolean {
     return filterValue === 'all' || filterValue === sectionKey;
+}
+
+export type LibraryAvailability = 'all' | 'available' | 'archived';
+
+export function itemMatchesAvailability(
+    item: LibraryListItem,
+    availability: LibraryAvailability,
+): boolean {
+    return (
+        availability === 'all' ||
+        (availability === 'archived'
+            ? item.availability === 'archived'
+            : item.availability !== 'archived')
+    );
 }

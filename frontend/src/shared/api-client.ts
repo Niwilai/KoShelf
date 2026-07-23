@@ -35,7 +35,24 @@ export interface CompletionsParams {
     include?: string;
 }
 
+export type MetadataField =
+    | 'title'
+    | 'authors'
+    | 'series'
+    | 'series_index'
+    | 'language'
+    | 'keywords'
+    | 'description';
+export type MetadataPatch = Partial<Record<MetadataField, string | null>>;
+
 export interface ApiClient {
+    updateMetadata(
+        id: string,
+        payload: MetadataPatch,
+        revision: string,
+    ): Promise<void>;
+    uploadCover(id: string, file: File, revision: string): Promise<void>;
+    resetCover(id: string, revision: string): Promise<void>;
     getSite(): Promise<SiteData>;
     login(password: string): Promise<void>;
     getSessions(): Promise<SessionInfo[]>;
@@ -77,13 +94,22 @@ export interface ApiClient {
     ): Promise<PageActivityData>;
     getItemDownloadHref(id: string): string;
     getItemFileHref(id: string, format?: string | null): string | null;
-    updateItem(id: string, payload: UpdateItemPayload): Promise<void>;
+    updateItem(
+        id: string,
+        payload: UpdateItemPayload,
+        revision: string,
+    ): Promise<void>;
     updateAnnotation(
         itemId: string,
         annotationId: string,
         payload: UpdateAnnotationPayload,
+        revision: string,
     ): Promise<void>;
-    deleteAnnotation(itemId: string, annotationId: string): Promise<void>;
+    deleteAnnotation(
+        itemId: string,
+        annotationId: string,
+        revision: string,
+    ): Promise<void>;
     clearCache(): void;
 }
 

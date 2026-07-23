@@ -423,7 +423,6 @@ delete-note = Eliminar nota
 delete-highlight = Eliminar destaque
 delete-highlight-and-note = Eliminar destaque e nota
 delete-bookmark = Eliminar marcador
-change-status = Alterar estado
 highlight-color =
     .aria-label = Cor
 highlight-drawer =
@@ -480,3 +479,65 @@ page-activity = Atividade de Páginas
     .legend-bookmark = Marcador
     .legend-chapter = Capítulo
     .info = Os números de página são afetados pelas opções de formatação atuais do documento. Ao contrário de outras partes do KoShelf, esta vista não suporta escalonamento sintético de páginas.
+
+metadata-edit-stale = Os metadados mudaram durante a edição. O rascunho foi preservado. Feche este editor e reveja os dados atuais antes de voltar a editar.
+metadata-backup-edit = Estes dados foram recuperados de uma cópia de segurança do KOReader. Guardar uma alteração irá restaurar o ficheiro principal de metadados.
+
+library-archived = Arquivado
+library-available = Disponível
+library-all = Todos
+library-availability = Disponibilidade
+library-remove = Remover arquivo guardado
+library-remove-book-body = Este livro não aparecerá mais na sua biblioteca.
+library-remove-comic-body = Este quadrinho não aparecerá mais na sua biblioteca.
+library-remove-immediate = O KoShelf excluirá imediatamente o arquivo guardado.
+library-remove-forever = O KoShelf manterá o arquivo guardado na sua pasta de dados por tempo indeterminado.
+library-remove-days = { $days ->
+    [one] O KoShelf manterá o arquivo guardado na sua pasta de dados por { $days } dia antes de excluí-lo.
+   *[other] O KoShelf manterá o arquivo guardado na sua pasta de dados por { $days } dias antes de excluí-lo.
+}
+library-remove-error = Não foi possível remover da biblioteca. Atualize a página e tente novamente.
+library-backup-pending = As alterações foram salvas no original. O backup está pendente e será tentado novamente.
+
+library-reading-status = Status de leitura
+
+# Custom metadata and covers
+custom-edit-title = Editar detalhes
+custom-tab-status = Estado
+custom-metadata = Metadados
+custom-cover = Capa
+custom-override = Personalizado
+custom-reset = Repor
+custom-reset-original = Restaurar original
+custom-metadata-reset-pending = Os metadados originais serão restaurados ao guardar.
+custom-cover-reset-pending = A capa original será restaurada ao guardar.
+custom-cover-choose = Largue uma imagem aqui ou clique para escolher
+koreader-cache-notice =
+    .title = As alterações podem não aparecer imediatamente
+    .body = O KOReader e alguns de seus plugins armazenam em cache os detalhes dos livros, então sua alteração pode não aparecer imediatamente no seu dispositivo.
+    .step-refresh = No navegador de arquivos do KOReader, mantenha o livro pressionado e escolha “Atualizar informações do livro em cache”.
+    .step-bookshelf = Usa o plugin Bookshelf? Mantenha a capa pressionada, abra a aba “Editar” e escolha “Atualizar metadados”.
+    .step-restart = Se ainda não aparecer, reinicie o KOReader.
+    .step-repeat = Ainda não apareceu? Repita estes passos mais algumas vezes; às vezes o KOReader e seus plugins precisam de várias tentativas para reconhecer a alteração.
+    .dismiss = Não mostrar novamente
+    .ok = Entendi
+custom-issues = Detalhes da fonte
+custom-cover-preview = Pré-visualização da capa
+custom-series-index-invalid = O número na série deve ser um número, como 2 ou 2.5.
+custom-lists-help = Introduza um autor ou uma palavra-chave por linha.
+custom-edit-stale = A fonte mudou. Cancele e reabra o editor.
+custom-edit-unavailable = Edição indisponível
+custom-field-title = Título
+custom-field-authors = Autores
+custom-field-series = Série
+custom-field-series_index = Número na série
+custom-field-language = Idioma
+custom-field-keywords = Palavras-chave
+custom-field-description = Descrição
+custom-reason-writeback_disabled = Escrita desativada
+custom-reason-archived = Item arquivado
+custom-reason-inaccessible_custom_files = Não é possível ler os ficheiros personalizados
+custom-saving = Salvando…
+
+
+library-metadata = Metadados

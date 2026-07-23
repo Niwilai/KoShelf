@@ -6,9 +6,18 @@
 paths = ["/path/to/books", "/path/to/comics"]
 # docsettings_path = "/path/to/docsettings"
 # hashdocsettings_path = "/path/to/hashdocsettings"
+# KOReader's "Book metadata location": "doc", "dir" or "hash". Default: "doc"
+# document_metadata_folder = "doc"
 # statistics_db = "/path/to/statistics.sqlite3"
+# Or merge reading stats from several devices:
+# statistics_db = ["/kobo/statistics.sqlite3", "/boox/statistics.sqlite3"]
 # kobo_db = "/path/to/KoboReader.sqlite"
 # include_unread = false
+# Days to keep files of removed archived books (requires data_path).
+# 0 deletes immediately, "forever" keeps them. Default: 30
+# archive_retention_days = 30
+# Preserve missing books as archives (requires data_path).
+# archive_enabled = true
 
 [koshelf]
 title = "KoShelf"
@@ -18,9 +27,12 @@ language = "en_US"
 
 [server]
 port = 3000
+# bind_address = "0.0.0.0"
 # enable_auth = true
 # enable_writeback = false
+# enable_library_management = false
 # trusted_proxies = ["127.0.0.1/32", "::1/128"]
+# auth_proxy_peers = ["172.30.32.2/32"]  # requires enable_auth; see docs/authentication.md
 
 # [output]
 # path = "/path/to/output"

@@ -47,7 +47,6 @@ export function SearchableMultiSelect({
 
     useEffect(() => {
         if (open) {
-            setSearch('');
             requestAnimationFrame(() => searchRef.current?.focus());
         }
     }, [open]);
@@ -91,7 +90,10 @@ export function SearchableMultiSelect({
                 type="button"
                 aria-label={ariaLabel}
                 title={ariaLabel}
-                onClick={() => setOpen((c) => !c)}
+                onClick={() => {
+                    if (!open) setSearch('');
+                    setOpen((current) => !current);
+                }}
                 className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-gray-900 dark:text-white sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-3 ${triggerClassName ?? ''}`}
             >
                 <LuSearch

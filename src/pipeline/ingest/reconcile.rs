@@ -2,9 +2,10 @@ use log::warn;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use crate::pipeline::ingest::metadata::{MetadataIndices, locate_metadata_path};
-use crate::pipeline::media;
+use crate::pipeline::ingest::metadata::MetadataIndices;
 use crate::shelf::models::LibraryItemFormat;
+use crate::source::custom;
+use crate::source::koreader::{calculate_partial_md5, custom_metadata};
 use crate::source::scanner::CollectedItem;
 use crate::source::{
     FileFingerprint, ItemFingerprints, ReconcileAction, classify_reconcile_action,
@@ -62,6 +63,14 @@ pub(super) fn build_library_sync_plan(
 
         let book_path = Path::new(&fp.book_path);
 
+        if fs_item_by_path
+            .get(&fp.book_path)
+            .is_some_and(|i| i.sidecar_checksum.is_some())
+        {
+            push_existing_item(&mut plan.items_to_ingest, &fs_item_by_path, fp, book_path);
+            plan.changed += 1;
+            continue;
+        }
         let current_book_fp = match FileFingerprint::capture(book_path) {
             Ok(f) => f,
             Err(e) => {
@@ -72,15 +81,46 @@ pub(super) fn build_library_sync_plan(
             }
         };
 
-        let current_metadata_path = if let Some(ref stored_meta) = fp.metadata_path {
-            Some(PathBuf::from(stored_meta))
-        } else {
-            fs_item_by_path
-                .get(&fp.book_path)
-                .map(|item| item.format)
-                .or_else(|| LibraryItemFormat::from_path(book_path))
-                .and_then(|fmt| locate_metadata_path(metadata_indices, book_path, fmt))
+        let checksum = calculate_partial_md5(book_path).unwrap_or_default();
+        let resolution = fs_item_by_path.get(&fp.book_path).map(|item| {
+            metadata_indices.resolve(book_path, item.format, &checksum, Some(&fp.item_id))
+        });
+        let current_metadata_path = resolution
+            .as_ref()
+            .and_then(|r| r.selected.as_ref())
+            .map(|s| s.path.clone());
+        // Re-evaluate every accepted capture, including content changes with equal stat data.
+        // The processor skips unchanged accepted captures before parsing the ebook.
+        // Custom files have no fingerprint either: any present or previously
+        // applied custom file is rechecked by the processor's digest comparison,
+        // so only their presence matters here.
+        let custom_requires_check = || {
+            let custom = custom::locate(
+                book_path,
+                &checksum,
+                current_metadata_path.as_deref(),
+                metadata_indices,
+                None,
+            );
+            custom.metadata.is_some()
+                || custom.cover.is_some()
+                || !custom.issues.is_empty()
+                || fp.custom_state.as_deref().is_some_and(|json| {
+                    serde_json::from_str::<custom_metadata::Metadata>(json).map_or(true, |m| {
+                        m.metadata_digest.is_some() || m.cover_digest.is_some() || m.error.is_some()
+                    })
+                })
         };
+        if fp.metadata_path.is_some()
+            || resolution
+                .as_ref()
+                .is_some_and(|r| r.selected.is_some() || r.blocked)
+            || custom_requires_check()
+        {
+            push_existing_item(&mut plan.items_to_ingest, &fs_item_by_path, fp, book_path);
+            plan.changed += 1;
+            continue;
+        }
 
         let current_metadata_fp = match &current_metadata_path {
             Some(meta_path) => match FileFingerprint::capture_optional(meta_path) {
@@ -97,7 +137,7 @@ pub(super) fn build_library_sync_plan(
         };
 
         let current = ItemFingerprints {
-            book_file: current_book_fp,
+            book_file: Some(current_book_fp),
             metadata_file: current_metadata_fp,
         };
         let stored = stored_item_fingerprints(fp, book_path);
@@ -106,7 +146,8 @@ pub(super) fn build_library_sync_plan(
         match classify_reconcile_action(Some(&stored), Some(&current)) {
             ReconcileAction::Unchanged if !metadata_appeared => {
                 let cover_path = covers_dir.join(format!("{}.webp", fp.item_id));
-                if media::cover_needs_generation(book_path, &cover_path) {
+                // Content changes reparse above; this only restores a lost cover.
+                if !cover_path.exists() {
                     push_existing_item(&mut plan.items_to_ingest, &fs_item_by_path, fp, book_path);
                     plan.changed += 1;
                 } else {
@@ -164,15 +205,19 @@ fn regular_collected_item(path: PathBuf) -> Option<CollectedItem> {
         path,
         format,
         kobo_hints: None,
+        sidecar_checksum: None,
     })
 }
 
 fn stored_item_fingerprints(fp: &FingerprintRow, book_path: &Path) -> ItemFingerprints {
-    let stored_book_fp = FileFingerprint {
-        path: book_path.to_path_buf(),
-        size_bytes: fp.book_size_bytes as u64,
-        modified_unix_ms: fp.book_modified_unix_ms as u64,
-    };
+    let stored_book_fp =
+        fp.book_size_bytes
+            .zip(fp.book_modified_unix_ms)
+            .map(|(size, modified)| FileFingerprint {
+                path: book_path.to_path_buf(),
+                size_bytes: size as u64,
+                modified_unix_ms: modified as u64,
+            });
     let stored_metadata_fp = match (
         &fp.metadata_path,
         fp.metadata_size_bytes,
@@ -207,15 +252,17 @@ mod tests {
             path: path.to_path_buf(),
             format: LibraryItemFormat::Epub,
             kobo_hints: None,
+            sidecar_checksum: None,
         }
     }
 
     fn stored_row(item_id: &str, book_fp: &FileFingerprint) -> FingerprintRow {
         FingerprintRow {
+            custom_state: None,
             item_id: item_id.to_string(),
             book_path: book_fp.path.to_string_lossy().into_owned(),
-            book_size_bytes: book_fp.size_bytes as i64,
-            book_modified_unix_ms: book_fp.modified_unix_ms as i64,
+            book_size_bytes: Some(book_fp.size_bytes as i64),
+            book_modified_unix_ms: Some(book_fp.modified_unix_ms as i64),
             metadata_path: None,
             metadata_size_bytes: None,
             metadata_modified_unix_ms: None,
@@ -260,7 +307,7 @@ mod tests {
             "0123456789abcdef0123456789abcdef",
             &FileFingerprint::capture(&book_path).expect("book fp"),
         );
-        row.book_size_bytes += 1;
+        row.book_size_bytes = row.book_size_bytes.map(|size| size + 1);
         let cover_dir = dir.path().join("covers");
         std::fs::create_dir_all(&cover_dir).expect("cover dir");
         let indices = MetadataIndices::new(&MetadataLocation::InBookFolder).expect("indices");
@@ -286,7 +333,7 @@ mod tests {
         let metadata_path = dir.path().join("Book.sdr").join("metadata.epub.lua");
         std::fs::create_dir_all(metadata_path.parent().expect("metadata parent"))
             .expect("metadata dir");
-        std::fs::write(&metadata_path, "return {}\n").expect("metadata write");
+        std::fs::write(&metadata_path, "return { annotations = {} }\n").expect("metadata write");
 
         let row = stored_row(
             "0123456789abcdef0123456789abcdef",

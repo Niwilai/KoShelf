@@ -4,7 +4,11 @@ import { LuSearch, LuX } from 'react-icons/lu';
 import { useRouteHeader } from '../../../app/shell/use-route-header';
 import { translation } from '../../../shared/i18n';
 import { Button } from '../../../shared/ui/button/Button';
-import type { LibraryFilterValue, LibrarySortOrder } from '../model/library-model';
+import type {
+    LibraryAvailability,
+    LibraryFilterValue,
+    LibrarySortOrder,
+} from '../model/library-model';
 import { LibrarySortToggle } from './LibrarySortToggle';
 import { LibraryStatusFilter } from './LibraryStatusFilter';
 
@@ -17,6 +21,9 @@ type LibraryHeaderProps = {
     onFilterChange: (value: LibraryFilterValue) => void;
     sortOrder: LibrarySortOrder;
     onSortToggle: () => void;
+    archiveEnabled: boolean;
+    availability: LibraryAvailability;
+    onAvailabilityChange: (value: LibraryAvailability) => void;
     mobileSearchOpen: boolean;
     onOpenMobileSearch: () => void;
     onCloseMobileSearch: () => void;
@@ -33,6 +40,9 @@ export function LibraryHeader({
     onFilterChange,
     sortOrder,
     onSortToggle,
+    archiveEnabled,
+    availability,
+    onAvailabilityChange,
     mobileSearchOpen,
     onOpenMobileSearch,
     onCloseMobileSearch,
@@ -123,6 +133,9 @@ export function LibraryHeader({
                             value={filterValue}
                             options={filterOptions}
                             onChange={onFilterChange}
+                            archiveEnabled={archiveEnabled}
+                            availability={availability}
+                            onAvailabilityChange={onAvailabilityChange}
                         />
                     </div>
                 </div>
@@ -130,6 +143,9 @@ export function LibraryHeader({
         }),
         [
             desktopSearchInputRef,
+            archiveEnabled,
+            availability,
+            onAvailabilityChange,
             filterOptions,
             filterValue,
             mobileSearchInputRef,
