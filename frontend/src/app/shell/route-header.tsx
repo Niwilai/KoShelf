@@ -11,6 +11,8 @@ import {
 function resolveFallbackTitle(pathname: string, siteTitle: string): string {
     const routeId = matchRoute(pathname).routeId;
     switch (routeId) {
+        case 'dashboard':
+            return translation.get('dashboard');
         case 'statistics':
             return translation.get('reading-statistics');
         case 'calendar':

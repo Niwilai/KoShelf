@@ -319,3 +319,20 @@ by all authenticated users of the server (or all visitors when auth is disabled)
 A failed attempt keeps the previous successful timestamp. Interrupted runs are
 marked failed on the next start. A transfer can partially update local files even
 when it fails; it is not an atomic rollback of the library.
+
+### Dashboard
+
+Serve mode opens on Dashboard, with the current and longest reading streak, the
+last seven reading days, and a quote of the day. Streaks count days with positive
+recorded reading time; a streak ending yesterday remains active until today ends.
+The configured timezone and day-start setting define the reading day. New activity
+appears after syncing the device.
+
+On the first dashboard visit each reading day, KoShelf saves a stable highlight
+reference in `daily_quotes` in the local `koshelf.sqlite` application database.
+Every browser uses that day's selection, including after restarts and library
+rescans. Quote text is read from the current library; it isn't duplicated into
+this table or sent to an external service. Yesterday's quote is avoided when
+another highlight is available. If today's highlight is deleted or hidden from
+review, another eligible highlight replaces it. The page refreshes its data every
+minute and after library updates, including when a new reading day begins.

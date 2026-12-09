@@ -591,3 +591,20 @@ auto-finished-highlights-description = Completed books and comics with highlight
 auto-quick-finish = Finish in two hours
 auto-quick-finish-description = Currently reading with up to two hours remaining, estimated from recorded reading time and progress. Books without enough data are excluded.
 auto-empty = No books match this collection yet.
+
+# Reading dashboard (English fallback)
+dashboard = Dashboard
+dashboard-welcome = A little reading, every day.
+dashboard-synced-history = Based on your synced reading history
+dashboard-no-history = Your streak will appear here once you sync some reading history.
+dashboard-read-today = You've read today. Keep that rhythm going.
+dashboard-keep-streak = You read yesterday. Read today and sync to keep your streak going.
+dashboard-start-streak = A new streak starts with your next reading session.
+dashboard-week = Reading activity over the last seven days
+dashboard-day-time = { $minutes } min read
+dashboard-best-streak = Best streak
+dashboard-all-statistics = All reading statistics
+dashboard-quote = Quote of the day
+dashboard-no-quotes = Your words of the day are waiting.
+dashboard-no-quotes-help = Highlight a passage in KOReader and sync it here. A quote from your highlights will appear each day.
+dashboard-quote-refresh = From your highlights · Refreshes each reading day

@@ -6,6 +6,7 @@ import { LoadingSpinner } from '../../shared/ui/feedback/LoadingSpinner';
 import { PageContent } from '../../shared/ui/layout/PageContent';
 import {
     CalendarRoute,
+    DashboardRoute,
     CollectionsRoute,
     LibraryDetailRoute,
     LibraryListRoute,
@@ -21,7 +22,7 @@ import {
 import { routePathPattern } from './route-registry';
 
 type AppRoutesProps = {
-    defaultRoute: '/books' | '/comics' | '/statistics';
+    defaultRoute: '/dashboard' | '/books' | '/comics' | '/statistics';
     siteTitle: string;
     authenticated: boolean | undefined;
     siteLoaded: boolean;
@@ -62,6 +63,10 @@ export function AppRoutes({
             <RouteScrollRestoration />
             <Suspense fallback={<RouteChunkFallback />}>
                 <Routes>
+                    <Route
+                        path={routePathPattern('dashboard')}
+                        element={<DashboardRoute />}
+                    />
                     <Route
                         path={routePathPattern('review')}
                         element={<ReviewRoute />}

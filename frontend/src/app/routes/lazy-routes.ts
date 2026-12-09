@@ -85,6 +85,12 @@ const importSyncRoute = async () => ({
 export const ReviewRoute = lazyWithPreload(importReviewRoute);
 export const SyncRoute = lazyWithPreload(importSyncRoute);
 
+const importDashboardRoute = async () => ({
+    default: (await import('../../features/companion/routes/DashboardRoute'))
+        .DashboardRoute,
+});
+export const DashboardRoute = lazyWithPreload(importDashboardRoute);
+
 export const StatisticsRoute = lazyWithPreload(importStatisticsRoute);
 export const CalendarRoute = lazyWithPreload(importCalendarRoute);
 export const SettingsRoute = lazyWithPreload(importSettingsRoute);
@@ -106,6 +112,7 @@ const preloadedRoutePromises = new Map<RouteId, Promise<void>>();
 const PRELOADERS_BY_ROUTE: Record<RouteId, Array<() => Promise<void>>> = {
     root: [],
     login: [LoginRoute.preload],
+    dashboard: [DashboardRoute.preload],
     statistics: [StatisticsRoute.preload],
     calendar: [CalendarRoute.preload],
     review: [ReviewRoute.preload],

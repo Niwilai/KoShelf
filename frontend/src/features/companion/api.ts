@@ -1,5 +1,8 @@
 import { fetchJson } from '../../shared/api-fetch';
-import type { AllAnnotationsEntry } from '../../shared/contracts';
+import type {
+    AllAnnotationsEntry,
+    ReadingStreaks,
+} from '../../shared/contracts';
 
 export type ReviewAction = 'again' | 'remembered' | 'hide' | 'restore';
 export interface ReviewQueue {
@@ -28,7 +31,15 @@ export interface SyncOverview {
     statistics_modified_at: string | null;
     history: SyncRun[];
 }
+export interface DashboardData {
+    day: string;
+    has_reading_data: boolean;
+    streaks: ReadingStreaks;
+    week: { day: string; reading_time_sec: number }[];
+    quote: AllAnnotationsEntry | null;
+}
 export const companionApi = {
+    dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
     review: (hidden: boolean) =>
         fetchJson(`/api/review?hidden=${hidden}`) as Promise<ReviewQueue>,
     recordReview: (id: string, action: ReviewAction) =>

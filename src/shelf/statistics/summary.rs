@@ -11,7 +11,6 @@ use crate::shelf::statistics::compute::scaling::round_pages;
 use crate::shelf::statistics::compute::sessions;
 use crate::shelf::statistics::queries::ReadingSummaryQuery;
 use crate::shelf::statistics::shared;
-use crate::shelf::time_config::TimeConfig;
 use crate::store::memory::ReadingData;
 
 /// Compute the full summary response from reading data and a validated query.
@@ -59,7 +58,7 @@ pub fn summary(reading_data: &ReadingData, query: ReadingSummaryQuery) -> Readin
     let (total_completions, items_completed) =
         shared::count_completions_in_range(&stats, &resolved_from, &resolved_to);
 
-    let streaks = compute_streaks(&daily_read_time, &time_config);
+    let streaks = compute_streaks(&daily_read_time, time_config.today_date());
     let heatmap_config = HeatmapConfig {
         max_scale_sec: reading_data.heatmap_scale_max.map(|v| v as i64),
     };
@@ -87,11 +86,18 @@ pub fn summary(reading_data: &ReadingData, query: ReadingSummaryQuery) -> Readin
 }
 
 /// Compute current and longest reading streaks from daily read time data.
-fn compute_streaks(
+pub(crate) fn compute_streaks(
     daily_read_time: &HashMap<NaiveDate, i64>,
-    time_config: &TimeConfig,
+    today: NaiveDate,
 ) -> ReadingStreaks {
-    if daily_read_time.is_empty() {
+    // Position-only events have zero duration; future timestamps must not extend a streak.
+    let mut sorted_dates: Vec<NaiveDate> = daily_read_time
+        .iter()
+        .filter(|(date, seconds)| **seconds > 0 && **date <= today)
+        .map(|(date, _)| *date)
+        .collect();
+    sorted_dates.sort();
+    if sorted_dates.is_empty() {
         return ReadingStreaks {
             current: StreakData {
                 days: 0,
@@ -105,11 +111,6 @@ fn compute_streaks(
             },
         };
     }
-
-    let mut sorted_dates: Vec<NaiveDate> = daily_read_time.keys().copied().collect();
-    sorted_dates.sort();
-
-    let today = time_config.today_date();
 
     let mut streaks: Vec<(i64, NaiveDate, NaiveDate)> = Vec::new();
     let mut streak_start = sorted_dates[0];

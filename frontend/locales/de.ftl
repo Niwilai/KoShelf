@@ -590,3 +590,20 @@ auto-finished-highlights-description = Beendete Bücher und Comics mit Markierun
 auto-quick-finish = In zwei Stunden fertig
 auto-quick-finish-description = Aktuell gelesen mit bis zu zwei Stunden geschätzter Restzeit, berechnet aus Lesezeit und Fortschritt. Bücher ohne ausreichende Daten werden ausgelassen.
 auto-empty = Noch keine passenden Bücher in dieser Sammlung.
+
+# Leseübersicht
+dashboard = Übersicht
+dashboard-welcome = Jeden Tag ein bisschen lesen.
+dashboard-synced-history = Aus deinem synchronisierten Leseverlauf
+dashboard-no-history = Deine Leseserie erscheint hier, sobald du deinen Leseverlauf synchronisierst.
+dashboard-read-today = Du hast heute gelesen. Bleib dran.
+dashboard-keep-streak = Du hast gestern gelesen. Lies heute und synchronisiere, um deine Serie fortzusetzen.
+dashboard-start-streak = Deine nächste Leseserie beginnt mit der nächsten Lesesitzung.
+dashboard-week = Leseaktivität der letzten sieben Tage
+dashboard-day-time = { $minutes } Min. gelesen
+dashboard-best-streak = Längste Leseserie
+dashboard-all-statistics = Alle Lesestatistiken
+dashboard-quote = Zitat des Tages
+dashboard-no-quotes = Dein Zitat des Tages wartet noch.
+dashboard-no-quotes-help = Markiere eine Passage in KOReader und synchronisiere sie. Hier erscheint jeden Tag ein Zitat aus deinen Markierungen.
+dashboard-quote-refresh = Aus deinen Markierungen · Neu an jedem Lesetag

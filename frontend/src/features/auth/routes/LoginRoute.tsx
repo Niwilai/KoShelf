@@ -10,7 +10,7 @@ import { LoginPasswordField } from '../components/LoginPasswordField';
 import { Button } from '../../../shared/ui/button/Button';
 
 type LoginRouteProps = {
-    defaultRoute: '/books' | '/comics' | '/statistics';
+    defaultRoute: '/dashboard' | '/books' | '/comics' | '/statistics';
     siteTitle: string;
     authenticated: boolean | undefined;
     siteLoaded: boolean;

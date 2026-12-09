@@ -6,7 +6,7 @@ import { AppRoutes } from './app/routes/AppRoutes';
 import { isReaderRouteId, matchRoute } from './app/routes/route-registry';
 import { AppShell } from './app/shell/AppShell';
 import { buildNavItems } from './app/shell/shell-nav';
-import { api } from './shared/api';
+import { api, isServeMode } from './shared/api';
 import type { SiteData } from './shared/contracts';
 import { I18N_LANGUAGE_CHANGE_EVENT, translation } from './shared/i18n';
 import { RouteErrorBoundary } from './shared/ui/feedback/RouteErrorBoundary';
@@ -14,7 +14,8 @@ import { ToastContainer } from './shared/ui/toast';
 
 function resolveDefaultRoute(
     site: SiteData | undefined,
-): '/books' | '/comics' | '/statistics' {
+): '/dashboard' | '/books' | '/comics' | '/statistics' {
+    if (isServeMode()) return '/dashboard';
     if (site?.capabilities.has_books) {
         return '/books';
     }
