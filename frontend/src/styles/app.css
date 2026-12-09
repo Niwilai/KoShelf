@@ -39,6 +39,7 @@
 
 :root {
     --header-height: 70px;
+    --sidebar-width: 14rem;
 }
 
 @media (width >= 768px) {
@@ -247,7 +248,7 @@
 }
 
 @utility sidebar-item-modern {
-    @apply flex items-center space-x-3 px-4 py-3 rounded-lg mx-2;
+    @apply flex items-center space-x-3 px-3 py-3 rounded-lg;
     @apply hover:bg-primary-50 dark:hover:bg-primary-900/20;
     transition: background-color 0.2s ease-out;
 
@@ -408,8 +409,8 @@
 
     @media (width >= theme(--breakpoint-lg)) {
         &:before {
-            left: calc(16rem + 1.5rem + 12px);
-            /* lg:ml-64 (16rem) + md:px-6 (1.5rem) + 12px offset */
+            left: calc(var(--sidebar-width) + 1.5rem + 12px);
+            /* Sidebar + md:px-6 (1.5rem) + 12px offset */
         }
     }
 
