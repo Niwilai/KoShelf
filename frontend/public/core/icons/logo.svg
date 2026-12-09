@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cover" x1="8" y1="4" x2="56" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#153A56"/>
+      <stop offset="1" stop-color="#0A1B30"/>
+    </linearGradient>
+    <linearGradient id="page" x1="26" y1="17" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5F3FC"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#cover)"/>
+  <rect x=".5" y=".5" width="63" height="63" rx="16.5" stroke="white" stroke-opacity=".08"/>
+  <!-- A book spine and two folded pages form the KoShelf K. -->
+  <rect x="17" y="16" width="8" height="32" rx="2.5" fill="#F0F9FF"/>
+  <path d="M29 30V23.5C29 22.2 29.6 21 30.7 20.3L41.4 13.5C43 12.5 45 13.6 45 15.5V22L32.1 30.1C30.7 31 29 31 29 30Z" fill="url(#page)"/>
+  <path d="M29 34V40.5C29 41.8 29.6 43 30.7 43.7L41.4 50.5C43 51.5 45 50.4 45 48.5V42L32.1 33.9C30.7 33 29 33 29 34Z" fill="#F0F9FF"/>
+</svg>

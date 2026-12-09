@@ -6,7 +6,7 @@
     "id": "./",
     "display": "standalone",
     "background_color": "#111827",
-    "theme_color": "#6366f1",
+    "theme_color": "#0a1b30",
     "icons": [
         {
             "src": "./core/icons/icon-192.png",
@@ -15,8 +15,8 @@
             "purpose": "any"
         },
         {
-            "src": "./core/icons/icon-192.png",
-            "sizes": "192x192",
+            "src": "./core/icons/icon-maskable-512.png",
+            "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
         },
@@ -25,12 +25,6 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
-        },
-        {
-            "src": "./core/icons/icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
         }
     ]
 }
