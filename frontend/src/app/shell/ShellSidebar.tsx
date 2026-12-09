@@ -31,8 +31,8 @@ export function ShellSidebar({
     const settingsActive = isActivePath(currentPath, 'settings');
 
     return (
-        <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-r border-gray-200/50 dark:border-dark-700/50 flex-col z-30">
-            <div className="py-4 px-6 border-b border-gray-200/50 dark:border-dark-700/50">
+        <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-[var(--sidebar-width)] bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-r border-gray-200/50 dark:border-dark-700/50 flex-col z-30">
+            <div className="py-4 px-4 border-b border-gray-200/50 dark:border-dark-700/50">
                 <div className="flex items-center space-x-3">
                     <BrandLogo className="h-10 w-10 shrink-0 rounded-xl shadow-sm" />
                     <div>
@@ -46,7 +46,7 @@ export function ShellSidebar({
                 </div>
             </div>
 
-            <nav className="flex-1 px-4 py-6 space-y-3">
+            <nav className="flex-1 px-3 py-6 space-y-3">
                 {primaryNavItems.map((item, index) => {
                     const active = isActivePath(currentPath, item.routeId);
                     const ItemIcon = item.icon;
@@ -67,7 +67,7 @@ export function ShellSidebar({
                                 className={`sidebar-item-modern group ${active ? 'sidebar-item-modern-active' : ''}`}
                             >
                                 <div
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ease-out border-2 border-transparent ${
+                                    className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-all duration-200 ease-out border-2 border-transparent ${
                                         active
                                             ? 'bg-linear-to-br from-primary-500 to-primary-600 shadow-lg border-primary-400/50!'
                                             : 'bg-gray-100 dark:bg-dark-700 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/40 group-hover:border-primary-200 dark:group-hover:border-primary-600/50 group-hover:-translate-y-0.5'
@@ -97,7 +97,7 @@ export function ShellSidebar({
                 })}
             </nav>
 
-            <div className="mt-auto px-4 py-4 border-t border-gray-200/50 dark:border-dark-700/50 space-y-3">
+            <div className="mt-auto px-3 py-4 border-t border-gray-200/50 dark:border-dark-700/50 space-y-3">
                 <Link
                     to="/settings"
                     className={`block rounded-lg p-3 transition-all duration-200 border ${

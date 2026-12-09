@@ -218,7 +218,9 @@ export function AppShell({
                 currentPath={currentPath}
                 siteTitle={siteTitle}
             >
-                <div className="min-h-full lg:ml-64">{children}</div>
+                <div className="min-h-full lg:ml-[var(--sidebar-width)]">
+                    {children}
+                </div>
             </RouteHeaderProvider>
         </div>
     );
