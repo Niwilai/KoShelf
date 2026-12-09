@@ -1,4 +1,4 @@
-> **Fork note:** This fork adds a "Notes" sidebar view that lets you search through all notes, bookmarks, and comments across your entire library in one place. Note: the rsync path to KOReader is currently hardcoded and needs to be adjusted for your setup.
+> **About this fork:** [Niwilai/KoShelf](https://github.com/Niwilai/KoShelf) builds on [paviro/KoShelf](https://github.com/paviro/KoShelf), adding a personal reading dashboard, daily highlight review, sync controls, collections, and library improvements. See [Differences from upstream](#differences-from-upstream) below.
 
 <div align="center">
 
@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/github/stars/paviro/koshelf?style=social" alt="Stars" />
   </a>
   <a href="https://github.com/paviro/koshelf/releases/latest">
-    <img src="https://img.shields.io/github/v/release/paviro/koshelf?label=release" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/paviro/koshelf?label=upstream%20release" alt="Latest Upstream Release" />
   </a>
   <a href="https://github.com/paviro/koshelf/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/paviro/koshelf" alt="License" />
@@ -22,7 +22,55 @@
 
 </div>
 
-## Features
+## Differences from upstream
+
+The following additions and behavior changes are relative to upstream **2026.10.1** ([`5b74f61`](https://github.com/paviro/KoShelf/commit/5b74f61)). The core upstream features remain available.
+
+| Area | What this fork adds | Availability |
+|------|---------------------|--------------|
+| **Reading dashboard** | A new home page with current and longest reading streaks, activity over the last seven reading days, and today's reading status. | Server |
+| **Quote of the day** | A daily selection from your own highlights, with book, author, chapter, and a link back to the book. The selection is saved on the server and shared across browsers and restarts. | Server |
+| **Highlight review** | A daily goal of five highlights, with **Show tomorrow**, **Remembered**, **Hide**, and restore actions. Review progress persists across library rescans. | Server |
+| **Sync overview** | **Sync now**, live transfer and library-refresh status, command output, last successful sync, local statistics freshness, and recent history with added/updated/removed books and new highlight counts. | Server |
+| **Library-wide Notes** | Browse highlights, notes, and bookmarks together; filter by annotation type and one or more books; search text, comments, titles, authors, and chapters; jump to the source book. | Server and static export |
+| **KOReader collections** | Import your existing shelves from `collection.lua`, preserving collection and book ordering, including matched metadata-only library entries. | Server and static export |
+| **Automatic collections** | Built-in shelves for books to pick up again, finished books with highlights, and books with up to two estimated hours remaining. | Server and static export |
+| **Library sorting** | Switch between last-opened and alphabetical ordering, with most recently opened books first by default. | Server and static export |
+| **Time left to read** | An estimate on in-progress book details using page coverage and reading speed, with progress- and recorded-time-based fallbacks. | Server and static export |
+| **Completion and streak handling** | Recognize KOReader's explicit **Complete** status when no completion was detected from page history. Streaks count positive reading time and exclude future-dated activity. | Server and static export |
+| **Highlight appearance** | Render KOReader underline, strikeout, and invert styles in annotation cards. Book-cover highlight badges use a consistent blue across reading statuses. | Server and static export |
+| **Typography and branding** | System sans-serif typography, a custom book-page K logo and matching app icons, and a narrower desktop sidebar with aligned content. | Server and static export |
+| **Command-line conveniences** | `serve --open` launches the browser; configurable `--sync-command` and optional `--sync` run your transfer command. Existing relative book-file symlinks are resolved before replacement. | CLI; sync behavior described below |
+
+### Daily dashboard and review
+
+Reading streaks use KOReader's reading statistics, while quotes and review use your imported highlights. A streak that ended yesterday stays active while you still have today to read. The configured timezone and reading-day start apply to streaks, daily quotes, and review.
+
+The first dashboard visit each reading day saves that day's quote selection. KoShelf avoids yesterday's quote when another eligible highlight exists; a deleted highlight or one hidden from review is replaced. Only the highlight reference is stored, so the text continues to come from your library.
+
+In review, **Show tomorrow** schedules a highlight for the next reading day. **Remembered** starts with a seven-day interval and doubles it on subsequent reviews, up to 90 days. **Hide** removes it from review and quote selection without deleting the original annotation; hidden highlights can be restored.
+
+Quote selections, review history, and sync history live in `koshelf.sqlite` under `--data-path`, separately from the rebuildable `library.sqlite` cache. Keep that application database when moving or backing up the server. These features require a running KoShelf server and are not included in static exports.
+
+### Collections
+
+Pass `--collections-path /path/to/collection.lua` to import KOReader collections. If omitted, KoShelf looks for `collection.lua` beside the statistics database. Collection members are matched by filename, so duplicate filenames can be ambiguous; collections without matched library items are omitted.
+
+Three automatic collections appear above the imported shelves:
+
+- **Pick up again:** currently reading books last opened at least 30 days ago, oldest first.
+- **Finished with highlights:** completed books containing highlights, rather than only bookmarks.
+- **Finish in two hours:** currently reading books with a positive estimate of at most two hours left, shortest first. This shelf uses recorded reading time and progress; entries without a usable estimate are excluded.
+
+These are built-in rules. Collections also work in static exports, using the exported library data.
+
+### Configurable sync
+
+Sync uses your own shell command or script; there is no hardcoded device or rsync path. Configure it with `--sync-command`, `KOSHELF_SYNC_COMMAND`, or the configuration file to enable **Sync now**. Adding `--sync` starts a tracked background sync after the local library initializes in server mode, or runs the command before processing a static export. Without `--sync`, startup uses the existing local data.
+
+The server remains available during sync. The overview tracks transfers started through KoShelf; external transfers are still picked up by the file watcher but do not appear in sync history. Commands execute on the server via `sh -c` and must return a nonzero exit code when a transfer fails. See [Personal reading tools](docs/configuration.md#personal-reading-tools-fork) for persistence, sync phases, and failure handling, and the [API reference](docs/API.md) for the additional endpoints.
+
+## Core features from upstream
 
 - 📚 **Library Overview (Books + Comics)**: Browse currently reading, completed, and unread books, comics, and other documents
 - 🗂️ **Metadata Entries**: Browse KOReader reading data even without the original document, including PDF and DjVu sidecars; edit metadata, covers, and annotations when writeback is enabled
@@ -44,6 +92,8 @@
 
 ## Screenshots
 
+These upstream screenshots illustrate the core views; they predate this fork's dashboard, branding, and layout changes.
+
 ![Library overview](https://github.com/user-attachments/assets/ad096bc9-c53a-40eb-9de9-06085e854a26)
 ![Book details](https://github.com/user-attachments/assets/44113be0-aa19-4018-b864-135ddb067a9d)
 ![Reading calendar](https://github.com/user-attachments/assets/a4ac51f1-927e-463d-b2d6-72c29fdc4323)
@@ -52,6 +102,18 @@
 ## Quick Start
 
 ### Install
+
+To get the features above, build **this fork**. Install the [source-build prerequisites](docs/installation.md#prerequisites), then run:
+
+```bash
+git clone https://github.com/Niwilai/KoShelf.git
+cd KoShelf
+cargo build --release --locked
+```
+
+The executable is `target/release/koshelf` (`koshelf.exe` on Windows). Install it on your `PATH` to use the commands below, or invoke it by its full path. The build embeds the frontend in the executable.
+
+The distribution options below are for **upstream KoShelf** and do not include this fork's additions:
 
 **Home Assistant** — [One-click install](https://my.home-assistant.io/redirect/supervisor_addon/?addon=5d189d71_koshelf&repository_url=https%3A%2F%2Fgithub.com%2Fpaviro%2Fhome-assistant-addons)
 
@@ -77,6 +139,17 @@ koshelf export ~/my-reading-site -i ~/Library --include-files
 ```
 
 For all subcommands, options, environment variables, and examples, see the [Configuration Guide](docs/configuration.md).
+
+To enable the dashboard's reading activity, imported collections, and the sync button, point the fork at your local copies of the KOReader data and your own sync script:
+
+```bash
+koshelf serve --library-path ./library/books --data-path ./_data \
+  --statistics-db ./library/statistics.sqlite3 \
+  --collections-path ./library/collection.lua \
+  --sync-command '/absolute/path/to/your-sync-script.sh' --open
+```
+
+Replace the example paths with your own. The library should include KOReader metadata containing your highlights; reading activity comes from `statistics.sqlite3`. Omit `--collections-path` or `--sync-command` if you do not use them, and omit `--open` on a headless server. Add `--sync` if you also want a transfer on startup.
 
 ## Documentation
 
@@ -106,6 +179,8 @@ Commit messages must use the `type(scope): description` format, for example
 change, for example `feat(api)!: remove deprecated endpoint`.
 
 ## Credits
+
+This fork is based on [KoShelf by paviro and contributors](https://github.com/paviro/KoShelf). The core library, reader, statistics, and export functionality come from upstream.
 
 Design and feature inspiration comes from [KoInsight](https://github.com/GeorgeSG/KoInsight), an excellent alternative that focuses on reading statistics and can also act as a KOReader sync server.
 
