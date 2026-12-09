@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { LuGithub, LuSettings } from 'react-icons/lu';
 import { translation } from '../../shared/i18n';
 import { formatInstant } from '../../shared/lib/intl/formatDate';
-import { BRAND_ICON, isActivePath, type NavItem } from './shell-nav';
+import { isActivePath, type NavItem } from './shell-nav';
+import { BrandLogo } from '../../shared/ui/brand/BrandLogo';
 
 type ShellSidebarProps = {
     navItems: NavItem[];
@@ -20,7 +21,6 @@ export function ShellSidebar({
     generatedAt,
     version,
 }: ShellSidebarProps) {
-    const BrandIcon = BRAND_ICON;
     const formattedGeneratedAt = formatInstant(generatedAt, {
         dateStyle: 'medium',
         timeStyle: 'short',
@@ -34,14 +34,9 @@ export function ShellSidebar({
         <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-r border-gray-200/50 dark:border-dark-700/50 flex-col z-30">
             <div className="py-4 px-6 border-b border-gray-200/50 dark:border-dark-700/50">
                 <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-linear-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center shadow-lg">
-                        <BrandIcon
-                            className="w-6 h-6 text-white"
-                            aria-hidden="true"
-                        />
-                    </div>
+                    <BrandLogo className="h-10 w-10 shrink-0 rounded-xl shadow-sm" />
                     <div>
-                        <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                        <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
                             {siteTitle}
                         </h1>
                         <p className="text-xs font-medium text-gray-500 dark:text-dark-400 mt-0.5">

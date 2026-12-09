@@ -42,8 +42,6 @@ const ICONS = {
     settings: LuSettings,
 } as const;
 
-export const BRAND_ICON = ICONS.books;
-
 export function buildNavItems(site: SiteData | undefined): NavItem[] {
     if (!site) return [];
 

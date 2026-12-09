@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 
-import { BRAND_ICON } from '../../../app/shell/shell-nav';
+import { BrandLogo } from '../../../shared/ui/brand/BrandLogo';
 import { api, isApiHttpError } from '../../../shared/api';
 import { markSiteAuthenticated } from '../../../shared/auth-session';
 import { translation } from '../../../shared/i18n';
@@ -43,7 +43,6 @@ export function LoginRoute({
     const [password, setPassword] = useState('');
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitPending, setSubmitPending] = useState(false);
-    const BrandIcon = BRAND_ICON;
     const loginTitle = translation.get('login.title', { site: siteTitle });
 
     useEffect(() => {
@@ -92,16 +91,16 @@ export function LoginRoute({
                     <aside className="relative flex flex-col gap-8 overflow-hidden bg-linear-to-br from-primary-700 via-primary-600 to-primary-500 p-6 text-white sm:p-8 md:col-span-2 md:justify-between">
                         <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent" />
                         <div className="pointer-events-none absolute -right-8 -bottom-8 md:-right-10 md:-bottom-10">
-                            <BrandIcon
-                                className="h-24 w-24 text-white/10 md:h-36 md:w-36"
+                            <BrandLogo
+                                className="h-24 w-24 opacity-10 md:h-36 md:w-36"
                                 aria-hidden="true"
                             />
                         </div>
 
                         <div className="relative inline-flex items-center gap-3 rounded-2xl border border-white/25 bg-white/10 px-3 py-3 shadow-lg shadow-primary-900/20">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
-                                <BrandIcon
-                                    className="h-5 w-5"
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                                <BrandLogo
+                                    className="h-10 w-10 rounded-xl shadow-sm"
                                     aria-hidden="true"
                                 />
                             </span>
