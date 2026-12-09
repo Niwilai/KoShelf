@@ -38,7 +38,30 @@ export interface DashboardData {
     week: { day: string; reading_time_sec: number }[];
     quote: AllAnnotationsEntry | null;
 }
+export type InsightsRange = '30' | '90' | '365' | 'all';
+export type TasteDimension = 'authors' | 'genres' | 'languages' | 'series';
+export interface TasteBucket {
+    label: string | null;
+    reading_time_sec: number;
+}
+export interface ReadingInsightsData {
+    from_day: string | null;
+    to_day: string;
+    timezone: string;
+    day_start: string;
+    total_reading_time_sec: number;
+    books_read: number;
+    hours: number[][];
+    authors: TasteBucket[];
+    genres: TasteBucket[];
+    languages: TasteBucket[];
+    series: TasteBucket[];
+}
 export const companionApi = {
+    insights: (range: InsightsRange) =>
+        fetchJson(
+            `/api/reading-insights?range=${range}`,
+        ) as Promise<ReadingInsightsData>,
     dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
     review: (hidden: boolean) =>
         fetchJson(`/api/review?hidden=${hidden}`) as Promise<ReviewQueue>,

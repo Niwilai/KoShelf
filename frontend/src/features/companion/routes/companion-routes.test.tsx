@@ -18,6 +18,9 @@ vi.mock('../api', () => ({
         startSync: vi.fn(),
     },
 }));
+vi.mock('../components/ReadingInsights', () => ({
+    ReadingInsights: () => null,
+}));
 vi.mock('../../../shared/api', () => ({ isServeMode: () => true }));
 vi.mock('../../../shared/hooks/useSiteQuery', () => ({
     useSiteQuery: () => ({

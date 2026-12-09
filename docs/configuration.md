@@ -336,3 +336,25 @@ this table or sent to an external service. Yesterday's quote is avoided when
 another highlight is available. If today's highlight is deleted or hidden from
 review, another eligible highlight replaces it. The page refreshes its data every
 minute and after library updates, including when a new reading day begins.
+
+Below the dashboard cards, **Reading hours** and **Reading taste** share a period
+selector: the last 30, 90 (default), or 365 reading days, including today, or all
+time. They use the same imported statistics and library filters as the statistics
+page. No additional device files or external services are needed.
+
+Reading hours distributes recorded durations across a Monday–Sunday × 00–23
+heatmap. Sessions crossing hours or reading days are split at the boundaries;
+future time and zero-duration events are excluded. Hours use the configured local
+clock, while weekdays follow `--day-start-time`. For example, with a 04:00 start,
+Tuesday at 02:00 belongs to Monday's reading day, in the 02:00 column. Repeated
+daylight-saving hours combine into the same cell. Hover, tap, or use arrow keys
+after focusing a cell to inspect its total.
+
+Reading taste ranks authors, genres, languages, or series by recorded reading
+time. Multiple authors and genre tags share a book's time equally, so every
+breakdown totals the recorded time for the period. Genres use the book's subject
+tags; missing metadata remains visible as Unknown (or No series / unknown).
+Statistics-only books can use their recorded author field as a fallback; other
+missing metadata stays unknown. The top seven categories are shown individually,
+with the remainder grouped as Other. These insights refresh after library updates
+and every minute, and are available only in serve mode.
