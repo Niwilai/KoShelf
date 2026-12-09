@@ -345,6 +345,7 @@ mod tests {
             write_coordinator: Some(WriteCoordinator::new()),
             library_management: false,
             timezone: None,
+            companion: None,
         };
         (temp, state, id)
     }

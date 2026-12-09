@@ -951,3 +951,26 @@ Storage remains bundle version 1 with an additive `document_state` field
 (`present`, `missing`, `never`). Older bundles default to `present`. Older
 KoShelf binaries do not understand Metadata entries and may archive them;
 use a current binary when rebuilding a cache containing these entries.
+
+## Personal tools (serve mode only)
+
+These endpoints return their JSON object directly and have no static-export
+counterpart. They use the server's normal authentication and write protection;
+POST requests require `X-KoShelf-Request: 1`.
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /api/review` | Today's queue, `reviewed_today`, `daily_goal`, `hidden_count`, `total_due` |
+| `GET /api/review?hidden=true` | Hidden highlights, with the same counters |
+| `POST /api/review/{annotation_id}` | JSON `{"action":"again"}`, `remembered`, `hide`, or `restore`; returns 204 |
+| `GET /api/sync` | `configured`, live phase/output, last successful sync, local statistics modification time, and recent history |
+| `POST /api/sync` | Starts the configured command; returns 202, or 409 if unconfigured/already running |
+
+Review mutations take the current library annotation ID, then resolve a durable
+identity from the book, location and creation time so library re-ingestion does
+not reset the schedule. Repeated review submissions on the same logical day are
+idempotent. Restore never consumes another review. The sync endpoint never
+accepts a command from the HTTP request.
+
+Library list and collection items additionally expose `highlight_count` and
+nullable `estimated_remaining_seconds` for automatic collections.

@@ -201,7 +201,9 @@ impl LibraryRepository {
                 "SELECT
                     CASE WHEN li.is_archived THEN 'archived' WHEN li.document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability,
                     li.id, li.title, li.authors_json, li.series_json, li.status,
-                    li.progress_percentage, li.rating, li.annotation_count,
+                    li.progress_percentage, li.rating, li.annotation_count, li.highlight_count,
+                    CASE WHEN li.progress_percentage > 0 AND li.progress_percentage < 1 AND li.total_reading_time_sec > 0
+                        THEN li.total_reading_time_sec * (1.0 - li.progress_percentage) / li.progress_percentage END AS estimated_remaining_seconds,
                     li.cover_url, li.content_type, li.last_open_at
                  FROM collection_items ci
                  JOIN library_items li ON li.id = ci.item_id
@@ -453,7 +455,9 @@ macro_rules! list_items_query {
             "SELECT
                 CASE WHEN is_archived THEN 'archived' WHEN document_state = 'present' THEN 'available' ELSE 'metadata' END AS availability,
                 id, title, authors_json, series_json, status,
-                progress_percentage, rating, annotation_count,
+                progress_percentage, rating, annotation_count, highlight_count,
+                CASE WHEN progress_percentage > 0 AND progress_percentage < 1 AND total_reading_time_sec > 0
+                    THEN total_reading_time_sec * (1.0 - progress_percentage) / progress_percentage END AS estimated_remaining_seconds,
                 cover_url, content_type, last_open_at
              FROM library_items
              WHERE (?1 IS NULL OR content_type = ?1)

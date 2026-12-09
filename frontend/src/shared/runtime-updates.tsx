@@ -20,6 +20,11 @@ const STATIC_SITE_POLL_INTERVAL_MS = 10_000;
 
 const QUERY_PREFIXES_TO_INVALIDATE: ReadonlyArray<readonly string[]> = [
     ['site'],
+    ['all-annotations'],
+    ['collections'],
+    ['automatic-collections'],
+    ['highlight-review'],
+    ['sync-overview'],
     ['library-list'],
     ['library-detail'],
     ['page-activity'],

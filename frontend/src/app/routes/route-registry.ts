@@ -5,6 +5,8 @@ export type RouteId =
     | 'login'
     | 'statistics'
     | 'calendar'
+    | 'review'
+    | 'sync'
     | 'notes'
     | 'collections'
     | 'settings'
@@ -19,6 +21,8 @@ export type RouteId =
 export type MainRouteId =
     | 'statistics'
     | 'calendar'
+    | 'review'
+    | 'sync'
     | 'notes'
     | 'collections'
     | 'settings'
@@ -41,6 +45,8 @@ const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     { id: 'login', path: '/login', mainRouteId: null },
     { id: 'statistics', path: '/statistics', mainRouteId: 'statistics' },
     { id: 'calendar', path: '/calendar', mainRouteId: 'calendar' },
+    { id: 'review', path: '/review', mainRouteId: 'review' },
+    { id: 'sync', path: '/sync', mainRouteId: 'sync' },
     { id: 'notes', path: '/notes', mainRouteId: 'notes' },
     { id: 'collections', path: '/collections', mainRouteId: 'collections' },
     { id: 'settings', path: '/settings', mainRouteId: 'settings' },
@@ -63,6 +69,8 @@ const MAIN_ROUTE_IDS = [
     'comics-list',
     'statistics',
     'calendar',
+    'review',
+    'sync',
     'notes',
     'collections',
     'settings',
@@ -80,6 +88,8 @@ const SCROLLABLE_ROUTE_IDS: ReadonlySet<string> = new Set<string>([
     ...MAIN_ROUTE_IDS,
     'books-detail',
     'comics-detail',
+    'review',
+    'sync',
     'notes',
     'collections',
 ]);
