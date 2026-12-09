@@ -16,6 +16,13 @@ use crate::store::sqlite::repo::LibraryRepository;
 use crate::store::sqlite::repo::rows::FingerprintRow;
 
 impl LibraryRepository {
+    pub async fn reading_taste_metadata(&self) -> Result<Vec<super::rows::ReadingTasteMetadata>> {
+        sqlx::query_as("SELECT id, partial_md5_checksum, authors_json, subjects_json, language, series_json FROM library_items ORDER BY id")
+            .fetch_all(&self.pool)
+            .await
+            .context("Failed to load reading taste metadata")
+    }
+
     /// List items matching the given query, sorted with a deterministic
     /// `id` tiebreaker.
     pub async fn list_items(&self, query: &LibraryListQuery) -> Result<Vec<LibraryListItem>> {

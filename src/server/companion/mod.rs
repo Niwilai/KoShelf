@@ -1,5 +1,6 @@
 //! Durable personal features, available only in serve mode.
 mod dashboard;
+mod insights;
 mod review;
 mod sync;
 #[cfg(test)]
@@ -62,6 +63,7 @@ impl Companion {
 pub fn routes() -> Router<ServerState> {
     Router::new()
         .route("/api/dashboard", get(dashboard))
+        .route("/api/reading-insights", get(reading_insights))
         .route("/api/review", get(queue))
         .route("/api/review/{id}", post(review))
         .route("/api/sync", get(sync_status).post(start_sync))
@@ -131,5 +133,17 @@ async fn start_sync(State(state): State<ServerState>) -> ApiResult<StatusCode> {
 async fn dashboard(State(state): State<ServerState>) -> ApiResult<Json<dashboard::DashboardData>> {
     Ok(Json(
         companion(&state)?.dashboard().await.map_err(internal)?,
+    ))
+}
+
+async fn reading_insights(
+    State(state): State<ServerState>,
+    Query(query): Query<insights::InsightsQuery>,
+) -> ApiResult<Json<insights::ReadingInsights>> {
+    Ok(Json(
+        companion(&state)?
+            .reading_insights(query.range)
+            .await
+            .map_err(internal)?,
     ))
 }

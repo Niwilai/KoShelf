@@ -16,6 +16,7 @@ import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
 import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { buildRoutePath } from '../../../app/routes/route-registry';
 import { companionApi } from '../api';
+import { ReadingInsights } from '../components/ReadingInsights';
 
 export function DashboardRoute() {
     const { siteQuery } = useSiteQuery();
@@ -289,6 +290,7 @@ export function DashboardRoute() {
                                         </div>
                                     </section>
                                 </div>
+                                <ReadingInsights />
                             </div>
                         )}
                     </>

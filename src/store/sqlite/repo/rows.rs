@@ -4,6 +4,18 @@
 //! These types are used for the write path only, except `FingerprintRow`
 //! which is also read back for incremental build reconciliation.
 
+/// Metadata used to attribute reading time without loading book details individually.
+#[derive(Debug, sqlx::FromRow)]
+pub struct ReadingTasteMetadata {
+    pub id: String,
+    pub partial_md5_checksum: Option<String>,
+    pub authors_json: sqlx::types::Json<Vec<String>>,
+    pub subjects_json: sqlx::types::Json<Vec<String>>,
+    pub language: Option<String>,
+    pub series_json:
+        Option<sqlx::types::Json<crate::server::api::responses::library::LibrarySeries>>,
+}
+
 #[derive(Debug, Clone)]
 pub struct LibraryItemRow {
     pub custom_metadata_json: Option<String>,

@@ -979,3 +979,21 @@ nullable `estimated_remaining_seconds` for automatic collections.
 `streaks` (current/longest), seven `week` entries (`day`, `reading_time_sec`), and a
 nullable `quote` using the all-annotations item shape. The first request of a day
 persists the selected highlight reference in the application DB.
+
+`GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
+`range` accepts `30`, `90` (default), `365`, or `all`; other values return HTTP 400.
+Like the other companion endpoints, the response is a direct JSON object:
+
+- `from_day` (null for all time), `to_day`: inclusive logical reading dates.
+- `timezone`, `day_start`: timezone label and logical day start (`HH:MM`).
+- `total_reading_time_sec`, `books_read`: recorded seconds and distinct statistics
+  book IDs with positive time in the selected period.
+- `hours`: seven arrays, Monday first, each with 24 integer second totals for
+  actual local clock hours. Time spanning boundaries is split; future time is excluded.
+- `authors`, `genres`, `languages`, `series`: arrays sorted by descending time,
+  each containing `{ "label": "…", "reading_time_sec": 123.5 }`. A null label
+  denotes missing metadata. Time is split equally across distinct, nonempty authors
+  or genre tags. All categories are returned; each dimension sums to the total.
+
+These are derived from the current library and imported reading statistics; no
+additional database migration or persistent history is required.

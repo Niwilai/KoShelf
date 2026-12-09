@@ -29,6 +29,8 @@ The following additions and behavior changes are relative to upstream **2026.10.
 | Area | What this fork adds | Availability |
 |------|---------------------|--------------|
 | **Reading dashboard** | A new home page with current and longest reading streaks, activity over the last seven reading days, and today's reading status. | Server |
+| **Reading hours** | A weekday-by-hour heatmap of recorded reading time, using your configured timezone and reading-day boundary. Explore the last 30, 90, or 365 days, or all time. | Server |
+| **Reading taste** | Reading-time breakdowns by author, genre, language, and series for the same selected period. Shared authors and genres split time evenly; missing metadata remains visible. | Server |
 | **Quote of the day** | A daily selection from your own highlights, with book, author, chapter, and a link back to the book. The selection is saved on the server and shared across browsers and restarts. | Server |
 | **Highlight review** | A daily goal of five highlights, with **Show tomorrow**, **Remembered**, **Hide**, and restore actions. Review progress persists across library rescans. | Server |
 | **Sync overview** | **Sync now**, live transfer and library-refresh status, command output, last successful sync, local statistics freshness, and recent history with added/updated/removed books and new highlight counts. | Server |
