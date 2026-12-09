@@ -28,16 +28,6 @@ type LibraryCardProps = {
     sectionKey: LibrarySectionKey;
 };
 
-const NOTES_COLOR_CLASSES: Record<LibrarySectionKey, string> = {
-    reading:
-        'bg-linear-to-br from-blue-500 to-blue-600 border border-blue-400/30',
-    abandoned:
-        'bg-linear-to-br from-purple-500 to-purple-600 border border-purple-400/30',
-    completed:
-        'bg-linear-to-br from-emerald-500 to-emerald-600 border border-emerald-400/30',
-    unread: 'bg-linear-to-br from-orange-500 to-orange-600 border border-orange-400/30',
-};
-
 export function LibraryCard({
     item,
     collection,
@@ -140,9 +130,7 @@ export function LibraryCard({
                     )}
 
                     {annotationCount > 0 && (
-                        <div
-                            className={`absolute top-2 right-2 ${NOTES_COLOR_CLASSES[sectionKey]} text-white text-xs px-2 py-1 rounded-lg shadow-lg backdrop-blur-xs flex items-center space-x-1`}
-                        >
+                        <div className="absolute top-2 right-2 bg-blue-600 border border-blue-400/30 text-white text-xs px-2 py-1 rounded-lg shadow-lg backdrop-blur-xs flex items-center space-x-1">
                             <FaHighlighter
                                 className="w-3 h-3"
                                 aria-hidden="true"
