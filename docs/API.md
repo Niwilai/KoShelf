@@ -974,3 +974,8 @@ accepts a command from the HTTP request.
 
 Library list and collection items additionally expose `highlight_count` and
 nullable `estimated_remaining_seconds` for automatic collections.
+
+`GET /api/dashboard` (serve mode) returns the logical `day`, `has_reading_data`,
+`streaks` (current/longest), seven `week` entries (`day`, `reading_time_sec`), and a
+nullable `quote` using the all-annotations item shape. The first request of a day
+persists the selected highlight reference in the application DB.

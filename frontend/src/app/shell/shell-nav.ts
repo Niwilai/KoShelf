@@ -13,6 +13,7 @@ import {
     LuSettings,
     LuRefreshCw,
     LuBrain,
+    LuLayoutDashboard,
 } from 'react-icons/lu';
 
 import type { SiteData } from '../../shared/contracts';
@@ -47,6 +48,14 @@ export function buildNavItems(site: SiteData | undefined): NavItem[] {
 
     const items: NavItem[] = [];
     const capabilities = site.capabilities;
+    if (isServeMode()) {
+        items.push({
+            routeId: 'dashboard',
+            label: translation.get('dashboard'),
+            href: '/dashboard',
+            icon: LuLayoutDashboard,
+        });
+    }
 
     if (capabilities.has_books) {
         items.push({

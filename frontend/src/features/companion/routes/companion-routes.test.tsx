@@ -1,3 +1,5 @@
+import { DashboardRoute } from './DashboardRoute';
+import type { DashboardData } from '../api';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
@@ -9,6 +11,7 @@ import { SyncRoute } from './SyncRoute';
 
 vi.mock('../api', () => ({
     companionApi: {
+        dashboard: vi.fn(),
         review: vi.fn(),
         recordReview: vi.fn(),
         sync: vi.fn(),
@@ -30,7 +33,7 @@ vi.mock('../../../shared/ui/layout/PageHeader', () => ({
     PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
 vi.mock('../../../shared/i18n', () => ({
-    translation: { get: (key: string) => key },
+    translation: { get: (key: string) => key, getLanguage: () => 'en-US' },
 }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const container = document.createElement('div');
@@ -143,4 +146,58 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     await flush();
     expect(button('sync-now').disabled).toBe(true);
     expect(container.textContent).toContain('sync-not-configured');
+});
+
+it('shows the saved daily quote and refreshes it when the next reading day arrives', async () => {
+    setup();
+    const data: DashboardData = {
+        day: '2026-12-09',
+        has_reading_data: true,
+        streaks: { current: { days: 3 }, longest: { days: 8 } },
+        week: Array.from({ length: 7 }, (_, index) => ({
+            day: `2026-12-${String(index + 3).padStart(2, '0')}`,
+            reading_time_sec: index > 2 && index < 6 ? 600 : 0,
+        })),
+        quote: {
+            id: 'quote',
+            item_id: 'book',
+            item_title: 'A book',
+            item_authors: ['An author'],
+            item_cover_url: '',
+            item_content_type: 'book',
+            item_format: 'epub',
+            item_kind_index: 0,
+            text: 'Today’s saved passage',
+            drawer: 'lighten',
+        },
+    };
+    client.setQueryData(['dashboard'], data);
+    vi.mocked(companionApi.dashboard).mockResolvedValue({
+        ...data,
+        day: '2026-12-10',
+        quote: { ...data.quote!, text: 'Tomorrow’s passage' },
+    });
+    await render(<DashboardRoute />);
+    expect(container.textContent).toContain('Today’s saved passage');
+    expect(container.textContent).toContain('An author');
+    expect(container.textContent).toContain('dashboard-keep-streak');
+    expect(container.querySelector('a[href="/books/book"]')).not.toBeNull();
+    expect(container.querySelectorAll('li')).toHaveLength(7);
+    await act(async () => vi.advanceTimersByTimeAsync(60_050));
+    expect(container.textContent).toContain('Tomorrow’s passage');
+    expect(container.textContent).not.toContain('Today’s saved passage');
+});
+
+it('shows helpful dashboard states without statistics or annotations', async () => {
+    setup();
+    client.setQueryData(['dashboard'], {
+        day: '2026-12-09',
+        has_reading_data: false,
+        streaks: { current: { days: 0 }, longest: { days: 0 } },
+        week: [],
+        quote: null,
+    });
+    await render(<DashboardRoute />);
+    expect(container.textContent).toContain('dashboard-no-history');
+    expect(container.textContent).toContain('dashboard-no-quotes-help');
 });

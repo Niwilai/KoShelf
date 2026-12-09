@@ -240,3 +240,94 @@ async fn list_and_manual_collections_include_estimates_and_highlight_counts() {
             .is_none()
     );
 }
+
+#[tokio::test]
+async fn daily_quote_persists_across_imports_and_rotates_without_repeating_yesterday() {
+    use super::review::{ReviewAction, record_review, review_key};
+    use crate::store::sqlite::repo::tests::{sample_annotation, sample_item};
+    let (_dir, c) = fixture(None).await;
+    let today = NaiveDate::from_ymd_opt(2026, 12, 9).unwrap();
+    assert!(c.daily_quote(today).await.unwrap().is_none());
+    c.repo.upsert_item(&sample_item("book")).await.unwrap();
+    let mut annotations: Vec<_> = (0..3)
+        .map(|i| {
+            let mut a = sample_annotation("book", "highlight", i);
+            a.pos0 = Some(format!("/p[{i}]"));
+            a.drawer = Some("lighten".into());
+            a
+        })
+        .collect();
+    annotations.push(sample_annotation("book", "bookmark", 3));
+    c.repo
+        .replace_annotations("book", &annotations)
+        .await
+        .unwrap();
+    let original = review_key(&c.daily_quote(today).await.unwrap().unwrap());
+    for a in &mut annotations {
+        a.id = uuid::Uuid::new_v4().to_string();
+    }
+    let mut added = sample_annotation("book", "highlight", 4);
+    added.pos0 = Some("/new".into());
+    added.drawer = Some("lighten".into());
+    annotations.push(added);
+    c.repo
+        .replace_annotations("book", &annotations)
+        .await
+        .unwrap();
+    assert_eq!(
+        review_key(&c.daily_quote(today).await.unwrap().unwrap()),
+        original
+    );
+    let reopened = super::Companion::new(
+        c.pool.clone(),
+        c.config.clone(),
+        c.repo.clone(),
+        c.site.clone(),
+        c.reading.clone(),
+        c.notifier.clone(),
+        None,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        review_key(&reopened.daily_quote(today).await.unwrap().unwrap()),
+        original
+    );
+    let tomorrow = c
+        .daily_quote(today + chrono::Duration::days(1))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_ne!(review_key(&tomorrow), original);
+    record_review(&c.pool, &original, ReviewAction::Hide, today)
+        .await
+        .unwrap();
+    assert_ne!(
+        review_key(&c.daily_quote(today).await.unwrap().unwrap()),
+        original
+    );
+    c.repo.replace_annotations("book", &[]).await.unwrap();
+    assert!(c.daily_quote(today).await.unwrap().is_none());
+}
+
+#[test]
+fn dashboard_streak_counts_real_reading_and_keeps_yesterday_active() {
+    use crate::shelf::statistics::summary::compute_streaks;
+    use std::collections::HashMap;
+    let today = NaiveDate::from_ymd_opt(2026, 12, 9).unwrap();
+    let days_ago = |n| today - chrono::Duration::days(n);
+    let mut days = HashMap::from([
+        (days_ago(3), 60),
+        (days_ago(2), 60),
+        (days_ago(1), 60),
+        (today, 0),
+        (days_ago(-1), 120),
+    ]);
+    let streaks = compute_streaks(&days, today);
+    assert_eq!(streaks.current.days, 3);
+    assert_eq!(streaks.longest.days, 3);
+    days.insert(today, 30);
+    assert_eq!(compute_streaks(&days, today).current.days, 4);
+    assert_eq!(compute_streaks(&days, days_ago(-3)).current.days, 0);
+    assert_eq!(compute_streaks(&HashMap::new(), today).current.days, 0);
+}

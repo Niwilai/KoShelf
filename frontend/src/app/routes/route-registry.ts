@@ -3,6 +3,7 @@ import { generatePath, matchPath } from 'react-router';
 export type RouteId =
     | 'root'
     | 'login'
+    | 'dashboard'
     | 'statistics'
     | 'calendar'
     | 'review'
@@ -19,6 +20,7 @@ export type RouteId =
     | 'recap';
 
 export type MainRouteId =
+    | 'dashboard'
     | 'statistics'
     | 'calendar'
     | 'review'
@@ -43,6 +45,7 @@ type RouteDefinition = {
 const ROUTE_DEFINITIONS: readonly RouteDefinition[] = [
     { id: 'root', path: '/', mainRouteId: null },
     { id: 'login', path: '/login', mainRouteId: null },
+    { id: 'dashboard', path: '/dashboard', mainRouteId: 'dashboard' },
     { id: 'statistics', path: '/statistics', mainRouteId: 'statistics' },
     { id: 'calendar', path: '/calendar', mainRouteId: 'calendar' },
     { id: 'review', path: '/review', mainRouteId: 'review' },
@@ -65,6 +68,7 @@ const ROUTE_DEFINITION_BY_ID: Record<RouteId, RouteDefinition> =
     ) as Record<RouteId, RouteDefinition>;
 
 const MAIN_ROUTE_IDS = [
+    'dashboard',
     'books-list',
     'comics-list',
     'statistics',
