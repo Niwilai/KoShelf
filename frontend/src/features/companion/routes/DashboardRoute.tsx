@@ -1,12 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import {
-    LuArrowUpRight,
-    LuCheck,
-    LuFlame,
-    LuQuote,
-    LuTrophy,
-} from 'react-icons/lu';
+import { LuArrowUpRight, LuCheck, LuFlame, LuTrophy } from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -194,61 +188,76 @@ export function DashboardRoute() {
                                     </section>
                                     <section
                                         aria-labelledby="dashboard-quote-heading"
-                                        className="lg:col-span-3 rounded-2xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850/60 p-6 md:p-8 shadow-sm"
+                                        className="lg:col-span-3 min-w-0 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-linear-to-br from-amber-50/80 via-stone-50 to-white dark:from-stone-800 dark:via-dark-850 dark:to-dark-900 p-6 md:p-9 shadow-sm"
                                     >
                                         <div className="flex items-center justify-between gap-3">
                                             <h3
                                                 id="dashboard-quote-heading"
-                                                className="font-medium text-gray-600 dark:text-dark-300"
+                                                className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
                                             >
                                                 {translation.get(
                                                     'dashboard-quote',
                                                 )}
                                             </h3>
-                                            <LuQuote
-                                                className="w-6 h-6 text-primary-500"
-                                                aria-hidden="true"
-                                            />
                                         </div>
                                         {quote ? (
-                                            <>
-                                                <blockquote className="my-7 text-xl md:text-2xl leading-relaxed whitespace-pre-wrap break-words text-gray-900 dark:text-dark-50">
-                                                    {quote.text}
-                                                </blockquote>
-                                                <Link
-                                                    to={buildRoutePath(
-                                                        quote.item_content_type ===
-                                                            'comic'
-                                                            ? 'comics-detail'
-                                                            : 'books-detail',
-                                                        { id: quote.item_id },
-                                                    )}
-                                                    className="group flex items-center justify-between gap-4 border-t border-gray-100 dark:border-dark-700 pt-5"
+                                            <figure className="mt-7 md:mt-9">
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="block h-12 select-none font-serif text-8xl leading-none text-amber-700/30 dark:text-amber-200/35"
                                                 >
-                                                    <div className="min-w-0">
-                                                        <p className="font-semibold group-hover:text-primary-600 dark:group-hover:text-primary-300">
-                                                            {quote.item_title}
-                                                        </p>
-                                                        {quote.item_authors
-                                                            .length > 0 && (
-                                                            <p className="text-sm text-gray-500 dark:text-dark-400 mt-1">
-                                                                {quote.item_authors.join(
-                                                                    ', ',
-                                                                )}
-                                                            </p>
+                                                    “
+                                                </span>
+                                                <blockquote
+                                                    className={`mt-3 border-l-2 border-amber-700/20 dark:border-amber-200/20 pl-5 md:pl-7 font-serif italic ${(quote.text?.length ?? 0) > 450 ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-stone-800 dark:text-stone-100`}
+                                                >
+                                                    <p>{quote.text}</p>
+                                                </blockquote>
+                                                <figcaption className="mt-7 pl-5 md:pl-7">
+                                                    <Link
+                                                        to={buildRoutePath(
+                                                            quote.item_content_type ===
+                                                                'comic'
+                                                                ? 'comics-detail'
+                                                                : 'books-detail',
+                                                            {
+                                                                id: quote.item_id,
+                                                            },
                                                         )}
-                                                        {quote.chapter && (
-                                                            <p className="text-xs text-gray-500 dark:text-dark-400 mt-2">
-                                                                {quote.chapter}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <LuArrowUpRight
-                                                        className="w-5 h-5 shrink-0 text-primary-500"
-                                                        aria-hidden="true"
-                                                    />
-                                                </Link>
-                                            </>
+                                                        className="group flex items-center justify-between gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                                                    >
+                                                        <div className="min-w-0 [overflow-wrap:anywhere]">
+                                                            {quote.item_authors
+                                                                .length > 0 && (
+                                                                <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
+                                                                    <span aria-hidden="true">
+                                                                        —{' '}
+                                                                    </span>
+                                                                    {quote.item_authors.join(
+                                                                        ', ',
+                                                                    )}
+                                                                </p>
+                                                            )}
+                                                            <cite className="mt-1 block text-sm not-italic text-stone-600 dark:text-stone-300 group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                                                                {
+                                                                    quote.item_title
+                                                                }
+                                                            </cite>
+                                                            {quote.chapter && (
+                                                                <p className="text-xs text-gray-500 dark:text-dark-400 mt-2">
+                                                                    {
+                                                                        quote.chapter
+                                                                    }
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                        <LuArrowUpRight
+                                                            className="w-4 h-4 shrink-0 text-stone-400 group-hover:text-primary-600 dark:group-hover:text-primary-300"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </Link>
+                                                </figcaption>
+                                            </figure>
                                         ) : (
                                             <div className="py-10 space-y-3">
                                                 <p className="text-lg font-medium">
@@ -263,7 +272,7 @@ export function DashboardRoute() {
                                                 </p>
                                             </div>
                                         )}
-                                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 dark:text-dark-400">
+                                        <div className="mt-8 border-t border-stone-200/80 dark:border-stone-700/60 pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 dark:text-dark-400">
                                             <span>
                                                 {translation.get(
                                                     'dashboard-quote-refresh',
