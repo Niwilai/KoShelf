@@ -1,0 +1,250 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LuRefreshCw } from 'react-icons/lu';
+import { isServeMode } from '../../../shared/api';
+import { translation } from '../../../shared/i18n';
+import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
+import { useSiteQuery } from '../../../shared/hooks/useSiteQuery';
+import { PageHeader } from '../../../shared/ui/layout/PageHeader';
+import { PageContent } from '../../../shared/ui/layout/PageContent';
+import { Button } from '../../../shared/ui/button/Button';
+import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
+import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
+import { companionApi } from '../api';
+
+function date(value: string | null) {
+    return value
+        ? new Date(value).toLocaleString()
+        : translation.get('sync-never');
+}
+function TransferLog({ output }: { output: string }) {
+    if (!output) return null;
+    return (
+        <details className="mt-3">
+            <summary className="cursor-pointer text-sm font-medium">
+                {translation.get('sync-log')}
+            </summary>
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-950 p-4 text-xs text-gray-100">
+                {output}
+            </pre>
+        </details>
+    );
+}
+
+const statusLabels = {
+    running: 'sync-status-running',
+    succeeded: 'sync-status-succeeded',
+    failed: 'sync-status-failed',
+} as const;
+
+export function SyncRoute() {
+    const { siteQuery } = useSiteQuery();
+    const client = useQueryClient();
+    const query = useQuery({
+        queryKey: ['sync-overview'],
+        queryFn: companionApi.sync,
+        enabled: isServeMode(),
+        refetchInterval: (q) => (q.state.data?.live.running ? 1_000 : 10_000),
+    });
+    const mutation = useMutation({
+        mutationFn: companionApi.startSync,
+        onSuccess: () =>
+            client.invalidateQueries({ queryKey: ['sync-overview'] }),
+    });
+    const data = query.data;
+    useDocumentTitle(translation.get('sync-overview'), siteQuery.data?.title);
+    const stale =
+        data?.statistics_modified_at &&
+        query.dataUpdatedAt - Date.parse(data.statistics_modified_at) >
+            24 * 60 * 60 * 1000;
+    return (
+        <>
+            <PageHeader title={translation.get('sync-overview')} />
+            <PageContent className="space-y-6">
+                {!isServeMode() ? (
+                    <p>{translation.get('companion-serve-only')}</p>
+                ) : (
+                    <div className="max-w-4xl mx-auto space-y-6">
+                        {query.isError && (
+                            <PageErrorState
+                                error={query.error}
+                                onRetry={() => query.refetch()}
+                            />
+                        )}
+                        {query.isLoading && <LoadingSpinner />}
+                        {data && (
+                            <>
+                                <section className="rounded-xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850 p-5 md:p-6 space-y-5">
+                                    <div className="flex flex-wrap justify-between items-center gap-4">
+                                        <div>
+                                            <h2 className="font-semibold text-lg">
+                                                {translation.get(
+                                                    data.live.running
+                                                        ? data.live.phase ===
+                                                          'indexing'
+                                                            ? 'sync-indexing'
+                                                            : 'sync-transferring'
+                                                        : 'sync-ready',
+                                                )}
+                                            </h2>
+                                            <p className="text-sm text-gray-500 dark:text-dark-400">
+                                                {translation.get(
+                                                    'sync-description',
+                                                )}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant="gradient"
+                                            icon={LuRefreshCw}
+                                            disabled={
+                                                !data.configured ||
+                                                data.live.running ||
+                                                mutation.isPending
+                                            }
+                                            onClick={() => mutation.mutate()}
+                                        >
+                                            {translation.get(
+                                                data.live.running
+                                                    ? 'sync-running'
+                                                    : 'sync-now',
+                                            )}
+                                        </Button>
+                                    </div>
+                                    <dl className="grid sm:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <dt className="text-gray-500 dark:text-dark-400">
+                                                {translation.get(
+                                                    'sync-last-success',
+                                                )}
+                                            </dt>
+                                            <dd className="mt-1 font-medium">
+                                                {date(data.last_success_at)}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-gray-500 dark:text-dark-400">
+                                                {translation.get(
+                                                    'sync-local-statistics',
+                                                )}
+                                            </dt>
+                                            <dd className="mt-1 font-medium">
+                                                {date(
+                                                    data.statistics_modified_at,
+                                                )}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    {!data.configured && (
+                                        <p className="text-sm">
+                                            {translation.get(
+                                                'sync-not-configured',
+                                            )}
+                                        </p>
+                                    )}
+                                    {stale && (
+                                        <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
+                                            {translation.get('sync-stale')}
+                                        </p>
+                                    )}
+                                    {mutation.isError && (
+                                        <p
+                                            role="alert"
+                                            className="text-red-600 dark:text-red-400"
+                                        >
+                                            {translation.get(
+                                                'companion-action-failed',
+                                            )}{' '}
+                                            {mutation.error.message}
+                                        </p>
+                                    )}
+                                    {data.live.running && (
+                                        <div
+                                            role="status"
+                                            className="space-y-2"
+                                        >
+                                            <LoadingSpinner />
+                                            <p className="text-sm">
+                                                {translation.get(
+                                                    data.live.phase ===
+                                                        'indexing'
+                                                        ? 'sync-indexing-description'
+                                                        : 'sync-transferring-description',
+                                                )}
+                                            </p>
+                                            <TransferLog
+                                                output={data.live.output}
+                                            />
+                                        </div>
+                                    )}
+                                </section>
+                                <section className="space-y-3">
+                                    <h2 className="text-lg font-semibold">
+                                        {translation.get('sync-history')}
+                                    </h2>
+                                    {data.history.length === 0 && (
+                                        <p className="text-gray-500 dark:text-dark-400">
+                                            {translation.get('sync-no-history')}
+                                        </p>
+                                    )}
+                                    {data.history.map((run) => (
+                                        <article
+                                            key={run.id}
+                                            className="rounded-xl border border-gray-200 dark:border-dark-700 p-4 space-y-2"
+                                        >
+                                            <div className="flex flex-wrap justify-between gap-2">
+                                                <span
+                                                    className={
+                                                        run.status === 'failed'
+                                                            ? 'font-medium text-red-600 dark:text-red-400'
+                                                            : 'font-medium'
+                                                    }
+                                                >
+                                                    {translation.get(
+                                                        statusLabels[
+                                                            run.status
+                                                        ],
+                                                    )}
+                                                </span>
+                                                <time
+                                                    dateTime={run.started_at}
+                                                    className="text-sm text-gray-500 dark:text-dark-400"
+                                                >
+                                                    {date(run.started_at)}
+                                                </time>
+                                            </div>
+                                            {run.status === 'succeeded' && (
+                                                <p className="text-sm">
+                                                    {translation.get(
+                                                        'sync-changes',
+                                                        {
+                                                            added: run.added,
+                                                            updated:
+                                                                run.updated,
+                                                            removed:
+                                                                run.removed,
+                                                            highlights:
+                                                                run.new_highlights,
+                                                        },
+                                                    )}
+                                                </p>
+                                            )}
+                                            {run.error && (
+                                                <p className="text-sm text-red-600 dark:text-red-400 break-words">
+                                                    {run.error}
+                                                </p>
+                                            )}
+                                            {run.status !== 'running' && (
+                                                <TransferLog
+                                                    output={run.output}
+                                                />
+                                            )}
+                                        </article>
+                                    ))}
+                                </section>
+                            </>
+                        )}
+                    </div>
+                )}
+            </PageContent>
+        </>
+    );
+}

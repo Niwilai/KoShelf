@@ -1,3 +1,4 @@
+import { AutomaticCollections } from '../components/AutomaticCollections';
 import { useMemo } from 'react';
 import { LuLibrary } from 'react-icons/lu';
 
@@ -80,6 +81,10 @@ export function CollectionsRoute() {
             <PageHeader title={translation.get('collections')} />
 
             <PageContent className="space-y-6 md:space-y-8">
+                <AutomaticCollections />
+                <h2 className="text-xl font-semibold">
+                    {translation.get('manual-collections')}
+                </h2>
                 <QueryStateLayout
                     isError={collectionsQuery.isError}
                     error={collectionsQuery.error}

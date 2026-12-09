@@ -60,6 +60,9 @@ pub struct LibraryListItem {
     pub rating: Option<i32>,
     #[serde(default)]
     pub annotation_count: i32,
+    #[serde(default)]
+    pub highlight_count: i32,
+    pub estimated_remaining_seconds: Option<f64>,
     pub cover_url: String,
     pub content_type: LibraryContentType,
     #[serde(skip_serializing_if = "Option::is_none")]

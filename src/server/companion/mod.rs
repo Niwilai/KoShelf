@@ -1,0 +1,127 @@
+//! Durable personal features, available only in serve mode.
+mod review;
+mod sync;
+#[cfg(test)]
+mod tests;
+
+use crate::app::config::SiteConfig;
+use crate::server::ServerState;
+use crate::server::api::error::{ApiResponseError, ApiResult};
+use crate::store::memory::{SharedReadingDataStore, SharedSiteStore, UpdateNotifier};
+use crate::store::sqlite::repo::LibraryRepository;
+use axum::{
+    Json, Router,
+    extract::{Path, Query, State},
+    http::StatusCode,
+    routing::{get, post},
+};
+use serde::Deserialize;
+use sqlx::SqlitePool;
+use std::sync::Arc;
+use tokio::sync::{Mutex, Semaphore};
+
+pub struct Companion {
+    pool: SqlitePool,
+    config: SiteConfig,
+    repo: LibraryRepository,
+    site: SharedSiteStore,
+    reading: SharedReadingDataStore,
+    notifier: UpdateNotifier,
+    command: Option<String>,
+    gate: Arc<Semaphore>,
+    live: Arc<Mutex<sync::LiveSync>>,
+}
+
+impl Companion {
+    pub async fn new(
+        pool: SqlitePool,
+        config: SiteConfig,
+        repo: LibraryRepository,
+        site: SharedSiteStore,
+        reading: SharedReadingDataStore,
+        notifier: UpdateNotifier,
+        command: Option<String>,
+    ) -> anyhow::Result<Arc<Self>> {
+        sqlx::query("UPDATE sync_runs SET status = 'failed', finished_at = ?, error = 'KoShelf stopped before this sync finished.' WHERE status = 'running'")
+            .bind(chrono::Utc::now().to_rfc3339()).execute(&pool).await?;
+        Ok(Arc::new(Self {
+            pool,
+            config,
+            repo,
+            site,
+            reading,
+            notifier,
+            command: command.filter(|s| !s.trim().is_empty()),
+            gate: Arc::new(Semaphore::new(1)),
+            live: Arc::new(Mutex::new(sync::LiveSync::default())),
+        }))
+    }
+}
+
+pub fn routes() -> Router<ServerState> {
+    Router::new()
+        .route("/api/review", get(queue))
+        .route("/api/review/{id}", post(review))
+        .route("/api/sync", get(sync_status).post(start_sync))
+}
+
+fn companion(state: &ServerState) -> ApiResult<Arc<Companion>> {
+    state
+        .companion
+        .clone()
+        .ok_or_else(ApiResponseError::not_found)
+}
+fn internal(error: anyhow::Error) -> ApiResponseError {
+    log::error!("Companion: {error:#}");
+    ApiResponseError::internal_server_error()
+}
+#[derive(Deserialize)]
+struct ReviewQuery {
+    #[serde(default)]
+    hidden: bool,
+}
+async fn queue(
+    State(state): State<ServerState>,
+    Query(query): Query<ReviewQuery>,
+) -> ApiResult<Json<review::ReviewQueue>> {
+    Ok(Json(
+        companion(&state)?
+            .review_queue(query.hidden)
+            .await
+            .map_err(internal)?,
+    ))
+}
+#[derive(Deserialize)]
+struct ReviewRequest {
+    action: review::ReviewAction,
+}
+async fn review(
+    State(state): State<ServerState>,
+    Path(id): Path<String>,
+    Json(body): Json<ReviewRequest>,
+) -> ApiResult<StatusCode> {
+    let c = companion(&state)?;
+    let annotations = c.repo.get_all_annotations().await.map_err(internal)?;
+    let annotation = annotations
+        .iter()
+        .find(|a| a.id == id && review::is_highlight(a))
+        .ok_or_else(ApiResponseError::not_found)?;
+    review::record_review(
+        &c.pool,
+        &review::review_key(annotation),
+        body.action,
+        c.config.time_config.today_date(),
+    )
+    .await
+    .map_err(internal)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+async fn sync_status(State(state): State<ServerState>) -> ApiResult<Json<sync::SyncOverview>> {
+    Ok(Json(
+        companion(&state)?.sync_overview().await.map_err(internal)?,
+    ))
+}
+async fn start_sync(State(state): State<ServerState>) -> ApiResult<StatusCode> {
+    companion(&state)?.start_sync().await?;
+    Ok(StatusCode::ACCEPTED)
+}

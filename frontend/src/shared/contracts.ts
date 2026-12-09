@@ -223,6 +223,8 @@ export interface LibraryListItem {
     progress_percentage?: number | null;
     rating?: number | null;
     annotation_count?: number;
+    highlight_count?: number;
+    estimated_remaining_seconds?: number | null;
     cover_url: string;
     content_type: LibraryContentType;
     last_open_at?: string | null;

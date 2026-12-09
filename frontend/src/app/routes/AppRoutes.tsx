@@ -11,6 +11,8 @@ import {
     LibraryListRoute,
     LoginRoute,
     NotesRoute,
+    ReviewRoute,
+    SyncRoute,
     ReaderRoute,
     RecapRoute,
     SettingsRoute,
@@ -60,6 +62,14 @@ export function AppRoutes({
             <RouteScrollRestoration />
             <Suspense fallback={<RouteChunkFallback />}>
                 <Routes>
+                    <Route
+                        path={routePathPattern('review')}
+                        element={<ReviewRoute />}
+                    />
+                    <Route
+                        path={routePathPattern('sync')}
+                        element={<SyncRoute />}
+                    />
                     <Route
                         path={routePathPattern('root')}
                         element={

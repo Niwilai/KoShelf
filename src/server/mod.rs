@@ -2,6 +2,7 @@
 
 pub mod api;
 pub mod auth;
+pub mod companion;
 mod frontend;
 pub mod proxy;
 
@@ -57,6 +58,7 @@ pub struct ServerState {
     pub write_coordinator: Option<WriteCoordinator>,
     pub library_management: bool,
     pub timezone: Option<chrono_tz::Tz>,
+    pub companion: Option<Arc<companion::Companion>>,
 }
 
 /// Axum-based HTTP server serving the API, embedded React frontend, and media assets.
@@ -74,6 +76,7 @@ pub struct WebServer {
     write_coordinator: Option<WriteCoordinator>,
     library_management: bool,
     timezone: Option<chrono_tz::Tz>,
+    companion: Option<Arc<companion::Companion>>,
 }
 
 pub struct WebServerOptions {
@@ -90,6 +93,7 @@ pub struct WebServerOptions {
     pub write_coordinator: Option<WriteCoordinator>,
     pub library_management: bool,
     pub timezone: Option<chrono_tz::Tz>,
+    pub companion: Option<Arc<companion::Companion>>,
 }
 
 impl WebServer {
@@ -108,6 +112,7 @@ impl WebServer {
             write_coordinator,
             library_management,
             timezone,
+            companion,
         } = options;
 
         Self {
@@ -124,6 +129,7 @@ impl WebServer {
             write_coordinator,
             library_management,
             timezone,
+            companion,
         }
     }
 
@@ -139,12 +145,14 @@ impl WebServer {
             write_coordinator: self.write_coordinator,
             library_management: self.library_management,
             timezone: self.timezone,
+            companion: self.companion,
         };
         let covers_cache_dir = self.media_cache_dir.join("covers");
         let files_cache_dir = self.media_cache_dir.join("files");
         let recap_cache_dir = self.media_cache_dir.join("recap");
 
         let mut app = api::routes()
+            .merge(companion::routes())
             .with_state(state.clone())
             .merge(frontend::routes())
             // Runtime-generated media cache directories are mounted under public /assets URLs.

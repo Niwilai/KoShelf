@@ -74,6 +74,17 @@ const importCollectionsRoute = async () => {
     return { default: module.CollectionsRoute };
 };
 
+const importReviewRoute = async () => ({
+    default: (await import('../../features/companion/routes/ReviewRoute'))
+        .ReviewRoute,
+});
+const importSyncRoute = async () => ({
+    default: (await import('../../features/companion/routes/SyncRoute'))
+        .SyncRoute,
+});
+export const ReviewRoute = lazyWithPreload(importReviewRoute);
+export const SyncRoute = lazyWithPreload(importSyncRoute);
+
 export const StatisticsRoute = lazyWithPreload(importStatisticsRoute);
 export const CalendarRoute = lazyWithPreload(importCalendarRoute);
 export const SettingsRoute = lazyWithPreload(importSettingsRoute);
@@ -97,6 +108,8 @@ const PRELOADERS_BY_ROUTE: Record<RouteId, Array<() => Promise<void>>> = {
     login: [LoginRoute.preload],
     statistics: [StatisticsRoute.preload],
     calendar: [CalendarRoute.preload],
+    review: [ReviewRoute.preload],
+    sync: [SyncRoute.preload],
     notes: [NotesRoute.preload],
     collections: [CollectionsRoute.preload],
     settings: [SettingsRoute.preload],

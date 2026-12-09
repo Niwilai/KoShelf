@@ -279,3 +279,43 @@ Removed books disappear from the library immediately regardless of this setting.
 ### Recovering metadata manually
 
 Each book is stored in its own directory, `<data-path>/library/{snapshots,archived,retired}/<id>/`, containing the original KOReader metadata file (e.g. `metadata.epub.lua`) and `cover.webp`. To restore, copy the metadata file back into the book's `.sdr` folder (or its docsettings/hashdocsettings location). Don't modify these directories otherwise, and only run one KoShelf process per data path.
+
+## Personal reading tools (fork)
+
+**Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
+reschedules one day later; “Remembered” starts at seven days and doubles up to 90
+days; “Hide” removes the highlight from review until restored. Hiding does not
+remove the original highlight. Review days use the configured timezone and day
+start. History lives in `koshelf.sqlite`, survives library-cache rebuilds, and is
+shared by browsers using this server. Back up the application DB with your data.
+
+**Automatic collections** appear above KOReader collections: currently reading
+items last opened at least 30 days ago, completed items with highlights, and
+currently reading items with up to two estimated hours remaining. The estimate
+uses recorded reading time and progress; missing or invalid estimates are excluded.
+These shelves update with library data and also work in static exports.
+
+**Sync overview** is available in serve mode. Set a command to enable **Sync now**:
+
+```sh
+koshelf serve --library-path ./library/books --data-path ./_data \
+  --statistics-db ./library/statistics.sqlite3 \
+  --collections-path ./library/collection.lua \
+  --sync-command "$HOME/.sync-from-kindle.sh"
+```
+
+Add `--sync` to start a tracked sync after the local library initializes. The web
+interface stays available during the transfer and refresh. Export mode still
+runs its sync before exporting. Commands run on the server via `sh -c`, inherit
+its environment and working directory, and receive `KOSHELF_MANAGED_SYNC=1`.
+Commands must exit nonzero when a device is unreachable or a transfer fails; a
+command that silently skips work and exits zero cannot be distinguished from success.
+
+The overview shows the latest successful run, local statistics modification time,
+transfer/refresh phases, recent outcomes, added/updated/removed items, new highlights,
+and the last 16 KiB of command output. Only syncs started through KoShelf are tracked;
+external transfers are still picked up by the file watcher. The history is shared
+by all authenticated users of the server (or all visitors when auth is disabled).
+A failed attempt keeps the previous successful timestamp. Interrupted runs are
+marked failed on the next start. A transfer can partially update local files even
+when it fails; it is not an atomic rollback of the library.

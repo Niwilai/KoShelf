@@ -544,6 +544,7 @@ mod metadata_tests {
             write_coordinator: Some(crate::server::WriteCoordinator::new()),
             library_management: true,
             timezone: None,
+            companion: None,
         };
         let mut headers = HeaderMap::new();
         headers.insert("X-Metadata-Revision", captured.revision.parse().unwrap());

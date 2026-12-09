@@ -1,3 +1,4 @@
+import { isServeMode } from '../../shared/api';
 import type { IconType } from 'react-icons';
 import { IoStatsChartOutline } from 'react-icons/io5';
 import {
@@ -10,6 +11,8 @@ import {
     LuLibrary,
     LuNotebookPen,
     LuSettings,
+    LuRefreshCw,
+    LuBrain,
 } from 'react-icons/lu';
 
 import type { SiteData } from '../../shared/contracts';
@@ -74,7 +77,26 @@ export function buildNavItems(site: SiteData | undefined): NavItem[] {
         });
     }
 
-    if (capabilities.has_collections) {
+    if (isServeMode()) {
+        items.push({
+            routeId: 'review',
+            label: translation.get('highlight-review'),
+            href: '/review',
+            icon: LuBrain,
+        });
+        items.push({
+            routeId: 'sync',
+            label: translation.get('sync-overview'),
+            href: '/sync',
+            icon: LuRefreshCw,
+        });
+    }
+
+    if (
+        capabilities.has_collections ||
+        capabilities.has_books ||
+        capabilities.has_comics
+    ) {
         items.push({
             id: 'nav-collections',
             routeId: 'collections',

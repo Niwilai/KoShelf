@@ -22,15 +22,10 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         super::exit_validation_error("serve", e);
     }
 
-    if args.common.sync {
-        if let Some(ref cmd) = args.common.sync_command {
-            crate::app::bootstrap::run_sync_command(cmd)?;
-        } else {
-            anyhow::bail!(
-                "--sync requires a sync command. Set one via --sync-command, \
-                 KOSHELF_SYNC_COMMAND, or the [sync] section in your config file."
-            );
-        }
+    if args.common.sync && args.common.sync_command.is_none() {
+        anyhow::bail!(
+            "--sync requires --sync-command, KOSHELF_SYNC_COMMAND, or [sync].command in your config."
+        );
     }
 
     let output_dir = args
@@ -157,6 +152,23 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
     let timezone = state.config.time_config.timezone;
     let library_management = state.config.library_management_enabled;
 
+    let companion = crate::server::companion::Companion::new(
+        koshelf_pool,
+        state.config.clone(),
+        state.repo.clone(),
+        site_store.clone(),
+        reading_data_store.clone(),
+        update_notifier.clone(),
+        args.common.sync_command.clone(),
+    )
+    .await?;
+    if args.common.sync {
+        companion
+            .start_sync()
+            .await
+            .map_err(|e| anyhow::anyhow!("Could not start sync: {e:?}"))?;
+    }
+
     let file_watcher = FileWatcher::new(
         state.config,
         Some(site_store.clone()),
@@ -179,6 +191,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         write_coordinator,
         library_management,
         timezone,
+        companion: Some(companion),
     });
 
     tokio::select! {
