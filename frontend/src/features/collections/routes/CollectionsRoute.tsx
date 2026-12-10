@@ -1,5 +1,5 @@
 import { AutomaticCollections } from '../components/AutomaticCollections';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { LuLibrary } from 'react-icons/lu';
 
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -11,7 +11,10 @@ import { useQueryTransitionState } from '../../../shared/lib/state/useQueryTrans
 import { QueryStateLayout } from '../../../shared/ui/feedback/QueryStateLayout';
 import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { PageHeader } from '../../../shared/ui/layout/PageHeader';
-import { CollapsibleSection } from '../../../shared/ui/sections/CollapsibleSection';
+import {
+    CollectionShelf,
+    collectionGridClassName,
+} from '../components/CollectionShelf';
 import type {
     LibraryListItem,
     UserCollection,
@@ -74,14 +77,18 @@ export function CollectionsRoute() {
                 .join('|'),
         [collections],
     );
-    useBookCardTiltEffect(cardKey);
+    const [automaticCardKey, setAutomaticCardKey] = useState('');
+    const onAutomaticCardKey = useCallback((key: string) => {
+        setAutomaticCardKey((current) => (current === key ? current : key));
+    }, []);
+    useBookCardTiltEffect(`${cardKey}|${automaticCardKey}`);
 
     return (
         <>
             <PageHeader title={translation.get('collections')} />
 
             <PageContent className="space-y-6 md:space-y-8">
-                <AutomaticCollections />
+                <AutomaticCollections onCardKey={onAutomaticCardKey} />
                 <h2 className="text-xl font-semibold">
                     {translation.get('manual-collections')}
                 </h2>
@@ -108,22 +115,21 @@ export function CollectionsRoute() {
                                         sectionState[collection.name] ?? true;
 
                                     return (
-                                        <CollapsibleSection
+                                        <CollectionShelf
                                             key={collection.name}
                                             sectionKey={collection.name}
-                                            accentClass="bg-linear-to-b from-primary-400 to-primary-600"
                                             title={collection.name}
-                                            titleBadge={
-                                                <span className="bg-linear-to-r from-primary-500 to-primary-600 text-white text-sm px-3 py-1 rounded-full shadow-md font-medium">
-                                                    {collection.items.length}
-                                                </span>
-                                            }
+                                            count={collection.items.length}
                                             visible={visible}
                                             onToggle={() =>
                                                 toggle(collection.name)
                                             }
                                         >
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-4 md:gap-6 mb-6 md:mb-8">
+                                            <div
+                                                className={
+                                                    collectionGridClassName
+                                                }
+                                            >
                                                 {collection.items.map(
                                                     (item) => (
                                                         <LibraryCard
@@ -139,7 +145,7 @@ export function CollectionsRoute() {
                                                     ),
                                                 )}
                                             </div>
-                                        </CollapsibleSection>
+                                        </CollectionShelf>
                                     );
                                 })}
                             </>

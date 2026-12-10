@@ -1,22 +1,32 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
+import { useSectionVisibilityState } from '../../../shared/lib/state/useSectionVisibilityState';
 import { LibraryCard } from '../../library/components/LibraryCard';
 import { sectionFromLibraryItem } from '../../library/model/library-model';
 import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
-import { automaticCollections } from '../model/automatic-collections';
+import {
+    automaticCollections,
+    type AutomaticCollectionId,
+} from '../model/automatic-collections';
+import { CollectionShelf, collectionGridClassName } from './CollectionShelf';
 
-const labels = {
+const labels: Record<AutomaticCollectionId, readonly [string, string]> = {
     paused: ['auto-paused', 'auto-paused-description'],
     'finished-highlights': [
         'auto-finished-highlights',
         'auto-finished-highlights-description',
     ],
     'quick-finish': ['auto-quick-finish', 'auto-quick-finish-description'],
-} as const;
+};
 
-export function AutomaticCollections() {
+type AutomaticCollectionsProps = {
+    onCardKey?: (key: string) => void;
+};
+
+export function AutomaticCollections({ onCardKey }: AutomaticCollectionsProps) {
     const query = useQuery({
         queryKey: ['automatic-collections'],
         queryFn: () => api.getItems('all'),
@@ -26,8 +36,31 @@ export function AutomaticCollections() {
         query.data?.items ?? [],
         query.dataUpdatedAt,
     );
+    const sectionKeys = collections.map(
+        (collection) => `auto:${collection.id}` as const,
+    );
+    const { state: sectionState, toggle } = useSectionVisibilityState({
+        routeId: 'collections',
+        sectionKeys,
+        defaults: {
+            'auto:paused': true,
+            'auto:finished-highlights': true,
+            'auto:quick-finish': true,
+        },
+        fieldName: 'automaticSectionVisibility',
+    });
+    const cardKey = collections
+        .flatMap((collection) =>
+            collection.items.map((item) => `${collection.id}:${item.id}`),
+        )
+        .join('|');
+
+    useEffect(() => {
+        onCardKey?.(cardKey);
+    }, [cardKey, onCardKey]);
+
     return (
-        <section className="space-y-5">
+        <section className="space-y-6 md:space-y-8">
             <div>
                 <h2 className="text-xl font-semibold">
                     {translation.get('automatic-collections')}
@@ -44,45 +77,45 @@ export function AutomaticCollections() {
             )}
             {query.isLoading && <LoadingSpinner />}
             {query.data &&
-                collections.map((collection) => (
-                    <details
-                        key={collection.id}
-                        open
-                        className="group rounded-xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850/50 p-4 md:p-5"
-                    >
-                        <summary className="cursor-pointer font-semibold">
-                            {translation.get(labels[collection.id][0])}
-                            <span className="ml-3 inline-flex rounded-full bg-primary-100 dark:bg-primary-900/30 px-2.5 py-0.5 text-sm text-primary-700 dark:text-primary-300">
-                                {collection.items.length}
-                            </span>
-                        </summary>
-                        <p className="mt-2 mb-4 text-sm text-gray-500 dark:text-dark-400">
-                            {translation.get(labels[collection.id][1])}
-                        </p>
-                        {collection.items.length === 0 ? (
-                            <p className="text-sm text-gray-500 dark:text-dark-400 py-4">
-                                {translation.get('auto-empty')}
-                            </p>
-                        ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-4 md:gap-6">
-                                {collection.items.map((item) => (
-                                    <LibraryCard
-                                        key={item.id}
-                                        item={item}
-                                        collection={
-                                            item.content_type === 'comic'
-                                                ? 'comics'
-                                                : 'books'
-                                        }
-                                        sectionKey={sectionFromLibraryItem(
-                                            item,
-                                        )}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                    </details>
-                ))}
+                collections.map((collection) => {
+                    const sectionKey = `auto:${collection.id}` as const;
+                    return (
+                        <CollectionShelf
+                            key={collection.id}
+                            sectionKey={sectionKey}
+                            title={translation.get(labels[collection.id][0])}
+                            count={collection.items.length}
+                            description={translation.get(
+                                labels[collection.id][1],
+                            )}
+                            visible={sectionState[sectionKey]}
+                            onToggle={() => toggle(sectionKey)}
+                        >
+                            {collection.items.length === 0 ? (
+                                <p className="text-sm text-gray-500 dark:text-dark-400 mb-6">
+                                    {translation.get('auto-empty')}
+                                </p>
+                            ) : (
+                                <div className={collectionGridClassName}>
+                                    {collection.items.map((item) => (
+                                        <LibraryCard
+                                            key={item.id}
+                                            item={item}
+                                            collection={
+                                                item.content_type === 'comic'
+                                                    ? 'comics'
+                                                    : 'books'
+                                            }
+                                            sectionKey={sectionFromLibraryItem(
+                                                item,
+                                            )}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </CollectionShelf>
+                    );
+                })}
         </section>
     );
 }
