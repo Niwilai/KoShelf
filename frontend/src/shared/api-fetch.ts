@@ -169,5 +169,12 @@ export async function fetchJson(
         return null;
     }
 
-    return resolveMediaUrls(await response.json());
+    // Sync replies 202 Accepted with an empty body. Parsing that as JSON
+    // throws "Unexpected end of JSON input" even though the request succeeded.
+    const body = await response.text();
+    if (!body) {
+        return null;
+    }
+
+    return resolveMediaUrls(JSON.parse(body));
 }

@@ -57,6 +57,16 @@ describe('fetchJson', () => {
         );
     });
 
+    it('accepts an empty 202 from starting a sync', async () => {
+        vi.spyOn(window, 'fetch').mockResolvedValue(
+            new Response(null, { status: 202 }),
+        );
+
+        await expect(
+            fetchJson('/api/sync', { method: 'POST' }),
+        ).resolves.toBeNull();
+    });
+
     it('does not emit an unauthorized session event when redirect handling is disabled', async () => {
         vi.spyOn(window, 'fetch').mockResolvedValue(
             jsonResponse(401, unauthorizedEnvelope),
