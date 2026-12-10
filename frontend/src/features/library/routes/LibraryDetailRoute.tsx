@@ -19,7 +19,10 @@ import { QueryStateLayout } from '../../../shared/ui/feedback/QueryStateLayout';
 import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { LibraryDetailHeader } from '../components/LibraryDetailHeader';
 import { EditWarningModal } from '../components/EditWarningModal';
-import { useLibraryDetailQuery } from '../hooks/useLibraryQueries';
+import {
+    useGoodreadsRatingQuery,
+    useLibraryDetailQuery,
+} from '../hooks/useLibraryQueries';
 import { useEditWarning } from '../hooks/useEditWarning';
 import { useAnnotationSortOrder } from '../hooks/useAnnotationSortOrder';
 import {
@@ -58,6 +61,7 @@ export function LibraryDetailRoute({ collection }: LibraryDetailRouteProps) {
     const { siteQuery } = useSiteQuery();
 
     const detailQuery = useLibraryDetailQuery(collection, id);
+    const goodreadsQuery = useGoodreadsRatingQuery(id, collection === 'books');
     const detailTransition = useQueryTransitionState({
         data: detailQuery.data,
         enabled: Boolean(id),
@@ -272,6 +276,19 @@ export function LibraryDetailRoute({ collection }: LibraryDetailRouteProps) {
                                 canWrite={canWrite}
                                 onStatusChange={handleStatusChange}
                                 guardedAction={guardedAction}
+                                goodreads={
+                                    typeof goodreadsQuery.data?.rating ===
+                                        'number' && goodreadsQuery.data.url
+                                        ? {
+                                              rating: goodreadsQuery.data
+                                                  .rating,
+                                              ratingCount:
+                                                  goodreadsQuery.data
+                                                      .rating_count ?? 0,
+                                              url: goodreadsQuery.data.url,
+                                          }
+                                        : null
+                                }
                             />
 
                             {sessionStats && (

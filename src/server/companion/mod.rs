@@ -1,5 +1,6 @@
 //! Durable personal features, available only in serve mode.
 mod dashboard;
+mod goodreads;
 mod insights;
 mod review;
 mod sync;
@@ -32,6 +33,7 @@ pub struct Companion {
     command: Option<String>,
     gate: Arc<Semaphore>,
     live: Arc<Mutex<sync::LiveSync>>,
+    goodreads_gate: Mutex<()>,
 }
 
 impl Companion {
@@ -56,6 +58,7 @@ impl Companion {
             command: command.filter(|s| !s.trim().is_empty()),
             gate: Arc::new(Semaphore::new(1)),
             live: Arc::new(Mutex::new(sync::LiveSync::default())),
+            goodreads_gate: Mutex::new(()),
         }))
     }
 }
@@ -67,6 +70,7 @@ pub fn routes() -> Router<ServerState> {
         .route("/api/review", get(queue))
         .route("/api/review/{id}", post(review))
         .route("/api/sync", get(sync_status).post(start_sync))
+        .route("/api/items/{id}/goodreads", get(goodreads_rating))
 }
 
 fn companion(state: &ServerState) -> ApiResult<Arc<Companion>> {
@@ -134,6 +138,20 @@ async fn dashboard(State(state): State<ServerState>) -> ApiResult<Json<dashboard
     Ok(Json(
         companion(&state)?.dashboard().await.map_err(internal)?,
     ))
+}
+
+async fn goodreads_rating(
+    State(state): State<ServerState>,
+    Path(id): Path<String>,
+) -> ApiResult<Json<goodreads::GoodreadsRatingResponse>> {
+    match companion(&state)?
+        .goodreads_rating(&id)
+        .await
+        .map_err(internal)?
+    {
+        goodreads::GoodreadsLookup::Missing => Err(ApiResponseError::not_found()),
+        goodreads::GoodreadsLookup::Ready(rating) => Ok(Json(rating.into())),
+    }
 }
 
 async fn reading_insights(

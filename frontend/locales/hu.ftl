@@ -134,6 +134,10 @@ publisher = Kiadó
 series = Sorozat
 genres = Műfajok
 language = Nyelv
+goodreads-rating = Goodreads
+goodreads-ratings-count = { $count ->
+   *[other] { $count } értékelés
+}
 book-identifiers = Könyv azonosítók
 my-review = Értékelésem
 my-note = Jegyzetem

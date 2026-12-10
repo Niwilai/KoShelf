@@ -154,6 +154,13 @@ publisher = Издательство
 series = Серия
 genres = Жанры
 language = Язык
+goodreads-rating = Goodreads
+goodreads-ratings-count = { $count ->
+    [one] { $count } оценка
+    [few] { $count } оценки
+    [many] { $count } оценок
+   *[other] { $count } оценок
+}
 book-identifiers = Идентификаторы книги
 my-review = Мой отзыв
 my-note = Моя заметка

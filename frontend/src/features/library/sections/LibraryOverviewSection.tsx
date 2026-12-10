@@ -10,6 +10,7 @@ import {
     LuLanguages,
     LuNotebookPen,
     LuPencil,
+    LuStar,
     LuTags,
 } from 'react-icons/lu';
 import type { IconType } from 'react-icons';
@@ -35,6 +36,12 @@ import {
     toProgressPercentage,
 } from '../lib/library-detail-formatters';
 
+export type GoodreadsCommunityRating = {
+    rating: number;
+    ratingCount: number;
+    url: string;
+};
+
 type LibraryOverviewSectionProps = {
     item: LibraryDetailItem;
     collection: LibraryCollection;
@@ -47,7 +54,12 @@ type LibraryOverviewSectionProps = {
     canWrite?: boolean;
     onStatusChange?: (status: string) => void;
     guardedAction?: (action: () => void) => void;
+    goodreads?: GoodreadsCommunityRating | null;
 };
+
+function formatGoodreadsRating(rating: number): string {
+    return (Math.round(rating * 100) / 100).toFixed(2);
+}
 
 function StatusCard({
     bgClass,
@@ -114,6 +126,7 @@ export function LibraryOverviewSection({
     canWrite = false,
     onStatusChange,
     guardedAction,
+    goodreads = null,
 }: LibraryOverviewSectionProps) {
     const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
     const coverFailed = failedCoverUrl === item.cover_url;
@@ -141,6 +154,17 @@ export function LibraryOverviewSection({
     const seriesSearchBasePath = item.search_base_path?.trim() || '/';
     const seriesSearchTerm = (item.series?.name ?? '').trim();
     const plainDescription = Boolean(item.custom_edit?.overrides.description);
+    const goodreadsCountLabel =
+        goodreads && goodreads.ratingCount > 0
+            ? translation.get('goodreads-ratings-count', goodreads.ratingCount)
+            : '';
+    const goodreadsRatingText = goodreads
+        ? formatGoodreadsRating(goodreads.rating)
+        : '';
+    const goodreadsLabel = translation.get('goodreads-rating');
+    const goodreadsAriaLabel = goodreadsCountLabel
+        ? `${goodreadsLabel} ${goodreadsRatingText}, ${goodreadsCountLabel}`
+        : `${goodreadsLabel} ${goodreadsRatingText}`;
     const sanitizedDescription = useMemo(
         () => sanitizeRichTextHtml(item.description ?? ''),
         [item.description],
@@ -294,6 +318,26 @@ export function LibraryOverviewSection({
                                 value={languageDisplay}
                                 label={translation.get('language')}
                             />
+
+                            {isBook && goodreads && (
+                                <a
+                                    href={goodreads.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={goodreadsAriaLabel}
+                                    title={goodreadsCountLabel || undefined}
+                                    className="flex flex-1 min-w-[120px] sm:min-w-[140px]"
+                                >
+                                    <MetricCard
+                                        className="w-full"
+                                        icon={LuStar}
+                                        iconContainerClassName="bg-yellow-500/20 dark:bg-linear-to-br dark:from-yellow-500 dark:to-amber-600"
+                                        iconClassName="text-yellow-600 dark:text-white"
+                                        value={goodreadsRatingText}
+                                        label={goodreadsLabel}
+                                    />
+                                </a>
+                            )}
                         </div>
 
                         {(plainDescription

@@ -146,6 +146,11 @@ publisher = Éditeur
 series = Série
 genres = Genres
 language = Langue
+goodreads-rating = Goodreads
+goodreads-ratings-count = { $count ->
+    [one] { $count } évaluation
+   *[other] { $count } évaluations
+}
 book-identifiers = Identifiants du livre
 my-review = Ma critique
 my-note = Ma note
