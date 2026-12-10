@@ -593,6 +593,7 @@ dashboard-welcome = A little reading, every day.
 dashboard-synced-history = Based on your synced reading history
 dashboard-no-history = Your streak will appear here once you sync some reading history.
 dashboard-read-today = You've read today. Keep that rhythm going.
+dashboard-read-today-label = Read today
 dashboard-keep-streak = You read yesterday. Read today and sync to keep your streak going.
 dashboard-start-streak = A new streak starts with your next reading session.
 dashboard-week = Reading activity over the last seven days

@@ -1,6 +1,14 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { LuArrowUpRight, LuCheck, LuFlame, LuTrophy } from 'react-icons/lu';
+import { HiOutlineBookOpen } from 'react-icons/hi2';
+import {
+    LuArrowUpRight,
+    LuCheck,
+    LuClock3,
+    LuFlame,
+    LuTrophy,
+} from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -10,6 +18,7 @@ import {
     formatPlainDate,
     parsePlainDate,
 } from '../../../shared/lib/intl/formatDate';
+import { formatDuration } from '../../../shared/lib/intl/formatDuration';
 import { PageHeader } from '../../../shared/ui/layout/PageHeader';
 import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
@@ -17,6 +26,42 @@ import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { buildRoutePath } from '../../../app/routes/route-registry';
 import { companionApi } from '../api';
 import { ReadingInsights } from '../components/ReadingInsights';
+
+function QuoteBookCover({ src }: { src: string }) {
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const cover = src.trim();
+    const frame =
+        'w-10 h-14 shrink-0 rounded-sm border border-stone-200/80 dark:border-stone-700/70';
+
+    if (!cover || failedSrc === cover) {
+        return (
+            <span
+                className={`${frame} inline-flex items-center justify-center bg-white text-stone-400 dark:bg-dark-900 dark:text-stone-500`}
+            >
+                <HiOutlineBookOpen className="w-5 h-5" aria-hidden="true" />
+            </span>
+        );
+    }
+
+    return (
+        <img
+            src={cover}
+            alt=""
+            className={`${frame} object-cover shadow-xs bg-white dark:bg-dark-900`}
+            onError={() => setFailedSrc(cover)}
+        />
+    );
+}
+
+function formatReadToday(seconds: number): string {
+    if (seconds > 0 && seconds < 60) {
+        return formatDuration(seconds, { includeSeconds: true });
+    }
+    if (seconds <= 0) {
+        return `0 ${translation.get('units.m')}`;
+    }
+    return formatDuration(seconds);
+}
 
 export function DashboardRoute() {
     const { siteQuery } = useSiteQuery();
@@ -29,7 +74,9 @@ export function DashboardRoute() {
     useDocumentTitle(translation.get('dashboard'), siteQuery.data?.title);
     const data = query.data;
     const quote = data?.quote;
-    const readToday = (data?.week.at(-1)?.reading_time_sec ?? 0) > 0;
+    const todaySeconds =
+        data?.week.find((day) => day.day === data.day)?.reading_time_sec ?? 0;
+    const readToday = todaySeconds > 0;
     return (
         <>
             <PageHeader title={translation.get('dashboard')} />
@@ -71,6 +118,30 @@ export function DashboardRoute() {
                                         />
                                     </Link>
                                 </div>
+                                <section
+                                    aria-labelledby="dashboard-read-today-tile"
+                                    className="rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-dark-850/50 px-6 py-5 shadow-sm flex items-center justify-between gap-4"
+                                >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-200">
+                                            <LuClock3
+                                                className="w-5 h-5"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <h3
+                                            id="dashboard-read-today-tile"
+                                            className="text-sm font-semibold"
+                                        >
+                                            {translation.get(
+                                                'dashboard-read-today-label',
+                                            )}
+                                        </h3>
+                                    </div>
+                                    <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                                        {formatReadToday(todaySeconds)}
+                                    </p>
+                                </section>
                                 <div className="grid lg:grid-cols-5 gap-6 items-start">
                                     <section
                                         aria-labelledby="dashboard-streak-heading"
@@ -227,7 +298,12 @@ export function DashboardRoute() {
                                                         )}
                                                         className="group flex items-center justify-between gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
                                                     >
-                                                        <div className="min-w-0 [overflow-wrap:anywhere]">
+                                                        <QuoteBookCover
+                                                            src={
+                                                                quote.item_cover_url
+                                                            }
+                                                        />
+                                                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                                             {quote.item_authors
                                                                 .length > 0 && (
                                                                 <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">
