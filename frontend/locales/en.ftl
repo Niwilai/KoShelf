@@ -146,6 +146,11 @@ publisher = Publisher
 series = Series
 genres = Genres
 language = Language
+goodreads-rating = Goodreads
+goodreads-ratings-count = { $count ->
+    [one] { $count } rating
+   *[other] { $count } ratings
+}
 book-identifiers = Book Identifiers
 my-review = My Review
 my-note = My Note

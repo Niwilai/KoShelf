@@ -4,6 +4,7 @@ import {
     type QueryClient,
 } from '@tanstack/react-query';
 
+import { companionApi } from '../../companion/api';
 import { api } from '../../../shared/api';
 import type { LibraryDetailData, LibraryListData } from '../api/library-data';
 import type { LibraryCollection } from '../model/library-model';
@@ -98,6 +99,19 @@ export function useLibraryListQuery(collection: LibraryCollection) {
         queryKey: libraryListQueryKey(collection),
         queryFn: () => fetchLibraryList(collection),
         placeholderData: keepPreviousData,
+    });
+}
+
+export function useGoodreadsRatingQuery(
+    id: string | undefined,
+    enabled: boolean,
+) {
+    return useQuery({
+        queryKey: ['goodreads-rating', id],
+        queryFn: () => companionApi.goodreads(id ?? ''),
+        enabled: Boolean(id) && enabled,
+        staleTime: 60 * 60 * 1000,
+        retry: false,
     });
 }
 

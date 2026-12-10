@@ -57,3 +57,51 @@ it('tries the uploaded cover after the previous cover failed', async () => {
         '/assets/covers/book.webp?v=uploaded',
     );
 });
+
+it('links the Goodreads rating on a book', async () => {
+    await act(async () =>
+        root.render(
+            <MemoryRouter>
+                <LibraryOverviewSection
+                    item={
+                        {
+                            availability: 'available',
+                            id: 'book',
+                            title: 'Book',
+                            authors: [],
+                            status: 'unknown',
+                            cover_url: '/covers/book.webp',
+                            content_type: 'book',
+                            format: 'epub',
+                            subjects: [],
+                            identifiers: [],
+                            search_base_path: '/',
+                        } as LibraryDetailItem
+                    }
+                    collection="books"
+                    itemStats={null}
+                    completions={null}
+                    highlightCount={0}
+                    noteCount={0}
+                    visible
+                    onToggle={() => {}}
+                    goodreads={{
+                        rating: 4.25,
+                        ratingCount: 4321,
+                        url: 'https://www.goodreads.com/book/show/34485',
+                    }}
+                />
+            </MemoryRouter>,
+        ),
+    );
+    const link = container.querySelector(
+        'a[href="https://www.goodreads.com/book/show/34485"]',
+    );
+    expect(link?.textContent).toContain('4.25');
+    expect(link?.textContent).toContain('goodreads-rating');
+    expect(link?.textContent).not.toContain('goodreads-ratings-count');
+    expect(link?.getAttribute('title')).toBe('goodreads-ratings-count');
+    expect(link?.getAttribute('aria-label')).toContain(
+        'goodreads-ratings-count',
+    );
+});

@@ -57,6 +57,7 @@ quick-xml = "0.42.0"
 ammonia = "4.2.3"
 # Web server (for live server mode)
 axum = "0.8.9"
+ureq = { version = "3.4.2", features = ["json"] }
 tower = "0.5.3"
 tower-http = { version = "0.7.1", features = [
     "fs",
@@ -112,7 +113,6 @@ flate2 = "1.1.10"
 
 [dev-dependencies]
 tokio = { version = "1.53.3", features = ["test-util"] }
-ureq = { version = "3.4.2", features = ["json"] }
 
 [profile.release]
 opt-level = 3

@@ -57,6 +57,12 @@ export interface ReadingInsightsData {
     languages: TasteBucket[];
     series: TasteBucket[];
 }
+export interface GoodreadsRatingData {
+    book_id?: string | null;
+    rating?: number | null;
+    rating_count?: number | null;
+    url?: string | null;
+}
 export const companionApi = {
     insights: (range: InsightsRange) =>
         fetchJson(
@@ -73,4 +79,8 @@ export const companionApi = {
         }),
     sync: () => fetchJson('/api/sync') as Promise<SyncOverview>,
     startSync: () => fetchJson('/api/sync', { method: 'POST' }),
+    goodreads: (id: string) =>
+        fetchJson(
+            `/api/items/${encodeURIComponent(id)}/goodreads`,
+        ) as Promise<GoodreadsRatingData>,
 };
