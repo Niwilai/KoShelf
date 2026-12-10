@@ -166,7 +166,7 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
             item_id: 'book',
             item_title: 'A book',
             item_authors: ['An author'],
-            item_cover_url: '',
+            item_cover_url: '/covers/a-book.webp',
             item_content_type: 'book',
             item_format: 'epub',
             item_kind_index: 0,
@@ -184,7 +184,17 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
     expect(container.textContent).toContain('Today’s saved passage');
     expect(container.textContent).toContain('An author');
     expect(container.textContent).toContain('dashboard-keep-streak');
+    expect(container.textContent).toContain('dashboard-read-today-label');
+    expect(
+        container.querySelector('[aria-labelledby="dashboard-read-today-tile"]')
+            ?.textContent,
+    ).toContain('0 units.m');
     expect(container.querySelector('a[href="/books/book"]')).not.toBeNull();
+    expect(
+        container
+            .querySelector('a[href="/books/book"] img')
+            ?.getAttribute('src'),
+    ).toBe('/covers/a-book.webp');
     expect(container.querySelectorAll('li')).toHaveLength(7);
     await act(async () => vi.advanceTimersByTimeAsync(60_050));
     expect(container.textContent).toContain('Tomorrow’s passage');

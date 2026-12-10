@@ -597,6 +597,7 @@ dashboard-welcome = Jeden Tag ein bisschen lesen.
 dashboard-synced-history = Aus deinem synchronisierten Leseverlauf
 dashboard-no-history = Deine Leseserie erscheint hier, sobald du deinen Leseverlauf synchronisierst.
 dashboard-read-today = Du hast heute gelesen. Bleib dran.
+dashboard-read-today-label = Heute gelesen
 dashboard-keep-streak = Du hast gestern gelesen. Lies heute und synchronisiere, um deine Serie fortzusetzen.
 dashboard-start-streak = Deine nächste Leseserie beginnt mit der nächsten Lesesitzung.
 dashboard-week = Leseaktivität der letzten sieben Tage
