@@ -47,7 +47,7 @@ pub struct SyncOverview {
 impl Companion {
     pub async fn sync_overview(&self) -> Result<SyncOverview> {
         let history =
-            sqlx::query_as::<_, SyncRun>("SELECT * FROM sync_runs ORDER BY id DESC LIMIT 20")
+            sqlx::query_as::<_, SyncRun>("SELECT * FROM sync_runs ORDER BY id DESC LIMIT 3")
                 .fetch_all(&self.pool)
                 .await?;
         let last_success_at: Option<String> = sqlx::query_scalar(
