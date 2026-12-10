@@ -1,4 +1,4 @@
-> **About this fork:** [Niwilai/KoShelf](https://github.com/Niwilai/KoShelf) builds on [paviro/KoShelf](https://github.com/paviro/KoShelf), adding a personal reading dashboard, daily highlight review, sync controls, collections, and library improvements. See [Differences from upstream](#differences-from-upstream) below.
+> **About this fork:** [Niwilai/KoShelf](https://github.com/Niwilai/KoShelf) builds on [paviro/KoShelf](https://github.com/paviro/KoShelf), adding a personal reading dashboard, daily highlight review, sync controls, collections, a Goodreads rating on book pages, and library improvements. See [Differences from upstream](#differences-from-upstream) below.
 
 <div align="center">
 
@@ -28,17 +28,18 @@ The following additions and behavior changes are relative to upstream **2026.10.
 
 | Area | What this fork adds | Availability |
 |------|---------------------|--------------|
-| **Reading dashboard** | A new home page with current and longest reading streaks, activity over the last seven reading days, and today's reading status. | Server |
+| **Reading dashboard** | A new home page with current and longest reading streaks, activity over the last seven reading days, and the time read on the current reading day. | Server |
 | **Reading hours** | A weekday-by-hour heatmap of recorded reading time, using your configured timezone and reading-day boundary. Explore the last 30, 90, or 365 days, or all time. | Server |
 | **Reading taste** | Reading-time breakdowns by author, genre, language, and series for the same selected period. Shared authors and genres split time evenly; missing metadata remains visible. | Server |
-| **Quote of the day** | A daily selection from your own highlights, with book, author, chapter, and a link back to the book. The selection is saved on the server and shared across browsers and restarts. | Server |
+| **Quote of the day** | A daily selection from your own highlights, with the book’s cover, title, author, chapter, and a link back to the book. The selection is saved on the server and shared across browsers and restarts. | Server |
 | **Highlight review** | A daily goal of five highlights, with **Show tomorrow**, **Remembered**, **Hide**, and restore actions. Review progress persists across library rescans. | Server |
-| **Sync overview** | **Sync now**, live transfer and library-refresh status, command output, last successful sync, local statistics freshness, and recent history with added/updated/removed books and new highlight counts. | Server |
+| **Sync overview** | **Sync now**, live transfer and library-refresh status, command output, last successful sync, local statistics freshness, and the last three syncs with added/updated/removed books and new highlight counts. | Server |
 | **Library-wide Notes** | Browse highlights, notes, and bookmarks together; filter by annotation type and one or more books; search text, comments, titles, authors, and chapters; jump to the source book. | Server and static export |
 | **KOReader collections** | Import your existing shelves from `collection.lua`, preserving collection and book ordering, including matched metadata-only library entries. | Server and static export |
 | **Automatic collections** | Built-in shelves for books to pick up again, finished books with highlights, and books with up to two estimated hours remaining. | Server and static export |
 | **Library sorting** | Switch between last-opened and alphabetical ordering, with most recently opened books first by default. | Server and static export |
 | **Time left to read** | An estimate on in-progress book details using page coverage and reading speed, with progress- and recorded-time-based fallbacks. | Server and static export |
+| **Goodreads rating** | The community average on a book’s detail page, linked to that Goodreads book. The number of ratings shows when you hover the score. | Server |
 | **Completion and streak handling** | Recognize KOReader's explicit **Complete** status when no completion was detected from page history. Streaks count positive reading time and exclude future-dated activity. | Server and static export |
 | **Highlight appearance** | Render KOReader underline, strikeout, and invert styles in annotation cards. Book-cover highlight badges use a consistent blue across reading statuses. | Server and static export |
 | **Typography and branding** | System sans-serif typography, a custom book-page K logo and matching app icons, and a narrower desktop sidebar with aligned content. | Server and static export |
@@ -48,7 +49,7 @@ The following additions and behavior changes are relative to upstream **2026.10.
 
 Reading streaks use KOReader's reading statistics, while quotes and review use your imported highlights. A streak that ended yesterday stays active while you still have today to read. The configured timezone and reading-day start apply to streaks, daily quotes, and review.
 
-The first dashboard visit each reading day saves that day's quote selection. KoShelf avoids yesterday's quote when another eligible highlight exists; a deleted highlight or one hidden from review is replaced. Only the highlight reference is stored, so the text continues to come from your library.
+The first dashboard visit each reading day saves that day's quote selection. KoShelf avoids yesterday's quote when another eligible highlight exists; a deleted highlight or one hidden from review is replaced. Only the highlight reference is stored, so the text continues to come from your library. The quote card shows that book’s cover, and a separate tile shows how long you have read on the current reading day.
 
 In review, **Show tomorrow** schedules a highlight for the next reading day. **Remembered** starts with a seven-day interval and doubles it on subsequent reviews, up to 90 days. **Hide** removes it from review and quote selection without deleting the original annotation; hidden highlights can be restored.
 
@@ -64,13 +65,21 @@ Three automatic collections appear above the imported shelves:
 - **Finished with highlights:** completed books containing highlights, rather than only bookmarks.
 - **Finish in two hours:** currently reading books with a positive estimate of at most two hours left, shortest first. This shelf uses recorded reading time and progress; entries without a usable estimate are excluded.
 
-These are built-in rules. Collections also work in static exports, using the exported library data.
+These are built-in rules. Imported and automatic shelves use the same collapsible shelf, and which shelves are open is remembered. Collections also work in static exports, using the exported library data.
+
+### Goodreads rating
+
+A book’s detail page can show the community rating from Goodreads, separate from your own KOReader stars. Comics are not looked up, and there is no Goodreads API key: the official developer API was shut down, so KoShelf reads the public rating.
+
+It tries the strongest identifier already on the book and stops at the first rated match: a stored Goodreads id, then the ISBN, then the ASIN, then the title together with the author, and only then the title alone. A stored id is read from the book page. The other queries use Goodreads’ public autocomplete. A title has to be the same book, or that title plus a subtitle. When the book has an author, a candidate by someone else is rejected, so a short title does not attach to a more popular book that merely shares a word. Study guides are skipped.
+
+A match is cached for seven days and a real miss for twelve hours in `koshelf.sqlite`. If Goodreads answers with a bot check, nothing is stored and the next visit tries again. The rating count is on the tile’s hover text, and the tile links to the Goodreads book.
 
 ### Configurable sync
 
 Sync uses your own shell command or script; there is no hardcoded device or rsync path. Configure it with `--sync-command`, `KOSHELF_SYNC_COMMAND`, or the configuration file to enable **Sync now**. Adding `--sync` starts a tracked background sync after the local library initializes in server mode, or runs the command before processing a static export. Without `--sync`, startup uses the existing local data.
 
-The server remains available during sync. The overview tracks transfers started through KoShelf; external transfers are still picked up by the file watcher but do not appear in sync history. Commands execute on the server via `sh -c` and must return a nonzero exit code when a transfer fails. See [Personal reading tools](docs/configuration.md#personal-reading-tools-fork) for persistence, sync phases, and failure handling, and the [API reference](docs/API.md) for the additional endpoints.
+The server remains available during sync. The overview tracks transfers started through KoShelf and keeps the last three of those runs. External transfers are still picked up by the file watcher but do not appear in sync history. Commands execute on the server via `sh -c` and must return a nonzero exit code when a transfer fails. See [Personal reading tools](docs/configuration.md#personal-reading-tools-fork) for persistence, sync phases, and failure handling, and the [API reference](docs/API.md) for the additional endpoints.
 
 ## Core features from upstream
 
