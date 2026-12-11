@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
+import type { IconType } from 'react-icons';
 import { LuGithub, LuSettings } from 'react-icons/lu';
 import { translation } from '../../shared/i18n';
 import { formatInstant } from '../../shared/lib/intl/formatDate';
@@ -26,9 +27,11 @@ export function ShellSidebar({
         timeStyle: 'short',
     });
     const primaryNavItems = navItems.filter(
-        (item) => item.routeId !== 'settings',
+        (item) => item.routeId !== 'settings' && item.routeId !== 'sync',
     );
+    const syncItem = navItems.find((item) => item.routeId === 'sync');
     const settingsActive = isActivePath(currentPath, 'settings');
+    const syncActive = isActivePath(currentPath, 'sync');
 
     return (
         <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-[var(--sidebar-width)] bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-r border-gray-200/50 dark:border-dark-700/50 flex-col z-30">
@@ -98,39 +101,20 @@ export function ShellSidebar({
             </nav>
 
             <div className="mt-auto px-3 py-4 border-t border-gray-200/50 dark:border-dark-700/50 space-y-3">
-                <Link
+                {syncItem && (
+                    <SidebarFooterLink
+                        to={syncItem.href}
+                        label={syncItem.label}
+                        icon={syncItem.icon}
+                        active={syncActive}
+                    />
+                )}
+                <SidebarFooterLink
                     to="/settings"
-                    className={`block rounded-lg p-3 transition-all duration-200 border ${
-                        settingsActive
-                            ? 'bg-primary-50/50 dark:bg-primary-900/20 border-primary-200/50 dark:border-primary-700/50'
-                            : 'bg-gray-100/50 dark:bg-dark-900/50 border-gray-200/50 dark:border-dark-700/50 hover:bg-gray-200/50 dark:hover:bg-dark-800/50'
-                    }`}
-                    aria-label={translation.get('settings')}
-                >
-                    <div className="flex items-center">
-                        <div
-                            className={`w-6 h-6 rounded-lg flex items-center justify-center mr-2 ${
-                                settingsActive
-                                    ? 'bg-linear-to-br from-primary-400 to-primary-500'
-                                    : 'bg-linear-to-br from-gray-500 to-gray-600'
-                            }`}
-                        >
-                            <LuSettings
-                                className="w-3 h-3 text-white"
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <span
-                            className={`text-sm font-medium ${
-                                settingsActive
-                                    ? 'text-primary-700 dark:text-primary-300'
-                                    : 'text-gray-500 dark:text-dark-400'
-                            }`}
-                        >
-                            {translation.get('settings')}
-                        </span>
-                    </div>
-                </Link>
+                    label={translation.get('settings')}
+                    icon={LuSettings}
+                    active={settingsActive}
+                />
                 <div className="bg-gray-100/50 dark:bg-dark-900/50 border border-gray-200/50 dark:border-dark-700/50 rounded-lg p-3">
                     <div className="flex items-center mb-2">
                         <div className="w-6 h-6 bg-linear-to-br from-gray-500 to-gray-600 rounded-lg flex items-center justify-center mr-2">
@@ -158,5 +142,50 @@ export function ShellSidebar({
                 </div>
             </div>
         </aside>
+    );
+}
+
+function SidebarFooterLink({
+    to,
+    label,
+    icon: Icon,
+    active,
+}: {
+    to: string;
+    label: string;
+    icon: IconType;
+    active: boolean;
+}) {
+    return (
+        <Link
+            to={to}
+            className={`block rounded-lg p-3 transition-all duration-200 border ${
+                active
+                    ? 'bg-primary-50/50 dark:bg-primary-900/20 border-primary-200/50 dark:border-primary-700/50'
+                    : 'bg-gray-100/50 dark:bg-dark-900/50 border-gray-200/50 dark:border-dark-700/50 hover:bg-gray-200/50 dark:hover:bg-dark-800/50'
+            }`}
+            aria-label={label}
+        >
+            <div className="flex items-center">
+                <div
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center mr-2 ${
+                        active
+                            ? 'bg-linear-to-br from-primary-400 to-primary-500'
+                            : 'bg-linear-to-br from-gray-500 to-gray-600'
+                    }`}
+                >
+                    <Icon className="w-3 h-3 text-white" aria-hidden="true" />
+                </div>
+                <span
+                    className={`text-sm font-medium ${
+                        active
+                            ? 'text-primary-700 dark:text-primary-300'
+                            : 'text-gray-500 dark:text-dark-400'
+                    }`}
+                >
+                    {label}
+                </span>
+            </div>
+        </Link>
     );
 }
