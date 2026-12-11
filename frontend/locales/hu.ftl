@@ -585,6 +585,12 @@ dashboard-quote = Quote of the day
 dashboard-no-quotes = Your words of the day are waiting.
 dashboard-no-quotes-help = Highlight a passage in KOReader and sync it here. A quote from your highlights will appear each day.
 dashboard-quote-refresh = From your highlights · Refreshes each reading day
+dashboard-yearly-goal = { $year } reading goal
+dashboard-yearly-goal-prompt = How many books do you want to finish in { $year }?
+dashboard-yearly-goal-set = Set goal
+dashboard-yearly-goal-edit = Edit goal
+dashboard-yearly-goal-progress = { $done } of { $goal }
+dashboard-yearly-goal-reached = You've reached this year's goal.
 
 # Reading hours and taste
 insights-heading = Your reading habits

@@ -26,6 +26,7 @@ import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { buildRoutePath } from '../../../app/routes/route-registry';
 import { companionApi } from '../api';
 import { ReadingInsights } from '../components/ReadingInsights';
+import { YearlyGoal } from '../components/YearlyGoal';
 
 function QuoteBookCover({ src }: { src: string }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -118,30 +119,33 @@ export function DashboardRoute() {
                                         />
                                     </Link>
                                 </div>
-                                <section
-                                    aria-labelledby="dashboard-read-today-tile"
-                                    className="rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-dark-850/50 px-6 py-5 shadow-sm flex items-center justify-between gap-4"
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-200">
-                                            <LuClock3
-                                                className="w-5 h-5"
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                        <h3
-                                            id="dashboard-read-today-tile"
-                                            className="text-sm font-semibold"
-                                        >
-                                            {translation.get(
-                                                'dashboard-read-today-label',
-                                            )}
-                                        </h3>
-                                    </div>
-                                    <p className="text-3xl font-semibold tracking-tight tabular-nums">
-                                        {formatReadToday(todaySeconds)}
-                                    </p>
-                                </section>
+                                <div className="grid grid-cols-2 gap-6">
+                                    <section
+                                        aria-labelledby="dashboard-read-today-tile"
+                                        className="flex h-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-dark-850/50 px-6 py-5 shadow-sm"
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-200">
+                                                <LuClock3
+                                                    className="w-5 h-5"
+                                                    aria-hidden="true"
+                                                />
+                                            </span>
+                                            <h3
+                                                id="dashboard-read-today-tile"
+                                                className="text-sm font-semibold"
+                                            >
+                                                {translation.get(
+                                                    'dashboard-read-today-label',
+                                                )}
+                                            </h3>
+                                        </div>
+                                        <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                                            {formatReadToday(todaySeconds)}
+                                        </p>
+                                    </section>
+                                    <YearlyGoal day={data.day} />
+                                </div>
                                 <div className="grid lg:grid-cols-5 gap-6 items-start">
                                     <section
                                         aria-labelledby="dashboard-streak-heading"
