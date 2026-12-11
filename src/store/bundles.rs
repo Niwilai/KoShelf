@@ -472,6 +472,30 @@ impl BundleStore {
         cover: Option<&Path>,
         state: State,
     ) -> Result<Bundle> {
+        self.write_capture(item, checksum, capture, cover, state, false)
+    }
+
+    /// Replace the saved sidecar with nothing. Used when the live sidecar is gone
+    /// and the document is still present, so the shelf follows the files.
+    pub fn capture_without_source(
+        &self,
+        item: &LibraryItem,
+        checksum: &str,
+        cover: Option<&Path>,
+        state: State,
+    ) -> Result<Bundle> {
+        self.write_capture(item, checksum, None, cover, state, true)
+    }
+
+    fn write_capture(
+        &self,
+        item: &LibraryItem,
+        checksum: &str,
+        capture: Option<&CapturedMetadata>,
+        cover: Option<&Path>,
+        state: State,
+        discard_source: bool,
+    ) -> Result<Bundle> {
         canonical(&item.id)?;
         ensure!(
             state != State::Retired,
@@ -483,31 +507,40 @@ impl BundleStore {
             .map_err(|_| anyhow::anyhow!("bundle lock poisoned"))?;
         let old = self.get_unlocked(&item.id)?;
         let now = chrono::Utc::now().timestamp();
-        let source = match capture {
-            Some(c) => {
-                c.parse()?;
-                Some(Source {
-                    path: c.path.clone(),
-                    // Saved under the primary name (also for `.old` backups), so
-                    // restoring is a plain copy next to the document.
-                    filename: {
-                        let name = c
-                            .path
-                            .file_name()
-                            .context("metadata filename")?
-                            .to_str()
-                            .context("metadata filename encoding")?;
-                        name.strip_suffix(".old").unwrap_or(name).to_string()
-                    },
-                    kind: c.kind,
-                    modified_ns: c.modified_ns,
-                    ranking_modified_secs: c.ranking_modified_secs,
-                    revision: c.revision.clone(),
-                    bytes_md5: format!("{:x}", md5::compute(&c.bytes)),
-                    is_backup: c.is_backup,
-                })
+        let source = if discard_source {
+            None
+        } else {
+            match capture {
+                Some(c) => {
+                    c.parse()?;
+                    Some(Source {
+                        path: c.path.clone(),
+                        // Saved under the primary name (also for `.old` backups), so
+                        // restoring is a plain copy next to the document.
+                        filename: {
+                            let name = c
+                                .path
+                                .file_name()
+                                .context("metadata filename")?
+                                .to_str()
+                                .context("metadata filename encoding")?;
+                            name.strip_suffix(".old").unwrap_or(name).to_string()
+                        },
+                        kind: c.kind,
+                        modified_ns: c.modified_ns,
+                        ranking_modified_secs: c.ranking_modified_secs,
+                        revision: c.revision.clone(),
+                        bytes_md5: format!("{:x}", md5::compute(&c.bytes)),
+                        is_backup: c.is_backup,
+                    })
+                }
+                None => old.as_ref().and_then(|b| b.record.source.clone()),
             }
-            None => old.as_ref().and_then(|b| b.record.source.clone()),
+        };
+        let bytes = if discard_source {
+            None
+        } else {
+            capture.map(|c| c.bytes.as_slice())
         };
         let mut book_info = item.book_info.clone();
         book_info.cover_data = None;
@@ -524,12 +557,7 @@ impl BundleStore {
             created_at: old.as_ref().map_or(now, |b| b.record.created_at),
             updated_at: now,
         };
-        self.commit(
-            record,
-            old.as_ref(),
-            capture.map(|c| c.bytes.as_slice()),
-            cover,
-        )
+        self.commit(record, old.as_ref(), bytes, cover)
     }
     pub fn transition(&self, id: &str, state: State) -> Result<Bundle> {
         canonical(id)?;
