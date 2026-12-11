@@ -40,16 +40,18 @@ The following additions and behavior changes are relative to upstream **2026.10.
 | **Library sorting** | Switch between last-opened and alphabetical ordering, with most recently opened books first by default. | Server and static export |
 | **Time left to read** | An estimate on in-progress book details using page coverage and reading speed, with progress- and recorded-time-based fallbacks. | Server and static export |
 | **Goodreads rating** | The community average on a book’s detail page, linked to that Goodreads book. The number of ratings shows when you hover the score. | Server |
+| **Yearly reading goal** | A dashboard tile for how many books to finish in the current year. Progress counts books finished from 1 January through today. The number is stored in this browser. | Server |
+| **Live sidecar** | Status, progress, and highlights follow the sidecar beside the book. When that file is gone and the book remains, KoShelf clears the saved reading data and does not write a sidecar back. An invalid or conflicting sidecar keeps the last accepted data. Books that were never opened stay off the shelf unless `--include-unread` is set. | Server and static export |
 | **Completion and streak handling** | Recognize KOReader's explicit **Complete** status when no completion was detected from page history. Streaks count positive reading time and exclude future-dated activity. | Server and static export |
 | **Highlight appearance** | Render KOReader underline, strikeout, and invert styles in annotation cards. Book-cover highlight badges use a consistent blue across reading statuses. | Server and static export |
 | **Typography and branding** | System sans-serif typography, a custom book-page K logo and matching app icons, and a narrower desktop sidebar with aligned content. | Server and static export |
-| **Command-line conveniences** | `serve --open` launches the browser; configurable `--sync-command` and optional `--sync` run your transfer command. Existing relative book-file symlinks are resolved before replacement. | CLI; sync behavior described below |
+| **Command-line conveniences** | `serve --open` launches the browser, on the sync tab when `--sync` is also set. `--sync-command` and optional `--sync` run your transfer command. `--rebuild` deletes the shelf cache and saved book copies, then builds again from the current files. Existing relative book-file symlinks are resolved before replacement. | CLI; sync and rebuild described below |
 
 ### Daily dashboard and review
 
 Reading streaks use KOReader's reading statistics, while quotes and review use your imported highlights. A streak that ended yesterday stays active while you still have today to read. The configured timezone and reading-day start apply to streaks, daily quotes, and review.
 
-The first dashboard visit each reading day saves that day's quote selection. KoShelf avoids yesterday's quote when another eligible highlight exists; a deleted highlight or one hidden from review is replaced. Only the highlight reference is stored, so the text continues to come from your library. The quote card shows that book’s cover, and a separate tile shows how long you have read on the current reading day.
+The first dashboard visit each reading day saves that day's quote selection. KoShelf avoids yesterday's quote when another eligible highlight exists; a deleted highlight or one hidden from review is replaced. Only the highlight reference is stored, so the text continues to come from your library. The quote card shows that book’s cover, and a separate tile shows how long you have read on the current reading day. A yearly goal sits beside that tile. It asks how many books to finish in the dashboard's current year, then counts completions from 1 January through today. The goal stays in the browser that set it.
 
 In review, **Show tomorrow** schedules a highlight for the next reading day. **Remembered** starts with a seven-day interval and doubles it on subsequent reviews, up to 90 days. **Hide** removes it from review and quote selection without deleting the original annotation; hidden highlights can be restored.
 
@@ -77,7 +79,9 @@ A match is cached for seven days and a real miss for twelve hours in `koshelf.sq
 
 ### Configurable sync
 
-Sync uses your own shell command or script; there is no hardcoded device or rsync path. Configure it with `--sync-command`, `KOSHELF_SYNC_COMMAND`, or the configuration file to enable **Sync now**. Adding `--sync` starts a tracked background sync after the local library initializes in server mode, or runs the command before processing a static export. Without `--sync`, startup uses the existing local data.
+Sync uses your own shell command or script; there is no hardcoded device or rsync path. Configure it with `--sync-command`, `KOSHELF_SYNC_COMMAND`, or the configuration file to enable **Sync now**. Adding `--sync` starts a tracked background sync after the local library initializes in server mode, or runs the command before processing a static export. In server mode that start also opens on the sync overview, and `--open` launches the browser there. Without `--sync`, startup uses the existing local data and the dashboard remains the home page.
+
+`--rebuild` deletes `library.sqlite`, its WAL files, and the saved copies under `<data-path>/library`, then the same command builds the shelf from the files now in the library. `koshelf.sqlite` and the ebook folders stay. Put the flag before the subcommand or after `serve` / `export`, use it once, and leave it off ordinary starts. On `serve`, a startup sync still begins after that rebuild.
 
 The server remains available during sync. The overview tracks transfers started through KoShelf and keeps the last three of those runs. External transfers are still picked up by the file watcher but do not appear in sync history. Commands execute on the server via `sh -c` and must return a nonzero exit code when a transfer fails. See [Personal reading tools](docs/configuration.md#personal-reading-tools-fork) for persistence, sync phases, and failure handling, and the [API reference](docs/API.md) for the additional endpoints.
 
@@ -160,7 +164,14 @@ koshelf serve --library-path ./library/books --data-path ./_data \
   --sync-command '/absolute/path/to/your-sync-script.sh' --open
 ```
 
-Replace the example paths with your own. The library should include KOReader metadata containing your highlights; reading activity comes from `statistics.sqlite3`. Omit `--collections-path` or `--sync-command` if you do not use them, and omit `--open` on a headless server. Add `--sync` if you also want a transfer on startup.
+Replace the example paths with your own. The library should include KOReader metadata containing your highlights; reading activity comes from `statistics.sqlite3`. Omit `--collections-path` or `--sync-command` if you do not use them, and omit `--open` on a headless server. Add `--sync` if you also want a transfer on startup. Add `--rebuild` only for a one-time shelf reset after the library files are already current:
+
+```bash
+koshelf --rebuild serve --library-path ./library/books --data-path ./_data \
+  --statistics-db ./library/statistics.sqlite3 \
+  --collections-path ./library/collection.lua \
+  --sync-command '/absolute/path/to/your-sync-script.sh'
+```
 
 ## Documentation
 

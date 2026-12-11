@@ -80,6 +80,7 @@ These flags are shared by both `serve` and `export`:
 **Global (before subcommand):**
 
 - `-c, --config`: Path to a TOML configuration file (`koshelf.toml` is auto-loaded when present)
+- `--rebuild`: Delete the shelf cache and saved book copies, then build them again from the current files. See [Rebuilding the shelf](#rebuilding-the-shelf).
 
 **Library source:**
 
@@ -94,6 +95,7 @@ These flags are shared by both `serve` and `export`:
 **Data:**
 
 - `--data-path`: Persistent runtime data directory. Required for `serve`, optional for `export` (uses a temp dir when omitted).
+- `--rebuild`: Delete `library.sqlite` (including its WAL and shared-memory files) and the saved copies in `<data-path>/library`, then build the shelf from the current files. `koshelf.sqlite` and the ebook folders are left in place. Requires `--data-path`. See [Rebuilding the shelf](#rebuilding-the-shelf).
 - `--archive-enabled <true|false>`: Enable archive preservation with persistent storage (default: `true`). Also set via `KOSHELF_ARCHIVE_ENABLED` or `[library] archive_enabled`. Restart after changing this setting.
 - `--archive-retention-days`: How long to keep files of removed archived books: a number of days, `0` for immediate deletion, or `forever` (default: `30`). See [Library preservation](#library-preservation).
 
@@ -238,7 +240,7 @@ Modern sidecar selection is checked against [KOReader v2026.07.1](https://github
 
 For each ebook, KoShelf considers valid primary files and their `.old` backups using KOReader's ordering. Candidates sort newest first using whole-second timestamps, matching KOReader’s LuaFileSystem; ties prefer adjacent primary/backup, then docsettings primary/backup, then hashdocsettings primary/backup. If a backup is newer than its primary, the primary receives the backup's ranking timestamp so it is tried first. Invalid or empty candidates are skipped without deleting them. Hash lookup uses the ebook's calculated checksum and expected metadata filename. Ambiguous associations and conflicting identities block editing rather than choosing arbitrarily. Legacy history files and `.kpdfview` files are not imported.
 
-When the selected file disappears or becomes invalid, KoShelf accepts the next valid candidate, including an older primary or backup. Valid metadata without annotations clears previous annotations. When no valid source remains, KoShelf keeps showing the last saved reading data with editing disabled (see [Library preservation](#library-preservation)).
+When the selected file disappears or becomes invalid, KoShelf accepts the next valid candidate, including an older primary or backup. Valid metadata without annotations clears previous annotations. When the book is still present and no sidecar remains, KoShelf clears the saved status, progress, and highlights and does not create a replacement sidecar. An invalid, unstable, ambiguous, or conflicting sidecar keeps the last accepted data, with editing disabled. When both the document and the sidecar are gone, the saved entry can remain archived (see [Library preservation](#library-preservation)).
 
 Reading a backup does not restore or modify files. The editor identifies backup-derived data; an explicit edit restores the primary in the same directory using the backup's contents plus the requested change. The backup remains untouched. A changed source, backup, or destination causes a conflict and requires reviewing refreshed data before another edit. Open editors preserve drafts and prevent saving against a revision that changed in the background. Backup file events trigger reevaluation just like primary file events.
 
@@ -260,6 +262,7 @@ When neither document nor sidecar remains, a saved entry becomes **Archived**. I
 Missing or inaccessible library roots do not prevent startup when persistent archives are enabled. Warnings identify the affected path and filesystem error, with guidance to reconnect the drive or check permissions. In watch mode, KoShelf retries automatically, suppresses repeated identical watch warnings, and logs when access is restored. A path that is confirmed to be a file instead of a directory remains a configuration error.
 
 - The saved copy mirrors the current KOReader metadata; it is not a version history.
+- A missing sidecar while the book file remains clears that book's saved status, progress, and highlights. The snapshot does not keep the old sidecar, so deleting only `library.sqlite` does not bring that reading data back.
 - Archived books never expire on their own. You can remove them from the book's page (requires `--enable-library-management`). Original ebooks and sidecars are never touched.
 - A removed book reappears if its ebook shows up again.
 - Exports without `--data-path` are ephemeral and preserve nothing.
@@ -280,7 +283,21 @@ Removed books disappear from the library immediately regardless of this setting.
 
 Each book is stored in its own directory, `<data-path>/library/{snapshots,archived,retired}/<id>/`, containing the original KOReader metadata file (e.g. `metadata.epub.lua`) and `cover.webp`. To restore, copy the metadata file back into the book's `.sdr` folder (or its docsettings/hashdocsettings location). Don't modify these directories otherwise, and only run one KoShelf process per data path.
 
+### Rebuilding the shelf
+
+`--rebuild` removes `library.sqlite`, `library.sqlite-wal`, `library.sqlite-shm`, and the saved copies under `<data-path>/library`, then the command reads the current library files. `koshelf.sqlite` and the ebook folders stay. Books that still have a sidecar come back from that file. A book with no sidecar is left off the shelf unless `--include-unread` is set. Reading time is loaded again from the statistics database.
+
+Place the flag before the subcommand or after `serve` / `export`:
+
+```sh
+koshelf --rebuild serve --library-path ~/Books --data-path ~/koshelf-data
+```
+
+Stop any other KoShelf process that is using the same data path first. Leave `--rebuild` off ordinary starts. On `serve`, `--sync` still starts after this rebuild, so a transfer that should happen first needs to finish before a rebuild start.
+
 ## Personal reading tools (fork)
+
+**Yearly reading goal** is a dashboard tile. The number of books to finish is stored in the browser, not in `koshelf.sqlite`. Progress counts completions from 1 January of the dashboard's current day through that day.
 
 **Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
 reschedules one day later; “Remembered” starts at seven days and doubles up to 90
@@ -304,9 +321,10 @@ koshelf serve --library-path ./library/books --data-path ./_data \
   --sync-command "$HOME/.sync-from-kindle.sh"
 ```
 
-Add `--sync` to start a tracked sync after the local library initializes. The web
-interface stays available during the transfer and refresh. Export mode still
-runs its sync before exporting. Commands run on the server via `sh -c`, inherit
+Add `--sync` to start a tracked sync after the local library initializes. That
+server process opens on the sync overview, and `--open` launches the browser
+there. The web interface stays available during the transfer and refresh. Export
+mode still runs its sync before exporting. Commands run on the server via `sh -c`, inherit
 its environment and working directory, and receive `KOSHELF_MANAGED_SYNC=1`.
 Commands must exit nonzero when a device is unreachable or a transfer fails; a
 command that silently skips work and exits zero cannot be distinguished from success.
