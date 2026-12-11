@@ -167,7 +167,8 @@ pub struct CommonArgs {
     pub ignore_stable_page_metadata: bool,
 
     // ── Pre-run sync ─────────────────────────────────────────────
-    /// Start a tracked background sync in serve mode; sync before processing in export mode.
+    /// Start a tracked background sync in serve mode and open the sync page when --open is set.
+    /// In export mode, run the sync command before processing.
     /// Requires --sync-command (or KOSHELF_SYNC_COMMAND / config file) to be set.
     #[arg(long, env = "KOSHELF_SYNC", default_value = "false")]
     pub sync: bool,
@@ -189,6 +190,7 @@ pub struct ServeArgs {
     pub port: u16,
 
     /// Open the server URL in the default web browser once it is listening.
+    /// With --sync, that page is the sync tab.
     /// Intended for local/desktop use; leave off for headless deployments.
     #[arg(long, env = "KOSHELF_OPEN", default_value = "false")]
     pub open: bool,

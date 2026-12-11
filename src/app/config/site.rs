@@ -46,6 +46,8 @@ pub struct SiteConfig {
     pub auth_enabled: bool,
     /// Whether metadata writeback is enabled in serve mode
     pub writeback_enabled: bool,
+    /// Serve mode was started with `--sync`, so the first page is the sync tab.
+    pub sync_on_start: bool,
     /// Whether library management (archived-item removal) is enabled in serve mode
     pub library_management_enabled: bool,
     /// Whether archive preservation is active (requires persistent storage).

@@ -2,30 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 
+import { resolveDefaultRoute } from './app/default-route';
 import { AppRoutes } from './app/routes/AppRoutes';
 import { isReaderRouteId, matchRoute } from './app/routes/route-registry';
 import { AppShell } from './app/shell/AppShell';
 import { buildNavItems } from './app/shell/shell-nav';
 import { api, isServeMode } from './shared/api';
-import type { SiteData } from './shared/contracts';
 import { I18N_LANGUAGE_CHANGE_EVENT, translation } from './shared/i18n';
 import { RouteErrorBoundary } from './shared/ui/feedback/RouteErrorBoundary';
 import { ToastContainer } from './shared/ui/toast';
-
-function resolveDefaultRoute(
-    site: SiteData | undefined,
-): '/dashboard' | '/books' | '/comics' | '/statistics' {
-    if (isServeMode()) return '/dashboard';
-    if (site?.capabilities.has_books) {
-        return '/books';
-    }
-
-    if (site?.capabilities.has_comics) {
-        return '/comics';
-    }
-
-    return '/statistics';
-}
 
 export function App() {
     const location = useLocation();
@@ -61,7 +46,7 @@ export function App() {
     }, []);
 
     const navItems = buildNavItems(site);
-    const defaultRoute = resolveDefaultRoute(site);
+    const defaultRoute = resolveDefaultRoute(site, isServeMode());
     const siteTitle = site?.title ?? 'KoShelf';
     const authenticated = site?.auth?.authenticated;
     const routeMatch = matchRoute(location.pathname);

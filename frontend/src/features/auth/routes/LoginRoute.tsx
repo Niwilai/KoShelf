@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 
+import type { DefaultRoute } from '../../../app/default-route';
 import { BrandLogo } from '../../../shared/ui/brand/BrandLogo';
 import { api, isApiHttpError } from '../../../shared/api';
 import { markSiteAuthenticated } from '../../../shared/auth-session';
@@ -10,7 +11,7 @@ import { LoginPasswordField } from '../components/LoginPasswordField';
 import { Button } from '../../../shared/ui/button/Button';
 
 type LoginRouteProps = {
-    defaultRoute: '/dashboard' | '/books' | '/comics' | '/statistics';
+    defaultRoute: DefaultRoute;
     siteTitle: string;
     authenticated: boolean | undefined;
     siteLoaded: boolean;

@@ -110,6 +110,7 @@ fn build_site_config(
         use_stable_page_metadata: !common.ignore_stable_page_metadata,
         auth_enabled,
         writeback_enabled,
+        sync_on_start: is_internal_server && common.sync,
         library_management_enabled: library_management_enabled
             && common.archive_enabled
             && runtime_data_policy.is_persistent(),
@@ -319,6 +320,7 @@ pub(crate) async fn initialize_pipeline(
             has_writeback: config.writeback_enabled,
             has_archive: config.archive_enabled,
             has_library_management: config.library_management_enabled,
+            sync_on_start: config.sync_on_start,
         },
         auth,
     };

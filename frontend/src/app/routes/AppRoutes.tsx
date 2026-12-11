@@ -19,10 +19,11 @@ import {
     SettingsRoute,
     StatisticsRoute,
 } from './lazy-routes';
+import type { DefaultRoute } from '../default-route';
 import { routePathPattern } from './route-registry';
 
 type AppRoutesProps = {
-    defaultRoute: '/dashboard' | '/books' | '/comics' | '/statistics';
+    defaultRoute: DefaultRoute;
     siteTitle: string;
     authenticated: boolean | undefined;
     siteLoaded: boolean;

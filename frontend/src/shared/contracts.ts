@@ -8,6 +8,7 @@ export interface SiteCapabilities {
     has_writeback?: boolean;
     has_archive?: boolean;
     has_library_management?: boolean;
+    sync_on_start?: boolean;
 }
 
 export interface PasswordPolicy {
