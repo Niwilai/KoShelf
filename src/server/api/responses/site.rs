@@ -11,6 +11,13 @@ pub struct SiteCapabilities {
     pub has_writeback: bool,
     pub has_archive: bool,
     pub has_library_management: bool,
+    /// Serve was started with `--sync`. Omitted when false so older clients ignore it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub sync_on_start: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

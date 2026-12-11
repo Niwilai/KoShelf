@@ -66,6 +66,7 @@ pub struct WebServer {
     media_cache_dir: PathBuf,
     port: u16,
     open_browser: bool,
+    open_sync_page: bool,
     bind_address: std::net::IpAddr,
     site_store: SharedSiteStore,
     reading_data_store: SharedReadingDataStore,
@@ -83,6 +84,7 @@ pub struct WebServerOptions {
     pub media_cache_dir: PathBuf,
     pub port: u16,
     pub open_browser: bool,
+    pub open_sync_page: bool,
     pub bind_address: std::net::IpAddr,
     pub site_store: SharedSiteStore,
     pub reading_data_store: SharedReadingDataStore,
@@ -102,6 +104,7 @@ impl WebServer {
             media_cache_dir,
             port,
             open_browser,
+            open_sync_page,
             bind_address,
             site_store,
             reading_data_store,
@@ -119,6 +122,7 @@ impl WebServer {
             media_cache_dir,
             port,
             open_browser,
+            open_sync_page,
             bind_address,
             site_store,
             reading_data_store,
@@ -257,7 +261,7 @@ impl WebServer {
         );
 
         if self.open_browser {
-            let url = format!("http://localhost:{}", self.port);
+            let url = browser_open_url(self.port, self.open_sync_page);
             info!("Opening browser at {}", url);
             open_in_browser(&url);
         }
@@ -269,6 +273,15 @@ impl WebServer {
         .await?;
 
         Ok(())
+    }
+}
+
+/// Address opened by `--open`. `--sync` lands on the sync tab.
+pub(crate) fn browser_open_url(port: u16, startup_sync: bool) -> String {
+    if startup_sync {
+        format!("http://localhost:{port}/#/sync")
+    } else {
+        format!("http://localhost:{port}")
     }
 }
 
@@ -296,5 +309,16 @@ fn open_in_browser(url: &str) {
 
     if let Err(e) = spawned {
         log::warn!("Failed to open browser at {}: {}", url, e);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::browser_open_url;
+
+    #[test]
+    fn startup_sync_opens_the_sync_tab() {
+        assert_eq!(browser_open_url(3000, true), "http://localhost:3000/#/sync");
+        assert_eq!(browser_open_url(3000, false), "http://localhost:3000");
     }
 }

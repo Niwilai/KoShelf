@@ -124,6 +124,7 @@ pub async fn rebuild(
                     has_writeback: config.writeback_enabled,
                     has_archive: config.archive_enabled,
                     has_library_management: config.library_management_enabled,
+                    sync_on_start: config.sync_on_start,
                 },
                 auth: None,
             };
@@ -249,6 +250,7 @@ pub(crate) mod tests {
             use_stable_page_metadata: true,
             auth_enabled: false,
             writeback_enabled: false,
+            sync_on_start: false,
             library_management_enabled: false,
             archive_enabled: true,
             include_files: false,

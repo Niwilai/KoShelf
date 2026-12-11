@@ -181,6 +181,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         media_cache_dir: resolve_media_dirs(&output_dir).assets_dir,
         port: args.port,
         open_browser: args.open,
+        open_sync_page: args.common.sync,
         bind_address: args.bind_address,
         auth_proxy_peers: parse_trusted_proxy_nets(&args.auth_proxy_peers)?,
         site_store,
