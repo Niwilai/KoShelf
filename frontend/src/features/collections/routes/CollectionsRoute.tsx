@@ -89,9 +89,19 @@ export function CollectionsRoute() {
 
             <PageContent className="space-y-6 md:space-y-8">
                 <AutomaticCollections onCardKey={onAutomaticCardKey} />
-                <h2 className="text-xl font-semibold">
-                    {translation.get('manual-collections')}
-                </h2>
+                <div className="flex items-center gap-4 py-4">
+                    <div
+                        className="h-px flex-1 bg-gray-200/80 dark:bg-dark-700/70"
+                        aria-hidden="true"
+                    />
+                    <h2 className="shrink-0 text-xl font-semibold">
+                        {translation.get('manual-collections')}
+                    </h2>
+                    <div
+                        className="h-px flex-1 bg-gray-200/80 dark:bg-dark-700/70"
+                        aria-hidden="true"
+                    />
+                </div>
                 <QueryStateLayout
                     isError={collectionsQuery.isError}
                     error={collectionsQuery.error}
