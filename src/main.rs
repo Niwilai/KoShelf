@@ -66,5 +66,7 @@ async fn main() -> Result<()> {
         }
     }
 
+    cli.apply_global_flags()?;
+
     dispatch(cli.command).await
 }

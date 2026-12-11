@@ -1,3 +1,5 @@
+use anyhow::{Context, Result, ensure};
+use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const LIBRARY_DB_FILENAME: &str = "library.sqlite";
@@ -78,6 +80,92 @@ impl RuntimeDataPolicy {
     }
 }
 
+/// Remove the disposable shelf cache while a storage lock is held.
+///
+/// Deletes `library.sqlite` and its WAL files, plus every saved copy under
+/// `<data-path>/library` except `writer.lock`. `koshelf.sqlite` stays.
+pub fn clear_library_cache(data_dir: &Path) -> Result<()> {
+    let data_dir = std::path::absolute(data_dir)
+        .with_context(|| format!("Failed to resolve data path {}", data_dir.display()))?;
+    for name in [
+        LIBRARY_DB_FILENAME,
+        "library.sqlite-wal",
+        "library.sqlite-shm",
+    ] {
+        remove_cache_entry(&data_dir, &data_dir.join(name))?;
+    }
+
+    let library = data_dir.join("library");
+    match fs::symlink_metadata(&library) {
+        Ok(meta) if meta.file_type().is_symlink() => {
+            anyhow::bail!(
+                "refusing to delete library directory symlink at {}",
+                library.display()
+            );
+        }
+        Ok(meta) if !meta.is_dir() => {
+            anyhow::bail!(
+                "library cache path is not a directory: {}",
+                library.display()
+            );
+        }
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => {
+            return Err(error).with_context(|| format!("Failed to inspect {}", library.display()));
+        }
+    }
+
+    for entry in
+        fs::read_dir(&library).with_context(|| format!("Failed to read {}", library.display()))?
+    {
+        let path = entry?.path();
+        if path.file_name().and_then(|name| name.to_str()) == Some("writer.lock") {
+            continue;
+        }
+        remove_cache_entry(&data_dir, &path)?;
+    }
+    Ok(())
+}
+
+fn remove_cache_entry(root: &Path, path: &Path) -> Result<()> {
+    let meta = match fs::symlink_metadata(path) {
+        Ok(meta) => meta,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => {
+            return Err(error).with_context(|| format!("Failed to inspect {}", path.display()));
+        }
+    };
+    let parent = path.parent().context("cache path has no parent")?;
+    let root = root
+        .canonicalize()
+        .with_context(|| format!("Failed to resolve {}", root.display()))?;
+    let parent = parent
+        .canonicalize()
+        .with_context(|| format!("Failed to resolve {}", parent.display()))?;
+    ensure!(
+        parent.starts_with(&root),
+        "refusing to delete {} outside {}",
+        path.display(),
+        root.display()
+    );
+    if meta.file_type().is_symlink() || meta.is_file() {
+        fs::remove_file(path).with_context(|| format!("Failed to delete {}", path.display()))?;
+        return Ok(());
+    }
+    let target = path
+        .canonicalize()
+        .with_context(|| format!("Failed to resolve {}", path.display()))?;
+    ensure!(
+        target.starts_with(&root),
+        "refusing to delete {} outside {}",
+        path.display(),
+        root.display()
+    );
+    fs::remove_dir_all(path).with_context(|| format!("Failed to delete {}", path.display()))?;
+    Ok(())
+}
+
 pub fn resolve_runtime_data_policy(cli: &RuntimeDataPathOptions) -> RuntimeDataPolicy {
     non_empty_path(cli.data_path.as_ref())
         .map(|data_path| persistent_policy(data_path, RuntimeDataPolicySource::DataPath))
@@ -111,7 +199,7 @@ fn ephemeral_policy() -> RuntimeDataPolicy {
 mod tests {
     use super::{
         KOSHELF_DB_FILENAME, LIBRARY_DB_FILENAME, RuntimeDataLifecycle, RuntimeDataPathOptions,
-        RuntimeDataPolicySource, resolve_runtime_data_policy,
+        RuntimeDataPolicySource, clear_library_cache, resolve_runtime_data_policy,
     };
     use std::path::PathBuf;
 
@@ -157,6 +245,67 @@ mod tests {
         assert_eq!(policy.lifecycle, RuntimeDataLifecycle::Ephemeral);
         assert_eq!(policy.source, RuntimeDataPolicySource::AutoEphemeral);
         assert_eq!(policy.data_path, None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn clear_library_cache_removes_the_shelf_cache_and_keeps_app_data() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path();
+        let snapshot = data.join("library/snapshots/book");
+        std::fs::create_dir_all(&snapshot).unwrap();
+        std::fs::write(snapshot.join("book.json"), b"old").unwrap();
+        std::fs::write(data.join("library/writer.lock"), b"lock").unwrap();
+        std::fs::write(data.join(LIBRARY_DB_FILENAME), b"old-db").unwrap();
+        std::fs::write(data.join("library.sqlite-wal"), b"wal").unwrap();
+        std::fs::write(data.join("library.sqlite-shm"), b"shm").unwrap();
+        std::fs::write(data.join(KOSHELF_DB_FILENAME), b"keep").unwrap();
+        let outside = dir.path().join("outside.txt");
+        std::fs::write(&outside, b"safe").unwrap();
+        symlink(&outside, data.join("library/escaped")).unwrap();
+
+        clear_library_cache(data).unwrap();
+
+        assert!(!snapshot.exists());
+        assert!(!data.join(LIBRARY_DB_FILENAME).exists());
+        assert!(!data.join("library.sqlite-wal").exists());
+        assert!(!data.join("library.sqlite-shm").exists());
+        assert!(!data.join("library/escaped").exists());
+        assert_eq!(std::fs::read(&outside).unwrap(), b"safe");
+        assert_eq!(
+            std::fs::read(data.join("library/writer.lock")).unwrap(),
+            b"lock"
+        );
+        assert_eq!(
+            std::fs::read(data.join(KOSHELF_DB_FILENAME)).unwrap(),
+            b"keep"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn clear_library_cache_refuses_a_symlinked_library_directory() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("data");
+        let elsewhere = dir.path().join("elsewhere");
+        std::fs::create_dir_all(elsewhere.join("snapshots")).unwrap();
+        std::fs::write(elsewhere.join("snapshots/book.json"), b"keep").unwrap();
+        std::fs::create_dir(&data).unwrap();
+        symlink(&elsewhere, data.join("library")).unwrap();
+
+        let error = clear_library_cache(&data).unwrap_err();
+
+        assert!(
+            error
+                .to_string()
+                .contains("refusing to delete library directory symlink")
+        );
+        assert_eq!(
+            std::fs::read(elsewhere.join("snapshots/book.json")).unwrap(),
+            b"keep"
+        );
     }
 
     #[test]
