@@ -189,6 +189,7 @@ mod tests {
             use_stable_page_metadata: true,
             auth_enabled: false,
             writeback_enabled: false,
+            sync_on_start: false,
             library_management_enabled: false,
             archive_enabled: true,
             include_files: false,
@@ -659,6 +660,40 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn live_sidecar_status_updates_koshelf_and_is_not_written_back() {
+        use crate::pipeline::ingest::sync_library;
+        use crate::server::api::responses::library::LibraryStatus;
+        const ID: &str = "0123456789abcdef0123456789abcdef";
+        let (_dir, config, repo, media, _book, sidecar) = persistent_fixture().await;
+        let reading = format!(
+            "return {{partial_md5_checksum='{ID}', summary={{status='reading'}}, percent_finished=0.2}}"
+        );
+        std::fs::write(&sidecar, &reading).unwrap();
+        sync_library(&config, &repo, &media).await.unwrap();
+        assert_eq!(
+            repo.get_item(ID).await.unwrap().unwrap().status,
+            LibraryStatus::Reading
+        );
+
+        let finished = format!(
+            "return {{partial_md5_checksum='{ID}', summary={{status='complete'}}, percent_finished=1}}"
+        );
+        std::fs::write(&sidecar, &finished).unwrap();
+        sync_library(&config, &repo, &media).await.unwrap();
+        let item = repo.get_item(ID).await.unwrap().unwrap();
+        assert_eq!(item.status, LibraryStatus::Complete);
+        assert_eq!(std::fs::read_to_string(&sidecar).unwrap(), finished);
+
+        std::fs::remove_file(&sidecar).unwrap();
+        sync_library(&config, &repo, &media).await.unwrap();
+        let cleared = repo.get_item(ID).await.unwrap().unwrap();
+        assert_eq!(cleared.status, LibraryStatus::Unknown);
+        assert_eq!(cleared.progress_percentage, None);
+        assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
+        assert!(!sidecar.exists());
+    }
+
+    #[tokio::test]
     async fn disabling_archives_hides_saved_books_and_reenabling_restores_them() {
         use crate::pipeline::ingest::sync_library;
         const ID: &str = "0123456789abcdef0123456789abcdef";
@@ -801,12 +836,7 @@ mod tests {
                     std::fs::read_link(media.files_dir.join(format!("{ID}.epub"))).unwrap(),
                     std::fs::canonicalize(&alternative).unwrap()
                 );
-                assert_eq!(
-                    repo.get_annotations(ID, None).await.unwrap()[0]
-                        .text
-                        .as_deref(),
-                    Some("preserve me")
-                );
+                assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
             }
         }
     }
@@ -867,12 +897,7 @@ mod tests {
             repo.find_book_path_by_id(ID).await.unwrap().as_deref(),
             valid.to_str()
         );
-        assert_eq!(
-            repo.get_annotations(ID, None).await.unwrap()[0]
-                .text
-                .as_deref(),
-            Some("preserve me")
-        );
+        assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
     }
 
     #[tokio::test]
@@ -889,12 +914,7 @@ mod tests {
             repo.find_book_path_by_id(ID).await.unwrap().as_deref(),
             moved.to_str()
         );
-        assert_eq!(
-            repo.get_annotations(ID, None).await.unwrap()[0]
-                .text
-                .as_deref(),
-            Some("preserve me")
-        );
+        assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
     }
 
     #[tokio::test]
@@ -989,12 +1009,12 @@ mod tests {
             rebuilt.bundles = repo.bundles.clone();
             sync_library(&config, &rebuilt, &media).await.unwrap();
             assert!(rebuilt.get_item(ID).await.unwrap().unwrap().is_archived());
-            assert_eq!(
-                rebuilt.get_annotations(ID, None).await.unwrap()[0]
-                    .text
-                    .as_deref(),
-                Some("preserve me")
-            );
+            let annotations = rebuilt.get_annotations(ID, None).await.unwrap();
+            if sidecar_first {
+                assert!(annotations.is_empty());
+            } else {
+                assert_eq!(annotations[0].text.as_deref(), Some("preserve me"));
+            }
             assert!(rebuilt.load_all_fingerprints().await.unwrap().is_empty());
         }
     }
@@ -1157,8 +1177,10 @@ mod tests {
                     repo.find_book_path_by_id(ID).await.unwrap().as_deref(),
                     alternative.to_str()
                 );
+                assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
+            } else {
+                assert_eq!(repo.get_annotations(ID, None).await.unwrap().len(), 1);
             }
-            assert_eq!(repo.get_annotations(ID, None).await.unwrap().len(), 1);
         }
     }
 
@@ -1314,7 +1336,7 @@ mod tests {
         sync_library(&config, &repo, &media).await.unwrap();
         assert_eq!(repo.load_all_item_ids().await.unwrap(), vec![ID]);
         assert!(!repo.get_item(ID).await.unwrap().unwrap().is_archived());
-        assert_eq!(repo.get_annotations(ID, None).await.unwrap().len(), 1);
+        assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
         assert_eq!(
             repo.find_book_path_by_id(ID).await.unwrap().unwrap(),
             moved.to_string_lossy()
@@ -1344,7 +1366,7 @@ mod tests {
         std::fs::rename(&offline, library_root).unwrap();
         sync_library(&config, &repo, &media).await.unwrap();
         assert!(!repo.get_item(ID).await.unwrap().unwrap().is_archived());
-        assert_eq!(repo.get_annotations(ID, None).await.unwrap().len(), 1);
+        assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
     }
     #[tokio::test]
     async fn preservation_moves_without_valid_metadata_restore_paths_files_and_saved_data() {
@@ -1362,12 +1384,12 @@ mod tests {
             let served = media.files_dir.join(format!("{ID}.epub"));
             sync_library(&config, &repo, &media).await.unwrap();
             let store = repo.bundles.as_ref().unwrap();
-            let saved_bytes = std::fs::read(&sidecar).unwrap();
             let ebook_bytes = std::fs::read(&book).unwrap();
             std::fs::remove_file(&sidecar).unwrap();
-            // An unchanged ebook must keep its last accepted metadata too.
+            // A missing sidecar clears the saved reading data. The file is not recreated.
             sync_library(&config, &repo, &media).await.unwrap();
-            assert_eq!(repo.get_annotations(ID, None).await.unwrap().len(), 1);
+            assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
+            assert!(!sidecar.exists());
             let moved = book.with_file_name("Moved.epub");
             std::fs::remove_file(&book).unwrap();
             if archived {
@@ -1397,16 +1419,8 @@ mod tests {
                 );
                 let bundle = store.get(ID).unwrap().unwrap();
                 assert_eq!(bundle.record.book_path, moved);
-                assert_eq!(
-                    std::fs::read(bundle.directory.join("metadata.epub.lua")).unwrap(),
-                    saved_bytes
-                );
-                assert_eq!(
-                    repo.get_annotations(ID, None).await.unwrap()[0]
-                        .text
-                        .as_deref(),
-                    Some("preserve me")
-                );
+                assert!(bundle.record.source.is_none());
+                assert!(repo.get_annotations(ID, None).await.unwrap().is_empty());
             }
             let mut rebuilt = test_repo().await;
             rebuilt.bundles = repo.bundles.clone();
@@ -1415,12 +1429,7 @@ mod tests {
                 rebuilt.find_book_path_by_id(ID).await.unwrap().unwrap(),
                 moved.to_string_lossy()
             );
-            assert_eq!(
-                rebuilt.get_annotations(ID, None).await.unwrap()[0]
-                    .text
-                    .as_deref(),
-                Some("preserve me")
-            );
+            assert!(rebuilt.get_annotations(ID, None).await.unwrap().is_empty());
             assert_eq!(std::fs::read(&served).unwrap(), ebook_bytes);
             let output = std::fs::canonicalize(dir.path())
                 .unwrap()

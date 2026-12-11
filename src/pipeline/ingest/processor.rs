@@ -15,7 +15,7 @@ use crate::source::custom;
 use crate::source::kobo::KoboFileHints;
 use crate::source::koreader::merge::{normalize_partial_md5, resolve_canonical_partial_md5};
 use crate::source::koreader::{calculate_partial_md5, custom_metadata};
-use crate::source::metadata::CapturedMetadata;
+use crate::source::metadata::{CapturedMetadata, DiscoveryIssue};
 use crate::source::parsers::{ComicParser, EpubParser, Fb2Parser, MobiParser};
 use crate::source::scanner::CollectedItem;
 use crate::source::sidecars;
@@ -243,6 +243,21 @@ async fn process_single_item_attempt(
     let writable = resolution.selected.is_some();
     let saved_revision = saved.as_ref().map(|s| s.revision.clone());
     let captured = resolution.selected;
+    // A missing sidecar is a status, not a gap to fill from the saved copy.
+    // Invalid or conflicting files keep the last accepted data. KoShelf does not
+    // write a replacement sidecar next to the book.
+    let sidecar_missing = !sidecar_only
+        && captured.is_none()
+        && !resolution.blocked
+        && !resolution.issues.iter().any(|issue| {
+            matches!(
+                issue,
+                DiscoveryIssue::Invalid(_, _)
+                    | DiscoveryIssue::Unstable(_)
+                    | DiscoveryIssue::Ambiguous(_)
+                    | DiscoveryIssue::ConflictingIdentities
+            )
+        });
     if sidecar_only && captured.is_none() {
         stats.skipped_unread = 1;
         return stats;
@@ -284,12 +299,12 @@ async fn process_single_item_attempt(
         let current_book = crate::source::FileFingerprint::capture(path)
             .ok()
             .map(|b| (b.size_bytes as i64, b.modified_unix_ms as i64));
-        // Missing metadata can skip parsing only after the durable path and
-        // lifecycle are current. Moves still need to publish their new path,
-        // using the saved capture without recreating an original sidecar.
-        if (!writable && saved.is_some())
-            || (captured.as_ref().map(|s| &s.revision) == saved_revision.as_ref()
-                && current_book == fp.book_size_bytes.zip(fp.book_modified_unix_ms))
+        // An unchanged accepted sidecar can skip parsing. A missing sidecar
+        // falls through and clears the saved reading data instead.
+        if !sidecar_missing
+            && ((!writable && saved.is_some())
+                || (captured.as_ref().map(|s| &s.revision) == saved_revision.as_ref()
+                    && current_book == fp.book_size_bytes.zip(fp.book_modified_unix_ms)))
         {
             if let Err(e) = repo.set_metadata_writable(&fp.item_id, writable).await {
                 warn!("Failed to update metadata availability: {}", e);
@@ -353,7 +368,8 @@ async fn process_single_item_attempt(
             return stats;
         }
     };
-    if koreader_metadata.is_none()
+    if !sidecar_missing
+        && koreader_metadata.is_none()
         && let (Some(store), Some(fp)) = (&repo.bundles, &existing)
     {
         match store
@@ -602,12 +618,19 @@ async fn process_single_item_attempt(
     let _guard = repo.metadata_guard().await;
     if let Some(store) = &repo.bundles {
         // A writeback between the cache upsert and here captures newer bytes itself.
+        let cover = cover_path.is_file().then_some(cover_path.as_path());
         let result = match captured.as_ref().map(|c| c.verify()).transpose() {
+            Ok(_) if sidecar_missing => store.capture_without_source(
+                &item,
+                &checksum,
+                cover,
+                crate::store::bundles::State::Available,
+            ),
             Ok(_) => store.capture(
                 &item,
                 &checksum,
                 captured.as_ref(),
-                cover_path.is_file().then_some(cover_path.as_path()),
+                cover,
                 crate::store::bundles::State::Available,
             ),
             Err(e) => Err(e),
