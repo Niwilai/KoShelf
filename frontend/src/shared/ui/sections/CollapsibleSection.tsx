@@ -2,30 +2,7 @@ import type { ReactNode } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
 
 import { translation } from '../../i18n';
-import { Button } from '../button/Button';
-
-type ToggleButtonProps = {
-    visible: boolean;
-    onClick: () => void;
-};
-
-function ToggleButton({ visible, onClick }: ToggleButtonProps) {
-    return (
-        <Button
-            variant="neutral"
-            icon={LuChevronDown}
-            iconPosition="end"
-            label={
-                visible
-                    ? translation.get('toggle.hide')
-                    : translation.get('toggle.show')
-            }
-            className={`[&>svg]:transition-transform [&>svg]:duration-200 ${visible ? '' : '[&>svg]:-rotate-90'}`}
-            data-section-toggle-button
-            onClick={onClick}
-        />
-    );
-}
+import { buttonVariants } from '../button/button-variants';
 
 type CollapsibleSectionProps = {
     sectionKey: string;
@@ -57,29 +34,58 @@ export function CollapsibleSection({
     const containerClassName = [contentClassName, visible ? '' : 'hidden']
         .filter(Boolean)
         .join(' ');
+    const action = translation.get(visible ? 'toggle.hide' : 'toggle.show');
 
     return (
         <section
             data-name={sectionKey}
             data-default-visible={defaultVisible ? 'true' : 'false'}
         >
-            <div className="flex items-center justify-between gap-3 mb-4 md:mb-6 pb-4 border-b border-gray-200/50 dark:border-dark-700/50">
-                <div className="flex min-w-0 items-center gap-3">
+            <div className="relative mb-4 flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-3 py-2 shadow-xs md:mb-6 dark:border-dark-700/70 dark:bg-dark-800/80">
+                <button
+                    type="button"
+                    className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                    aria-expanded={visible}
+                    aria-label={`${title}. ${action}`}
+                    data-section-toggle-button
+                    onClick={onToggle}
+                />
+                <div className="pointer-events-none relative z-10 flex min-w-0 items-center gap-3">
                     <div
-                        className={`w-2 h-6 md:h-8 shrink-0 rounded-full ${accentClass}`}
+                        className={`h-6 w-2 shrink-0 rounded-full md:h-8 ${accentClass}`}
                     ></div>
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                        <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+                        <h2
+                            id={`${sectionKey}-heading`}
+                            className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white"
+                        >
                             {title}
                         </h2>
                         {titleBadge}
                     </div>
                 </div>
                 <div
-                    className={`flex shrink-0 items-center ${controlsClassName}`}
+                    className={`pointer-events-none relative z-10 flex shrink-0 items-center ${controlsClassName}`}
                 >
-                    {controls}
-                    <ToggleButton visible={visible} onClick={onToggle} />
+                    {controls && (
+                        <div
+                            className={`pointer-events-auto flex items-center ${controlsClassName}`}
+                        >
+                            {controls}
+                        </div>
+                    )}
+                    <span
+                        aria-hidden="true"
+                        className={buttonVariants({
+                            variant: 'neutral',
+                            className: `[&>svg]:transition-transform [&>svg]:duration-200 ${visible ? '' : '[&>svg]:-rotate-90'}`,
+                        })}
+                    >
+                        <span className="hidden text-sm sm:inline">
+                            {action}
+                        </span>
+                        <LuChevronDown className="h-4 w-4 shrink-0" />
+                    </span>
                 </div>
             </div>
 
