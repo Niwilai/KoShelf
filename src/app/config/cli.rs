@@ -13,8 +13,30 @@ pub struct Cli {
     #[arg(short = 'c', long, env = "KOSHELF_CONFIG", global = true)]
     pub config: Option<PathBuf>,
 
+    /// Delete the shelf cache and saved book copies, then build them again from the current files.
+    /// Removes `library.sqlite` (including its WAL and shared-memory files) and the saved copies in `<data-path>/library`.
+    /// Leaves `koshelf.sqlite` and the ebook folders untouched. Requires `serve` or `export`, plus `--data-path`.
+    /// Stop any other KoShelf process using that data path first.
+    #[arg(long, global = true, default_value = "false")]
+    pub rebuild: bool,
+
     #[command(subcommand)]
     pub command: CliCommand,
+}
+
+impl Cli {
+    /// Copy global flags onto the selected subcommand.
+    pub fn apply_global_flags(&mut self) -> Result<()> {
+        if !self.rebuild {
+            return Ok(());
+        }
+        match &mut self.command {
+            CliCommand::Serve(args) => args.common.rebuild = true,
+            CliCommand::Export(args) => args.common.rebuild = true,
+            _ => anyhow::bail!("--rebuild can only be used with serve or export"),
+        }
+        Ok(())
+    }
 }
 
 #[derive(clap::Subcommand, Debug, Clone)]
@@ -117,6 +139,10 @@ pub struct CommonArgs {
     /// Persistent runtime data directory for cache files (for example library.sqlite).
     #[arg(long, env = "KOSHELF_DATA_PATH", alias = "data-dir")]
     pub data_path: Option<PathBuf>,
+
+    /// Copied from the global `--rebuild` flag before startup.
+    #[arg(skip)]
+    pub rebuild: bool,
 
     // ── Site display ────────────────────────────────────────────
     /// Site title
@@ -329,6 +355,10 @@ impl CommonArgs {
 
         if self.include_unread && self.library_path.is_empty() {
             anyhow::bail!("--include-unread can only be used when --library-path is provided");
+        }
+
+        if self.rebuild && self.data_path.is_none() {
+            anyhow::bail!("--rebuild requires --data-path");
         }
 
         if self.docsettings_path.is_some() && self.library_path.is_empty() {
@@ -686,7 +716,66 @@ mod tests {
 
         assert_eq!(args.common.library_path, vec![PathBuf::from("/lib")]);
         assert_eq!(args.common.data_path, Some(PathBuf::from("/data")));
+        assert!(!args.common.rebuild);
         assert_eq!(args.port, 8080);
+    }
+
+    #[test]
+    fn serve_parses_rebuild() {
+        for argv in [
+            vec![
+                "koshelf",
+                "--rebuild",
+                "serve",
+                "--library-path",
+                "/lib",
+                "--data-path",
+                "/data",
+            ],
+            vec![
+                "koshelf",
+                "serve",
+                "--library-path",
+                "/lib",
+                "--data-path",
+                "/data",
+                "--rebuild",
+            ],
+        ] {
+            let matches = Cli::command()
+                .try_get_matches_from(argv)
+                .expect("CLI args should parse");
+            let mut cli = Cli::from_arg_matches(&matches).expect("CLI should convert from matches");
+            cli.apply_global_flags().expect("rebuild applies to serve");
+            let CliCommand::Serve(args) = cli.command else {
+                panic!("expected serve command")
+            };
+            assert!(args.common.rebuild);
+        }
+    }
+
+    #[test]
+    fn rebuild_requires_data_path() {
+        let library = tempfile::tempdir().expect("library temp dir");
+        let matches = Cli::command()
+            .try_get_matches_from([
+                "koshelf",
+                "export",
+                "--library-path",
+                library.path().to_str().unwrap(),
+                "--rebuild",
+            ])
+            .expect("CLI args should parse");
+        let mut cli = Cli::from_arg_matches(&matches).expect("CLI should convert from matches");
+        cli.apply_global_flags().expect("rebuild applies to export");
+        let CliCommand::Export(args) = cli.command else {
+            panic!("expected export command")
+        };
+        let error = args
+            .common
+            .validate()
+            .expect_err("rebuild without data path should fail");
+        assert!(error.to_string().contains("--rebuild requires --data-path"));
     }
 
     #[test]

@@ -195,6 +195,18 @@ pub(crate) async fn initialize_pipeline(
         .persistent_data_dir()
         .map(crate::store::bundles::acquire_storage_lock)
         .transpose()?;
+    if common.rebuild {
+        let data_dir = config
+            .runtime_data_policy
+            .persistent_data_dir()
+            .context("--rebuild requires --data-path")?;
+        info!(
+            "Rebuild requested: removing library cache {:?} and saved copies in {:?}",
+            data_dir.join(crate::store::lifecycle::LIBRARY_DB_FILENAME),
+            data_dir.join("library")
+        );
+        crate::store::lifecycle::clear_library_cache(data_dir)?;
+    }
     let bundles = if config.archive_enabled {
         config
             .runtime_data_policy
@@ -464,5 +476,50 @@ mod tests {
         assert_eq!(site["capabilities"]["has_archive"], false);
         drop(state);
         assert!(crate::store::bundles::acquire_storage_lock(&data).is_ok());
+    }
+
+    #[tokio::test]
+    async fn rebuild_drops_saved_copies_and_keeps_the_app_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(dir.path()).unwrap();
+        let books = root.join("books");
+        std::fs::create_dir(&books).unwrap();
+        let data = root.join("data");
+        let saved = data.join("library/snapshots/deadbeef");
+        std::fs::create_dir_all(&saved).unwrap();
+        std::fs::write(saved.join("book.json"), b"{\"old\":true}").unwrap();
+        std::fs::write(data.join("library.sqlite"), b"not a database").unwrap();
+        std::fs::write(data.join("library.sqlite-wal"), b"wal").unwrap();
+        std::fs::write(data.join("koshelf.sqlite"), b"keep me").unwrap();
+        let mut cli = Cli::parse_from([
+            "koshelf",
+            "--rebuild",
+            "serve",
+            "--library-path",
+            books.to_str().unwrap(),
+            "--data-path",
+            data.to_str().unwrap(),
+        ]);
+        cli.apply_global_flags().unwrap();
+        let CliCommand::Serve(args) = cli.command else {
+            panic!("serve")
+        };
+
+        let state =
+            initialize_pipeline(&args.common, data.clone(), true, false, false, false, false)
+                .await
+                .unwrap();
+
+        assert!(state.repo.load_all_item_ids().await.unwrap().is_empty());
+        assert!(!saved.join("book.json").exists());
+        assert_ne!(
+            std::fs::read(data.join("library.sqlite")).unwrap(),
+            b"not a database"
+        );
+        assert_eq!(
+            std::fs::read(data.join("koshelf.sqlite")).unwrap(),
+            b"keep me"
+        );
+        drop(state);
     }
 }
