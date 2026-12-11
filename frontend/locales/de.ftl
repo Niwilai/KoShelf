@@ -613,6 +613,12 @@ dashboard-quote = Zitat des Tages
 dashboard-no-quotes = Dein Zitat des Tages wartet noch.
 dashboard-no-quotes-help = Markiere eine Passage in KOReader und synchronisiere sie. Hier erscheint jeden Tag ein Zitat aus deinen Markierungen.
 dashboard-quote-refresh = Aus deinen Markierungen · Neu an jedem Lesetag
+dashboard-yearly-goal = Leseziel { $year }
+dashboard-yearly-goal-prompt = Wie viele Bücher möchtest du { $year } zu Ende lesen?
+dashboard-yearly-goal-set = Ziel setzen
+dashboard-yearly-goal-edit = Ziel ändern
+dashboard-yearly-goal-progress = { $done } von { $goal }
+dashboard-yearly-goal-reached = Du hast das Jahresziel erreicht.
 
 # Reading hours and taste
 insights-heading = Deine Lesegewohnheiten

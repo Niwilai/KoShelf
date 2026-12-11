@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
+import { api } from '../../../shared/api';
+import type { ReadingSummaryData } from '../../../shared/contracts';
 import { companionApi, type ReviewQueue, type SyncOverview } from '../api';
 import { ReviewRoute } from './ReviewRoute';
 import { SyncRoute } from './SyncRoute';
@@ -21,7 +23,10 @@ vi.mock('../api', () => ({
 vi.mock('../components/ReadingInsights', () => ({
     ReadingInsights: () => null,
 }));
-vi.mock('../../../shared/api', () => ({ isServeMode: () => true }));
+vi.mock('../../../shared/api', () => ({
+    isServeMode: () => true,
+    api: { getReadingSummary: vi.fn() },
+}));
 vi.mock('../../../shared/hooks/useSiteQuery', () => ({
     useSiteQuery: () => ({
         siteQuery: {
@@ -45,6 +50,7 @@ let client: QueryClient;
 afterEach(async () => {
     await act(async () => root.render(null));
     client?.clear();
+    localStorage.clear();
     vi.useRealTimers();
     vi.clearAllMocks();
 });
@@ -213,4 +219,97 @@ it('shows helpful dashboard states without statistics or annotations', async () 
     await render(<DashboardRoute />);
     expect(container.textContent).toContain('dashboard-no-history');
     expect(container.textContent).toContain('dashboard-no-quotes-help');
+    expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
+    expect(api.getReadingSummary).not.toHaveBeenCalled();
+});
+
+function summary(completions: number): ReadingSummaryData {
+    return {
+        range: { from: '2026-01-01', to: '2026-12-09', tz: 'UTC' },
+        overview: {
+            reading_time_sec: 0,
+            pages_read: 0,
+            sessions: 0,
+            completions,
+            items_completed: completions,
+            longest_reading_time_in_day_sec: 0,
+            most_pages_in_day: 0,
+        },
+        streaks: { current: { days: 0 }, longest: { days: 0 } },
+        heatmap_config: {},
+    };
+}
+
+function dashboard(day = '2026-12-09'): DashboardData {
+    return {
+        day,
+        has_reading_data: true,
+        streaks: { current: { days: 0 }, longest: { days: 0 } },
+        week: [],
+        quote: null,
+    };
+}
+
+function setGoalInput(value: string) {
+    const input = container.querySelector(
+        '#yearly-goal-count',
+    ) as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+    )!.set!.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function submitGoal() {
+    container.querySelector('form')!.requestSubmit();
+}
+
+it('saves a yearly goal and shows books finished so far this year', async () => {
+    setup();
+    client.setQueryData(['dashboard'], dashboard());
+    vi.mocked(api.getReadingSummary).mockResolvedValue(summary(4));
+    await render(<DashboardRoute />);
+    expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
+    await act(async () => setGoalInput('12'));
+    await act(async () => submitGoal());
+    await flush();
+    expect(localStorage.getItem('koshelf_reading-goal')).toBe('12');
+    expect(api.getReadingSummary).toHaveBeenCalledWith(
+        'all',
+        '2026-01-01',
+        '2026-12-09',
+    );
+    expect(container.textContent).toContain('dashboard-yearly-goal-progress');
+    expect(container.textContent).toContain('completed-books');
+    const progress = container.querySelector('progress');
+    expect(progress?.getAttribute('value')).toBe('4');
+    expect(progress?.getAttribute('max')).toBe('12');
+});
+
+it('keeps the same yearly goal and marks it reached', async () => {
+    setup();
+    localStorage.setItem('koshelf_reading-goal', '10');
+    client.setQueryData(['dashboard'], dashboard('2026-03-02'));
+    vi.mocked(api.getReadingSummary).mockResolvedValue(summary(12));
+    await render(<DashboardRoute />);
+    await flush();
+    expect(api.getReadingSummary).toHaveBeenCalledWith(
+        'all',
+        '2026-01-01',
+        '2026-03-02',
+    );
+    expect(container.textContent).toContain('dashboard-yearly-goal-reached');
+    const progress = container.querySelector('progress');
+    expect(progress?.getAttribute('value')).toBe('10');
+    expect(progress?.getAttribute('max')).toBe('10');
+    await act(async () => button('dashboard-yearly-goal-edit').click());
+    await act(async () => setGoalInput('20'));
+    await act(async () => submitGoal());
+    await flush();
+    expect(localStorage.getItem('koshelf_reading-goal')).toBe('20');
+    expect(container.textContent).not.toContain(
+        'dashboard-yearly-goal-reached',
+    );
+    expect(container.querySelector('progress')?.getAttribute('max')).toBe('20');
 });
