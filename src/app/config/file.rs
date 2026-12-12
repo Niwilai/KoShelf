@@ -77,6 +77,8 @@ pub struct StatisticsSection {
 pub struct SyncSection {
     pub enabled: Option<bool>,
     pub command: Option<String>,
+    #[serde(default)]
+    pub send_command: Option<String>,
 }
 
 /// Accept either a single path or an array of paths (backwards compatible).

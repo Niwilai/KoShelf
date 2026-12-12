@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LuRefreshCw } from 'react-icons/lu';
+import { LuArrowUp, LuRefreshCw } from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -50,6 +50,11 @@ export function SyncRoute() {
         onSuccess: () =>
             client.invalidateQueries({ queryKey: ['sync-overview'] }),
     });
+    const send = useMutation({
+        mutationFn: companionApi.startSend,
+        onSuccess: () =>
+            client.invalidateQueries({ queryKey: ['sync-overview'] }),
+    });
     const data = query.data;
     useDocumentTitle(translation.get('sync-overview'), siteQuery.data?.title);
     const stale =
@@ -78,12 +83,15 @@ export function SyncRoute() {
                                         <div>
                                             <h2 className="font-semibold text-lg">
                                                 {translation.get(
-                                                    data.live.running
-                                                        ? data.live.phase ===
-                                                          'indexing'
-                                                            ? 'sync-indexing'
-                                                            : 'sync-transferring'
-                                                        : 'sync-ready',
+                                                    !data.live.running
+                                                        ? 'sync-ready'
+                                                        : data.live.phase ===
+                                                            'indexing'
+                                                          ? 'sync-indexing'
+                                                          : data.live.phase ===
+                                                              'sending'
+                                                            ? 'sync-send-running'
+                                                            : 'sync-transferring',
                                                 )}
                                             </h2>
                                             <p className="text-sm text-gray-500 dark:text-dark-400">
@@ -92,22 +100,47 @@ export function SyncRoute() {
                                                 )}
                                             </p>
                                         </div>
-                                        <Button
-                                            variant="gradient"
-                                            icon={LuRefreshCw}
-                                            disabled={
-                                                !data.configured ||
-                                                data.live.running ||
-                                                mutation.isPending
-                                            }
-                                            onClick={() => mutation.mutate()}
-                                        >
-                                            {translation.get(
-                                                data.live.running
-                                                    ? 'sync-running'
-                                                    : 'sync-now',
-                                            )}
-                                        </Button>
+                                        <div className="flex flex-wrap gap-2">
+                                            <Button
+                                                variant="neutral"
+                                                icon={LuArrowUp}
+                                                disabled={
+                                                    !data.send_configured ||
+                                                    data.pending_sends === 0 ||
+                                                    data.live.running ||
+                                                    send.isPending
+                                                }
+                                                onClick={() => send.mutate()}
+                                            >
+                                                {translation.get(
+                                                    data.live.phase ===
+                                                        'sending'
+                                                        ? 'sync-send-running'
+                                                        : 'sync-send',
+                                                )}
+                                            </Button>
+                                            <Button
+                                                variant="gradient"
+                                                icon={LuRefreshCw}
+                                                disabled={
+                                                    !data.configured ||
+                                                    data.pending_sends > 0 ||
+                                                    data.live.running ||
+                                                    mutation.isPending
+                                                }
+                                                onClick={() =>
+                                                    mutation.mutate()
+                                                }
+                                            >
+                                                {translation.get(
+                                                    data.live.running &&
+                                                        data.live.phase !==
+                                                            'sending'
+                                                        ? 'sync-running'
+                                                        : 'sync-now',
+                                                )}
+                                            </Button>
+                                        </div>
                                     </div>
                                     <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                                         <div>
@@ -133,6 +166,13 @@ export function SyncRoute() {
                                             </dd>
                                         </div>
                                     </dl>
+                                    {data.pending_sends > 0 && (
+                                        <p className="text-sm">
+                                            {translation.get('sync-pending', {
+                                                count: data.pending_sends,
+                                            })}
+                                        </p>
+                                    )}
                                     {!data.configured && (
                                         <p className="text-sm">
                                             {translation.get(
@@ -140,12 +180,20 @@ export function SyncRoute() {
                                             )}
                                         </p>
                                     )}
+                                    {data.pending_sends > 0 &&
+                                        !data.send_configured && (
+                                            <p className="text-sm">
+                                                {translation.get(
+                                                    'sync-send-not-configured',
+                                                )}
+                                            </p>
+                                        )}
                                     {stale && (
                                         <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
                                             {translation.get('sync-stale')}
                                         </p>
                                     )}
-                                    {mutation.isError && (
+                                    {(mutation.isError || send.isError) && (
                                         <p
                                             role="alert"
                                             className="text-red-600 dark:text-red-400"
@@ -153,7 +201,10 @@ export function SyncRoute() {
                                             {translation.get(
                                                 'companion-action-failed',
                                             )}{' '}
-                                            {mutation.error.message}
+                                            {
+                                                (mutation.error ?? send.error)
+                                                    ?.message
+                                            }
                                         </p>
                                     )}
                                     {data.live.running && (
@@ -211,22 +262,31 @@ export function SyncRoute() {
                                                     {date(run.started_at)}
                                                 </time>
                                             </div>
-                                            {run.status === 'succeeded' && (
-                                                <p className="text-sm">
-                                                    {translation.get(
-                                                        'sync-changes',
-                                                        {
-                                                            added: run.added,
-                                                            updated:
-                                                                run.updated,
-                                                            removed:
-                                                                run.removed,
-                                                            highlights:
-                                                                run.new_highlights,
-                                                        },
-                                                    )}
-                                                </p>
-                                            )}
+                                            {run.status === 'succeeded' &&
+                                                run.direction === 'send' && (
+                                                    <p className="text-sm">
+                                                        {translation.get(
+                                                            'sync-sent',
+                                                        )}
+                                                    </p>
+                                                )}
+                                            {run.status === 'succeeded' &&
+                                                run.direction !== 'send' && (
+                                                    <p className="text-sm">
+                                                        {translation.get(
+                                                            'sync-changes',
+                                                            {
+                                                                added: run.added,
+                                                                updated:
+                                                                    run.updated,
+                                                                removed:
+                                                                    run.removed,
+                                                                highlights:
+                                                                    run.new_highlights,
+                                                            },
+                                                        )}
+                                                    </p>
+                                                )}
                                             {run.error && (
                                                 <p className="text-sm text-red-600 dark:text-red-400 break-words">
                                                     {run.error}

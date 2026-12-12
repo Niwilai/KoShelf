@@ -90,6 +90,61 @@ async fn reading_goal_is_one_shared_number() {
 }
 
 #[tokio::test]
+async fn sidecar_edit_keeps_the_original_checksum_and_blocks_pull() {
+    let (_dir, c) = fixture(Some("echo should-not-run".into())).await;
+    let root = c.config.library_paths[0].clone();
+    let file = root.join("Book.sdr/metadata.epub.lua");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, b"return { edited = 1 }").unwrap();
+    super::sidecar_send::note_sidecar_edit(
+        &c.pool,
+        &c.config.library_paths,
+        b"return { edited = 1 }",
+        &file,
+    )
+    .await
+    .unwrap();
+    let empty: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM sidecar_sends")
+        .fetch_one(&c.pool)
+        .await
+        .unwrap();
+    assert_eq!(empty, 0);
+    std::fs::write(&file, b"return { edited = 2 }").unwrap();
+    super::sidecar_send::note_sidecar_edit(&c.pool, &c.config.library_paths, b"return {}", &file)
+        .await
+        .unwrap();
+    std::fs::write(&file, b"return { edited = 3 }").unwrap();
+    super::sidecar_send::note_sidecar_edit(
+        &c.pool,
+        &c.config.library_paths,
+        b"return { edited = 2 }",
+        &file,
+    )
+    .await
+    .unwrap();
+    let row: (String, String) = sqlx::query_as(
+        "SELECT base_md5, edited_md5 FROM sidecar_sends WHERE relative_path = 'Book.sdr/metadata.epub.lua'",
+    )
+    .fetch_one(&c.pool)
+    .await
+    .unwrap();
+    assert_eq!(row.0, super::sidecar_send::content_md5(b"return {}"));
+    assert_eq!(
+        row.1,
+        super::sidecar_send::content_md5(b"return { edited = 3 }")
+    );
+    let overview = serde_json::to_value(c.sync_overview().await.unwrap()).unwrap();
+    assert_eq!(overview["pending_sends"], 1);
+    assert_eq!(overview["send_configured"], false);
+    assert!(c.start_sync().await.is_err());
+    let runs: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM sync_runs")
+        .fetch_one(&c.pool)
+        .await
+        .unwrap();
+    assert_eq!(runs, 0);
+}
+
+#[tokio::test]
 async fn sync_captures_output_and_distinguishes_failure() {
     let live = Arc::new(Mutex::new(LiveSync::default()));
     run_command("printf 'books copied'; printf 'warning' >&2", live.clone())
@@ -126,6 +181,7 @@ async fn fixture(command: Option<String>) -> (tempfile::TempDir, Arc<super::Comp
         Arc::new(ReadingDataStore::new()),
         UpdateNotifier::new("test", "now"),
         command,
+        None,
     )
     .await
     .unwrap();
@@ -221,6 +277,7 @@ async fn sync_runs_are_exclusive_and_failures_preserve_last_success() {
         c.reading.clone(),
         c.notifier.clone(),
         Some("echo offline >&2; exit 69".into()),
+        None,
     )
     .await
     .unwrap();
@@ -304,6 +361,7 @@ async fn daily_quote_persists_across_imports_and_rotates_without_repeating_yeste
         c.site.clone(),
         c.reading.clone(),
         c.notifier.clone(),
+        None,
         None,
     )
     .await

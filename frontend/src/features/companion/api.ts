@@ -17,6 +17,7 @@ export interface SyncRun {
     started_at: string;
     finished_at: string | null;
     status: 'running' | 'succeeded' | 'failed';
+    direction?: 'pull' | 'send';
     added: number;
     updated: number;
     removed: number;
@@ -26,6 +27,8 @@ export interface SyncRun {
 }
 export interface SyncOverview {
     configured: boolean;
+    send_configured: boolean;
+    pending_sends: number;
     live: { running: boolean; phase: string; output: string };
     last_success_at: string | null;
     statistics_modified_at: string | null;
@@ -90,6 +93,7 @@ export const companionApi = {
         }),
     sync: () => fetchJson('/api/sync') as Promise<SyncOverview>,
     startSync: () => fetchJson('/api/sync', { method: 'POST' }),
+    startSend: () => fetchJson('/api/sync/send', { method: 'POST' }),
     goodreads: (id: string) =>
         fetchJson(
             `/api/items/${encodeURIComponent(id)}/goodreads`,

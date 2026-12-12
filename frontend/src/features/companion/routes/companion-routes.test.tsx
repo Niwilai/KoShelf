@@ -20,6 +20,7 @@ vi.mock('../api', () => ({
         recordReview: vi.fn(),
         sync: vi.fn(),
         startSync: vi.fn(),
+        startSend: vi.fn(),
     },
 }));
 vi.mock('../components/ReadingInsights', () => ({
@@ -139,6 +140,8 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     setup();
     const data: SyncOverview = {
         configured: true,
+        send_configured: true,
+        pending_sends: 0,
         live: { running: false, phase: 'idle', output: '' },
         last_success_at: null,
         statistics_modified_at: null,
@@ -163,6 +166,34 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     await flush();
     expect(button('sync-now').disabled).toBe(true);
     expect(container.textContent).toContain('sync-not-configured');
+    expect(button('sync-send').disabled).toBe(true);
+});
+
+it('keeps pull off while sidecar edits are waiting to be sent', async () => {
+    setup();
+    const data: SyncOverview = {
+        configured: true,
+        send_configured: true,
+        pending_sends: 2,
+        live: { running: false, phase: 'idle', output: '' },
+        last_success_at: null,
+        statistics_modified_at: null,
+        history: [],
+    };
+    client.setQueryData(['sync-overview'], data);
+    await render(<SyncRoute />);
+    expect(button('sync-send').disabled).toBe(false);
+    expect(button('sync-now').disabled).toBe(true);
+    expect(container.textContent).toContain('sync-pending');
+    await act(async () =>
+        client.setQueryData(['sync-overview'], {
+            ...data,
+            pending_sends: 0,
+        }),
+    );
+    await flush();
+    expect(button('sync-send').disabled).toBe(true);
+    expect(button('sync-now').disabled).toBe(false);
 });
 
 it('shows the saved daily quote and refreshes it when the next reading day arrives', async () => {

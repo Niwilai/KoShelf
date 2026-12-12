@@ -28,6 +28,7 @@ pub struct SyncRun {
     started_at: String,
     finished_at: Option<String>,
     status: String,
+    direction: String,
     added: i64,
     updated: i64,
     removed: i64,
@@ -38,6 +39,8 @@ pub struct SyncRun {
 #[derive(Serialize)]
 pub struct SyncOverview {
     configured: bool,
+    send_configured: bool,
+    pending_sends: i64,
     live: LiveSync,
     last_success_at: Option<String>,
     statistics_modified_at: Option<String>,
@@ -63,8 +66,11 @@ impl Companion {
             .filter_map(|p| p.metadata().ok()?.modified().ok())
             .max()
             .map(|t| DateTime::<Utc>::from(t).to_rfc3339());
+        let pending_sends = super::sidecar_send::pending_count(&self.pool).await?;
         Ok(SyncOverview {
             configured: self.command.is_some(),
+            send_configured: self.send_command.is_some(),
+            pending_sends,
             live: self.live.lock().await.clone(),
             last_success_at,
             statistics_modified_at,
@@ -75,6 +81,14 @@ impl Companion {
     pub async fn start_sync(self: &Arc<Self>) -> ApiResult<()> {
         let command = self.command.clone().ok_or_else(|| ApiResponseError::conflict(
             "No sync command configured. Start KoShelf with --sync-command or KOSHELF_SYNC_COMMAND."))?;
+        let pending = super::sidecar_send::pending_count(&self.pool)
+            .await
+            .map_err(|e| internal(e))?;
+        if pending > 0 {
+            return Err(ApiResponseError::conflict(
+                "Unsent sidecar edits are waiting. Send them to the Kindle before pulling.",
+            ));
+        }
         let permit = self
             .gate
             .clone()
@@ -116,6 +130,61 @@ impl Companion {
         Ok(())
     }
 
+    pub async fn start_send(self: &Arc<Self>) -> ApiResult<()> {
+        let command = self.send_command.clone().ok_or_else(|| {
+            ApiResponseError::conflict(
+                "No send command configured. Start KoShelf with --send-command or KOSHELF_SEND_COMMAND.",
+            )
+        })?;
+        let permit = self
+            .gate
+            .clone()
+            .try_acquire_owned()
+            .map_err(|_| ApiResponseError::conflict("A sync is already running."))?;
+        let id = sqlx::query(
+            "INSERT INTO sync_runs (started_at, status, direction) VALUES (?, 'running', 'send')",
+        )
+        .bind(Utc::now().to_rfc3339())
+        .execute(&self.pool)
+        .await
+        .map_err(|e| internal(e.into()))?
+        .last_insert_rowid();
+        *self.live.lock().await = LiveSync {
+            running: true,
+            phase: "sending".into(),
+            output: String::new(),
+        };
+        let this = self.clone();
+        tokio::spawn(async move {
+            let _permit = permit;
+            let result = this.perform_send(&command).await;
+            let output = this.live.lock().await.output.clone();
+            let (status, error) = match result {
+                Ok(()) => ("succeeded", None),
+                Err(error) => {
+                    log::error!("Send failed: {error:#}");
+                    ("failed", Some(format!("{error:#}")))
+                }
+            };
+            if let Err(e) = sqlx::query("UPDATE sync_runs SET status = ?, finished_at = ?, output = ?, error = ? WHERE id = ?")
+                .bind(status)
+                .bind(Utc::now().to_rfc3339())
+                .bind(output)
+                .bind(error)
+                .bind(id)
+                .execute(&this.pool)
+                .await
+            {
+                log::error!("Could not save send result: {e}");
+            }
+            let mut live = this.live.lock().await;
+            live.running = false;
+            live.phase = "idle".into();
+            this.notifier.publish(this.config.time_config.now_rfc3339());
+        });
+        Ok(())
+    }
+
     async fn snapshot(&self) -> Result<(HashMap<String, String>, HashSet<String>)> {
         let mut items: HashMap<String, String> = self
             .repo
@@ -147,7 +216,38 @@ impl Companion {
         Ok((items, highlights))
     }
 
+    async fn perform_send(self: &Arc<Self>, command: &str) -> Result<()> {
+        let library = self
+            .config
+            .library_paths
+            .first()
+            .context("No library path is configured")?
+            .to_string_lossy()
+            .into_owned();
+        let db = self
+            .config
+            .runtime_data_policy
+            .koshelf_db_path()
+            .context("No KoShelf database path is configured")?
+            .to_string_lossy()
+            .into_owned();
+        run_command_with_env(
+            command,
+            self.live.clone(),
+            &[
+                ("KOSHELF_LIBRARY_PATH", library.as_str()),
+                ("KOSHELF_DB", db.as_str()),
+            ],
+        )
+        .await
+    }
+
     async fn perform_sync(self: &Arc<Self>, command: &str) -> Result<(i64, i64, i64, i64)> {
+        let pending = super::sidecar_send::pending_count(&self.pool).await?;
+        anyhow::ensure!(
+            pending == 0,
+            "Unsent sidecar edits are waiting. Send them to the Kindle before pulling."
+        );
         let (before, before_highlights) = self.snapshot().await?;
         {
             // Watcher rebuilds must not ingest a half-transferred snapshot.
@@ -244,10 +344,23 @@ async fn capture(
 }
 
 pub(super) async fn run_command(command: &str, live: Arc<Mutex<LiveSync>>) -> Result<()> {
-    let mut child = tokio::process::Command::new("sh")
+    run_command_with_env(command, live, &[]).await
+}
+
+async fn run_command_with_env(
+    command: &str,
+    live: Arc<Mutex<LiveSync>>,
+    extra: &[(&str, &str)],
+) -> Result<()> {
+    let mut child = tokio::process::Command::new("sh");
+    child
         .arg("-c")
         .arg(command)
-        .env("KOSHELF_MANAGED_SYNC", "1")
+        .env("KOSHELF_MANAGED_SYNC", "1");
+    for (key, value) in extra {
+        child.env(key, value);
+    }
+    let mut child = child
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
