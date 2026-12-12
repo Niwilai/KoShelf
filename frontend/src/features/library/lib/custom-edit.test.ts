@@ -18,6 +18,13 @@ describe('isMetadataOverride', () => {
         );
         expect(isMetadataOverride('authors', 'A\n\n B \n', 'A\nB')).toBe(false);
         expect(isMetadataOverride('authors', 'A\nB\nC', 'A\nB')).toBe(true);
+        expect(
+            isMetadataOverride(
+                'identifiers',
+                'isbn:9781234567890\n\n calibre:abc \n',
+                'isbn:9781234567890\ncalibre:abc',
+            ),
+        ).toBe(false);
     });
 
     it('treats blank text as no override', () => {

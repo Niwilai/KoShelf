@@ -25,7 +25,11 @@ export function normalizeMetadataValue(
     if (field === 'series_index' && value.trim() && isValidSeriesIndex(value)) {
         return String(Number(value.trim()));
     }
-    if (field === 'authors' || field === 'keywords') {
+    if (
+        field === 'authors' ||
+        field === 'keywords' ||
+        field === 'identifiers'
+    ) {
         return value
             .split('\n')
             .map((line) => line.trim())

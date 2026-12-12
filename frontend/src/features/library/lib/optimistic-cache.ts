@@ -13,6 +13,7 @@ import type {
     UpdateItemPayload,
 } from '../../../shared/api-client';
 import type {
+    ExternalIdentifier,
     LibraryAnnotation,
     LibraryDetailData,
     LibraryStatus,
@@ -109,6 +110,69 @@ export function applyItemUpdate(
     return { ...data, item };
 }
 
+const IDENTIFIER_LABELS: Record<string, string> = {
+    isbn: 'ISBN',
+    google: 'Google Books',
+    amazon: 'Amazon',
+    asin: 'Amazon',
+    'mobi-asin': 'Amazon',
+    goodreads: 'Goodreads',
+    doi: 'DOI',
+    kobo: 'Kobo',
+    oclc: 'WorldCat',
+    lccn: 'Library of Congress',
+    hardcover: 'Hardcover',
+    'hardcover-slug': 'Hardcover',
+    'hardcover-edition': 'Hardcover Edition',
+};
+
+function identifierUrl(scheme: string, value: string): string | undefined {
+    switch (scheme) {
+        case 'isbn':
+            return `https://www.worldcat.org/isbn/${value}`;
+        case 'google':
+            return `https://books.google.com/books?id=${value}`;
+        case 'amazon':
+        case 'asin':
+        case 'mobi-asin':
+            return `https://www.amazon.com/dp/${value}`;
+        case 'goodreads':
+            return `https://www.goodreads.com/book/show/${value}`;
+        case 'doi':
+            return `https://doi.org/${value}`;
+        case 'kobo':
+            return `https://www.kobo.com/ebook/${value}`;
+        case 'oclc':
+            return `https://www.worldcat.org/oclc/${value}`;
+        case 'hardcover':
+        case 'hardcover-edition':
+            return `https://hardcover.app/books/${value}`;
+        default:
+            return undefined;
+    }
+}
+
+/** Recognized `scheme:value` lines, matching the book page's identifier cards. */
+function identifierCards(text: string): ExternalIdentifier[] {
+    const cards: ExternalIdentifier[] = [];
+    for (const line of text.split('\n')) {
+        const trimmed = line.trim();
+        const split = trimmed.indexOf(':');
+        if (split <= 0) continue;
+        const scheme = trimmed.slice(0, split).trim();
+        const value = trimmed.slice(split + 1).trim();
+        const display_scheme = IDENTIFIER_LABELS[scheme.toLowerCase()];
+        if (!scheme || !value || !display_scheme) continue;
+        cards.push({
+            scheme,
+            value,
+            display_scheme,
+            url: identifierUrl(scheme.toLowerCase(), value),
+        });
+    }
+    return cards;
+}
+
 /**
  * Apply custom metadata overrides and re-derive the displayed fields.
  * Empty or `null` values clear an override and fall back to the source.
@@ -127,6 +191,10 @@ export function applyCustomMetadataUpdate(
     }
     const field = (key: string) => overrides[key] ?? current.base[key] ?? '';
     const lines = (key: string) => field(key).split('\n').filter(Boolean);
+    const identifiers =
+        'identifiers' in patch || 'identifiers' in current.base
+            ? identifierCards(field('identifiers'))
+            : data.item.identifiers;
 
     return {
         ...data,
@@ -140,6 +208,7 @@ export function applyCustomMetadataUpdate(
             series: field('series')
                 ? { name: field('series'), index: field('series_index') }
                 : null,
+            identifiers,
             custom_edit: { ...current, overrides },
         },
     };

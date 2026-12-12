@@ -191,6 +191,7 @@ pub struct MetadataPatch {
     language: Patch<String>,
     keywords: Patch<String>,
     description: Patch<String>,
+    identifiers: Patch<String>,
 }
 
 pub(crate) async fn metadata(
@@ -208,6 +209,7 @@ pub(crate) async fn metadata(
         ("language", body.language),
         ("keywords", body.keywords),
         ("description", body.description),
+        ("identifiers", body.identifiers),
     ]
     .into_iter()
     .filter_map(|(k, v)| v.into_nullable().map(|v| (k.to_string(), v)))

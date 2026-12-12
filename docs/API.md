@@ -872,7 +872,7 @@ have never been opened in KOReader. Archived entries remain read-only.
 Item detail responses include `custom_edit` with `base`, `overrides`,
 `has_custom_cover`, `issues`, and separate `metadata` and `cover` capabilities.
 Each capability has `available`, `reasons`, and `revision`. Base values and
-overrides use KOReader's seven field names. A description override is plain
+overrides use KOReader's field names, plus `identifiers`. A description override is plain
 text, including literal markup and line breaks; ebook descriptions keep
 sanitized rich-text rendering. `has_custom_cover` is true while a custom cover
 file exists, i.e. when resetting the cover has an effect.
@@ -891,9 +891,12 @@ folder (e.g. `Book.epub` and `Book.pdf`), as in KOReader.
 ### PATCH `/api/items/{id}/metadata`
 
 Accepts a JSON object with any of `title`, `authors`, `series`, `series_index`,
-`language`, `keywords`, and `description`. Each value is a string or null.
-Omitted fields remain unchanged; null, whitespace-only, and values equal to the
-ebook's reset an override. Authors and keywords contain one value per line.
+`language`, `keywords`, `description`, and `identifiers`. Each value is a string
+or null. Omitted fields remain unchanged; null, whitespace-only, and values
+equal to the ebook's reset an override. Authors, keywords, and identifiers
+contain one value per line. An identifier is `scheme:value`, such as
+`isbn:9781234567890`. A line without a colon stays in the edited text and is
+left off the book page.
 `series_index` is a string holding a number (e.g. `"2"` or `"2.5"`); it is
 stored as a Lua number like KOReader does, and other values return 400. Invalid
 JSON types and unknown fields return 400. Existing Lua fields and original
