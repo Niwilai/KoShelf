@@ -297,6 +297,7 @@ function makeCustomEditData(overrides: Record<string, string> = {}) {
             series: 'Saga',
             series_index: '2',
             description: '<p>Source</p>',
+            identifiers: 'isbn:9781234567890',
         },
         overrides,
         metadata: { available: true, reasons: [], revision: 'none' },
@@ -318,7 +319,29 @@ describe('applyCustomMetadataUpdate', () => {
         expect(result.item.authors).toEqual(['A', 'B']);
         expect(result.item.subjects).toEqual(['x', 'y']);
         expect(result.item.series).toEqual({ name: 'Saga', index: '2' });
+        expect(result.item.identifiers).toEqual([
+            {
+                scheme: 'isbn',
+                value: '9781234567890',
+                display_scheme: 'ISBN',
+                url: 'https://www.worldcat.org/isbn/9781234567890',
+            },
+        ]);
         expect(result.item.custom_edit?.overrides.title).toBe('Custom');
+    });
+
+    it('replaces identifier cards from scheme:value lines', () => {
+        const result = applyCustomMetadataUpdate(makeCustomEditData(), {
+            identifiers: 'goodreads:123\ncalibre:abc',
+        });
+        expect(result.item.identifiers).toEqual([
+            {
+                scheme: 'goodreads',
+                value: '123',
+                display_scheme: 'Goodreads',
+                url: 'https://www.goodreads.com/book/show/123',
+            },
+        ]);
     });
 
     it('clears overrides with null or blank values and falls back to the source', () => {

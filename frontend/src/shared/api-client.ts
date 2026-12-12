@@ -42,7 +42,8 @@ export type MetadataField =
     | 'series_index'
     | 'language'
     | 'keywords'
-    | 'description';
+    | 'description'
+    | 'identifiers';
 export type MetadataPatch = Partial<Record<MetadataField, string | null>>;
 
 export interface ApiClient {

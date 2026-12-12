@@ -222,21 +222,28 @@ impl Identifier {
         Self { scheme, value }
     }
 
+    /// A label for schemes KoShelf can show. Other schemes stay in the file.
+    fn recognized_label(&self) -> Option<&'static str> {
+        Some(match self.scheme.to_lowercase().as_str() {
+            "isbn" => "ISBN",
+            "google" => "Google Books",
+            "amazon" | "asin" | "mobi-asin" => "Amazon",
+            "goodreads" => "Goodreads",
+            "doi" => "DOI",
+            "kobo" => "Kobo",
+            "oclc" => "WorldCat",
+            "lccn" => "Library of Congress",
+            "hardcover" | "hardcover-slug" => "Hardcover",
+            "hardcover-edition" => "Hardcover Edition",
+            _ => return None,
+        })
+    }
+
     /// Get a display-friendly version of the scheme name
     pub fn display_scheme(&self) -> String {
-        match self.scheme.to_lowercase().as_str() {
-            "isbn" => "ISBN".to_string(),
-            "google" => "Google Books".to_string(),
-            "amazon" | "asin" | "mobi-asin" => "Amazon".to_string(),
-            "goodreads" => "Goodreads".to_string(),
-            "doi" => "DOI".to_string(),
-            "kobo" => "Kobo".to_string(),
-            "oclc" => "WorldCat".to_string(),
-            "lccn" => "Library of Congress".to_string(),
-            "hardcover" | "hardcover-slug" => "Hardcover".to_string(),
-            "hardcover-edition" => "Hardcover Edition".to_string(),
-            _ => self.scheme.clone(),
-        }
+        self.recognized_label()
+            .map(str::to_owned)
+            .unwrap_or_else(|| self.scheme.clone())
     }
 
     /// Get the URL for this identifier if it can be linked
@@ -420,10 +427,11 @@ impl LibraryItem {
             }
         }
 
-        // Keep only identifiers with a recognized display scheme
+        // Keep only identifiers with a recognized display scheme.
+        // `ISBN` and `isbn` are the same scheme; the label happens to match one of them.
         result
             .into_iter()
-            .filter(|id| id.display_scheme() != id.scheme)
+            .filter(|id| id.recognized_label().is_some())
             .collect()
     }
 
@@ -518,6 +526,20 @@ mod tests {
         let item = fixtures::library_item("id-1", Some(metadata));
 
         assert_eq!(item.language().map(String::as_str), Some("en-US"));
+    }
+
+    #[test]
+    fn isbn_stays_visible_when_its_scheme_matches_the_label() {
+        use super::Identifier;
+        let mut item = fixtures::library_item("id-1", None);
+        item.book_info.identifiers = vec![
+            Identifier::new("ISBN".into(), "9781234567890".into()),
+            Identifier::new("calibre".into(), "abc".into()),
+        ];
+        let ids = item.identifiers();
+        assert_eq!(ids.len(), 1);
+        assert_eq!(ids[0].scheme, "ISBN");
+        assert_eq!(ids[0].display_scheme(), "ISBN");
     }
 }
 

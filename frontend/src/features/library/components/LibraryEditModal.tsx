@@ -128,6 +128,12 @@ const FIELDS: ReadonlyArray<{
         rows: 3,
     },
     {
+        field: 'identifiers',
+        labelKey: 'custom-field-identifiers',
+        span: 'sm:col-span-6',
+        rows: 3,
+    },
+    {
         field: 'description',
         labelKey: 'custom-field-description',
         span: 'sm:col-span-6',

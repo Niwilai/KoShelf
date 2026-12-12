@@ -1,12 +1,12 @@
 //! KOReader custom properties, with base values kept independently of overrides.
-use crate::shelf::models::BookInfo;
+use crate::shelf::models::{BookInfo, Identifier};
 use crate::source::custom::{Capture, Resolution};
 use anyhow::{Context, Result, anyhow, ensure};
 use mlua::{Lua, LuaOptions, StdLib, Table, Value, chunk::ChunkMode};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::Path};
 
-pub const FIELDS: [&str; 7] = [
+pub const FIELDS: [&str; 8] = [
     "title",
     "authors",
     "series",
@@ -14,6 +14,7 @@ pub const FIELDS: [&str; 7] = [
     "language",
     "keywords",
     "description",
+    "identifiers",
 ];
 pub type Properties = BTreeMap<String, String>;
 /// Custom state of one book, stored with its library record.
@@ -35,6 +36,7 @@ pub fn base(info: &BookInfo) -> Properties {
     props.insert("title".into(), info.title.clone());
     props.insert("authors".into(), info.authors.join("\n"));
     props.insert("keywords".into(), info.subjects.join("\n"));
+    props.insert("identifiers".into(), identifier_text(&info.identifiers));
     for (key, value) in [
         ("series", &info.series),
         ("series_index", &info.series_number),
@@ -49,6 +51,28 @@ pub fn base(info: &BookInfo) -> Properties {
 pub fn series_index(value: &str) -> Option<f64> {
     value.trim().parse::<f64>().ok().filter(|n| n.is_finite())
 }
+/// `scheme:value` lines, in the order KOReader stores identifiers.
+fn identifier_text(ids: &[Identifier]) -> String {
+    ids.iter()
+        .filter(|id| !id.scheme.trim().is_empty() && !id.value.trim().is_empty())
+        .map(|id| format!("{}:{}", id.scheme.trim(), id.value.trim()))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Lines without a colon are kept in the edited text and omitted here.
+fn identifier_list(value: &str) -> Vec<Identifier> {
+    list(value)
+        .filter_map(|line| {
+            let (scheme, value) = line.split_once(':')?;
+            let scheme = scheme.trim();
+            let value = value.trim();
+            (!scheme.is_empty() && !value.is_empty())
+                .then(|| Identifier::new(scheme.to_owned(), value.to_owned()))
+        })
+        .collect()
+}
+
 /// One entry per line, without surrounding whitespace or blank lines.
 fn list(value: &str) -> impl Iterator<Item = &str> {
     value.lines().map(str::trim).filter(|line| !line.is_empty())
@@ -58,7 +82,7 @@ fn list(value: &str) -> impl Iterator<Item = &str> {
 /// an override.
 fn normalized(key: &str, value: &str) -> String {
     match key {
-        "authors" | "keywords" => list(value).collect::<Vec<_>>().join("\n"),
+        "authors" | "keywords" | "identifiers" => list(value).collect::<Vec<_>>().join("\n"),
         "series_index" => {
             series_index(value).map_or_else(|| value.trim().into(), |n| n.to_string())
         }
@@ -124,6 +148,7 @@ pub fn apply(info: &mut BookInfo, props: &Properties) {
             "series_index" => info.series_number = Some(value.clone()),
             "language" => info.language = Some(value.clone()),
             "description" => info.description = Some(value.clone()),
+            "identifiers" => info.identifiers = identifier_list(value),
             _ => {}
         }
     }
@@ -207,6 +232,9 @@ pub fn restore_base(info: &mut BookInfo) {
     info.series_number = text("series_index");
     info.language = text("language");
     info.description = text("description");
+    if metadata.base.contains_key("identifiers") {
+        info.identifiers = identifier_list(&text("identifiers").unwrap_or_default());
+    }
     info.pages = metadata.base_pages;
 }
 
@@ -384,5 +412,44 @@ mod tests {
             &BTreeMap::from([("authors".into(), " A \n\n B\n".into())]),
         );
         assert_eq!(info.authors, ["A", "B"]);
+    }
+
+    #[test]
+    fn identifiers_are_one_scheme_per_line() {
+        let mut info = crate::tests::fixtures::library_item("x", None).book_info;
+        info.identifiers = vec![
+            Identifier::new("isbn".into(), "9781234567890".into()),
+            Identifier::new("calibre".into(), "abc".into()),
+        ];
+        assert_eq!(
+            base(&info).get("identifiers").map(String::as_str),
+            Some("isbn:9781234567890\ncalibre:abc")
+        );
+        apply(
+            &mut info,
+            &BTreeMap::from([(
+                "identifiers".into(),
+                " ISBN:9780000000000 \n\nnot-an-id\n".into(),
+            )]),
+        );
+        assert_eq!(info.identifiers.len(), 1);
+        assert_eq!(info.identifiers[0].scheme, "ISBN");
+        assert_eq!(info.identifiers[0].value, "9780000000000");
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("custom_metadata.lua");
+        let original = base(&info);
+        write(
+            &path,
+            None,
+            &original,
+            None,
+            &BTreeMap::from([("identifiers".into(), Some("isbn:9780000000000".into()))]),
+        )
+        .unwrap();
+        assert_eq!(
+            parse(&std::fs::read(&path).unwrap()).unwrap()["identifiers"],
+            "isbn:9780000000000"
+        );
     }
 }
