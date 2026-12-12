@@ -82,6 +82,74 @@ fn attribute(distribution: &mut Distribution, labels: Vec<String>, seconds: i64)
     }
 }
 
+/// One bucket per language. `en`, `en-US`, and `eng` are English. `ger` and `deu` are German.
+fn language_key(raw: &str) -> Option<String> {
+    let normalized = raw.trim().replace('_', "-").to_lowercase();
+    let base = normalized.split('-').next().unwrap_or("").trim();
+    if base.is_empty() {
+        return None;
+    }
+    Some(iso639_1(base).to_owned())
+}
+
+/// ISO 639-2 tags KOReader and ebook metadata use, including the bibliographic forms.
+fn iso639_1(code: &str) -> &str {
+    match code {
+        "alb" | "sqi" => "sq",
+        "ara" => "ar",
+        "arm" | "hye" => "hy",
+        "baq" | "eus" => "eu",
+        "bul" => "bg",
+        "bur" | "mya" => "my",
+        "cat" => "ca",
+        "chi" | "zho" => "zh",
+        "cze" | "ces" => "cs",
+        "dan" => "da",
+        "dut" | "nld" => "nl",
+        "eng" => "en",
+        "est" => "et",
+        "fin" => "fi",
+        "fre" | "fra" => "fr",
+        "geo" | "kat" => "ka",
+        "ger" | "deu" => "de",
+        "glg" => "gl",
+        "gre" | "ell" => "el",
+        "heb" => "he",
+        "hin" => "hi",
+        "hrv" => "hr",
+        "hun" => "hu",
+        "ice" | "isl" => "is",
+        "ind" => "id",
+        "ita" => "it",
+        "jpn" => "ja",
+        "kor" => "ko",
+        "lat" => "la",
+        "lav" => "lv",
+        "lit" => "lt",
+        "mac" | "mkd" => "mk",
+        "mao" | "mri" => "mi",
+        "may" | "msa" => "ms",
+        "nor" => "no",
+        "per" | "fas" => "fa",
+        "pol" => "pl",
+        "por" => "pt",
+        "rum" | "ron" => "ro",
+        "rus" => "ru",
+        "slo" | "slk" => "sk",
+        "slv" => "sl",
+        "spa" => "es",
+        "srp" => "sr",
+        "swe" => "sv",
+        "tha" => "th",
+        "tib" | "bod" => "bo",
+        "tur" => "tr",
+        "ukr" => "uk",
+        "vie" => "vi",
+        "wel" | "cym" => "cy",
+        other => other,
+    }
+}
+
 fn ranked(distribution: Distribution) -> Vec<TasteBucket> {
     let mut buckets: Vec<_> = distribution
         .into_iter()
@@ -210,8 +278,9 @@ fn compute_insights(
         attribute(
             &mut languages,
             item.and_then(|m| m.language.clone())
-                .map(|s| vec![s.trim().replace('_', "-").to_lowercase()])
-                .unwrap_or_default(),
+                .and_then(|s| language_key(&s))
+                .into_iter()
+                .collect(),
             seconds,
         );
         attribute(
@@ -337,7 +406,7 @@ mod tests {
             result
                 .languages
                 .iter()
-                .find(|b| b.label.as_deref() == Some("en-us"))
+                .find(|b| b.label.as_deref() == Some("en"))
                 .unwrap()
                 .reading_time_sec,
             120.0
@@ -429,6 +498,62 @@ mod tests {
         );
         check_totals(&result, 0);
         assert_eq!(result.books_read, 0);
+    }
+
+    fn language_metadata(md5: &str, language: &str) -> ReadingTasteMetadata {
+        ReadingTasteMetadata {
+            id: md5.into(),
+            partial_md5_checksum: Some(md5.into()),
+            authors_json: Json(vec!["Author".into()]),
+            subjects_json: Json(vec![]),
+            language: Some(language.into()),
+            series_json: None,
+        }
+    }
+
+    #[test]
+    fn regional_and_bibliographic_codes_share_one_language() {
+        assert_eq!(language_key("EN_us").as_deref(), Some("en"));
+        assert_eq!(language_key("en-GB").as_deref(), Some("en"));
+        assert_eq!(language_key("eng").as_deref(), Some("en"));
+        assert_eq!(language_key("ger").as_deref(), Some("de"));
+        assert_eq!(language_key("deu").as_deref(), Some("de"));
+        assert_eq!(language_key("de_DE").as_deref(), Some("de"));
+        assert_eq!(language_key("   "), None);
+
+        let stats = statistics(vec![
+            (1, "2026-12-07T10:00:00Z", 80),
+            (2, "2026-12-07T10:00:00Z", 40),
+        ]);
+        let time = TimeConfig::new(Some(chrono_tz::UTC), 0);
+        let now = ts("2026-12-09T12:00:00Z");
+        let english = compute_insights(
+            Some(&stats),
+            &[
+                language_metadata("md5-1", "eng"),
+                language_metadata("md5-2", "EN_us"),
+            ],
+            &time,
+            InsightsRange::All,
+            now,
+        );
+        assert_eq!(english.languages.len(), 1);
+        assert_eq!(english.languages[0].label.as_deref(), Some("en"));
+        assert_eq!(english.languages[0].reading_time_sec, 120.0);
+
+        let german = compute_insights(
+            Some(&stats),
+            &[
+                language_metadata("md5-1", "ger"),
+                language_metadata("md5-2", "de_DE"),
+            ],
+            &time,
+            InsightsRange::All,
+            now,
+        );
+        assert_eq!(german.languages.len(), 1);
+        assert_eq!(german.languages[0].label.as_deref(), Some("de"));
+        assert_eq!(german.languages[0].reading_time_sec, 120.0);
     }
 
     #[tokio::test]
