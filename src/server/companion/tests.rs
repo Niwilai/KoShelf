@@ -1,3 +1,4 @@
+use super::goal::{get_goal, parse_target, set_goal};
 use super::review::{ReviewAction, record_review};
 use super::sync::{LiveSync, run_command};
 use crate::store::sqlite::{open_koshelf_pool, run_koshelf_migrations};
@@ -68,6 +69,24 @@ async fn review_schedule_survives_restart_and_duplicate_clicks() {
             .await
             .unwrap();
     assert_eq!(row, (false, "2026-12-10".into()));
+}
+
+#[tokio::test]
+async fn reading_goal_is_one_shared_number() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("koshelf.sqlite");
+    let pool = open_koshelf_pool(&path).await.unwrap();
+    run_koshelf_migrations(&pool).await.unwrap();
+    assert_eq!(get_goal(&pool).await.unwrap().target, None);
+    assert!(parse_target(0).is_err());
+    assert!(parse_target(1000).is_err());
+    set_goal(&pool, parse_target(12).unwrap()).await.unwrap();
+    assert_eq!(get_goal(&pool).await.unwrap().target, Some(12));
+    set_goal(&pool, parse_target(20).unwrap()).await.unwrap();
+    pool.close().await;
+    let pool = open_koshelf_pool(&path).await.unwrap();
+    run_koshelf_migrations(&pool).await.unwrap();
+    assert_eq!(get_goal(&pool).await.unwrap().target, Some(20));
 }
 
 #[tokio::test]

@@ -297,7 +297,7 @@ Stop any other KoShelf process that is using the same data path first. Leave `--
 
 ## Personal reading tools (fork)
 
-**Yearly reading goal** is a dashboard tile. The number of books to finish is stored in the browser, not in `koshelf.sqlite`. Progress counts completions from 1 January of the dashboard's current day through that day.
+**Yearly reading goal** is a dashboard tile. The number of books to finish is one row in `koshelf.sqlite`, shared by browsers using this server, and it carries into later years until edited. A goal saved by an older build in the browser is copied to the server on the next dashboard visit, then removed from the browser. Progress counts completions from 1 January of the dashboard's current day through that day.
 
 **Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
 reschedules one day later; “Remembered” starts at seven days and doubles up to 90

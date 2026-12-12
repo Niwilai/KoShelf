@@ -956,7 +956,7 @@ use a current binary when rebuilding a cache containing these entries.
 
 These endpoints return their JSON object directly and have no static-export
 counterpart. They use the server's normal authentication and write protection;
-POST requests require `X-KoShelf-Request: 1`.
+POST and PUT requests require `X-KoShelf-Request: 1`.
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -965,6 +965,10 @@ POST requests require `X-KoShelf-Request: 1`.
 | `POST /api/review/{annotation_id}` | JSON `{"action":"again"}`, `remembered`, `hide`, or `restore`; returns 204 |
 | `GET /api/sync` | `configured`, live phase/output, last successful sync, local statistics modification time, and recent history |
 | `POST /api/sync` | Starts the configured command; returns 202, or 409 if unconfigured/already running |
+| `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
+| `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
+
+The reading goal is a single row in `koshelf.sqlite`. It is not tied to a year, so the same number is used until it is replaced. Replacing `library.sqlite` does not remove it.
 
 Review mutations take the current library annotation ID, then resolve a durable
 identity from the book, location and creation time so library re-ingestion does

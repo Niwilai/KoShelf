@@ -14,6 +14,8 @@ import { SyncRoute } from './SyncRoute';
 vi.mock('../api', () => ({
     companionApi: {
         dashboard: vi.fn(),
+        readingGoal: vi.fn(async () => ({ target: null })),
+        setReadingGoal: vi.fn(async (target: number) => ({ target })),
         review: vi.fn(),
         recordReview: vi.fn(),
         sync: vi.fn(),
@@ -56,6 +58,12 @@ afterEach(async () => {
 });
 function setup() {
     vi.useFakeTimers();
+    vi.mocked(companionApi.readingGoal).mockReset();
+    vi.mocked(companionApi.readingGoal).mockResolvedValue({ target: null });
+    vi.mocked(companionApi.setReadingGoal).mockReset();
+    vi.mocked(companionApi.setReadingGoal).mockImplementation(
+        async (target: number) => ({ target }),
+    );
     client = new QueryClient({
         defaultOptions: {
             queries: { retry: false, staleTime: Infinity },
@@ -217,10 +225,12 @@ it('shows helpful dashboard states without statistics or annotations', async () 
         quote: null,
     });
     await render(<DashboardRoute />);
+    await flush();
     expect(container.textContent).toContain('dashboard-no-history');
     expect(container.textContent).toContain('dashboard-no-quotes-help');
     expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
     expect(api.getReadingSummary).not.toHaveBeenCalled();
+    expect(companionApi.setReadingGoal).not.toHaveBeenCalled();
 });
 
 function summary(completions: number): ReadingSummaryData {
@@ -270,11 +280,13 @@ it('saves a yearly goal and shows books finished so far this year', async () => 
     client.setQueryData(['dashboard'], dashboard());
     vi.mocked(api.getReadingSummary).mockResolvedValue(summary(4));
     await render(<DashboardRoute />);
+    await flush();
     expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
     await act(async () => setGoalInput('12'));
     await act(async () => submitGoal());
     await flush();
-    expect(localStorage.getItem('koshelf_reading-goal')).toBe('12');
+    expect(companionApi.setReadingGoal).toHaveBeenCalledWith(12);
+    expect(localStorage.getItem('koshelf_reading-goal')).toBeNull();
     expect(api.getReadingSummary).toHaveBeenCalledWith(
         'all',
         '2026-01-01',
@@ -289,11 +301,14 @@ it('saves a yearly goal and shows books finished so far this year', async () => 
 
 it('keeps the same yearly goal and marks it reached', async () => {
     setup();
-    localStorage.setItem('koshelf_reading-goal', '10');
+    localStorage.setItem('koshelf_reading-goal', '99');
+    vi.mocked(companionApi.readingGoal).mockResolvedValue({ target: 10 });
     client.setQueryData(['dashboard'], dashboard('2026-03-02'));
     vi.mocked(api.getReadingSummary).mockResolvedValue(summary(12));
     await render(<DashboardRoute />);
     await flush();
+    expect(localStorage.getItem('koshelf_reading-goal')).toBeNull();
+    expect(companionApi.setReadingGoal).not.toHaveBeenCalled();
     expect(api.getReadingSummary).toHaveBeenCalledWith(
         'all',
         '2026-01-01',
@@ -307,9 +322,21 @@ it('keeps the same yearly goal and marks it reached', async () => {
     await act(async () => setGoalInput('20'));
     await act(async () => submitGoal());
     await flush();
-    expect(localStorage.getItem('koshelf_reading-goal')).toBe('20');
+    expect(companionApi.setReadingGoal).toHaveBeenCalledWith(20);
     expect(container.textContent).not.toContain(
         'dashboard-yearly-goal-reached',
     );
     expect(container.querySelector('progress')?.getAttribute('max')).toBe('20');
+});
+
+it('copies a browser goal into the server once', async () => {
+    setup();
+    localStorage.setItem('koshelf_reading-goal', '12');
+    client.setQueryData(['dashboard'], dashboard());
+    vi.mocked(api.getReadingSummary).mockResolvedValue(summary(4));
+    await render(<DashboardRoute />);
+    await flush();
+    expect(companionApi.setReadingGoal).toHaveBeenCalledWith(12);
+    expect(localStorage.getItem('koshelf_reading-goal')).toBeNull();
+    expect(container.querySelector('progress')?.getAttribute('max')).toBe('12');
 });
