@@ -261,7 +261,7 @@ export function LibraryOverviewSection({
                                     iconContainerClass="bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-red-600"
                                     icon={LuBan}
                                     iconClass="text-red-600 dark:text-white"
-                                    title={translation.get('status.abandoned')}
+                                    title={translation.get('status.on-hold')}
                                 />
                             )}
                         </div>
