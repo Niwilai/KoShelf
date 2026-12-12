@@ -75,6 +75,86 @@ export function formatAnnotationDatetime(
     });
 }
 
+// ISO 639-2 tags, including bibliographic forms such as ger, mapped to ISO 639-1.
+const ISO639_1: Record<string, string> = {
+    alb: 'sq',
+    ara: 'ar',
+    arm: 'hy',
+    baq: 'eu',
+    bod: 'bo',
+    bul: 'bg',
+    bur: 'my',
+    cat: 'ca',
+    ces: 'cs',
+    chi: 'zh',
+    cym: 'cy',
+    cze: 'cs',
+    dan: 'da',
+    deu: 'de',
+    dut: 'nl',
+    ell: 'el',
+    eng: 'en',
+    est: 'et',
+    eus: 'eu',
+    fas: 'fa',
+    fin: 'fi',
+    fra: 'fr',
+    fre: 'fr',
+    geo: 'ka',
+    ger: 'de',
+    glg: 'gl',
+    gre: 'el',
+    heb: 'he',
+    hin: 'hi',
+    hrv: 'hr',
+    hun: 'hu',
+    hye: 'hy',
+    ice: 'is',
+    ind: 'id',
+    isl: 'is',
+    ita: 'it',
+    jpn: 'ja',
+    kat: 'ka',
+    kor: 'ko',
+    lat: 'la',
+    lav: 'lv',
+    lit: 'lt',
+    mac: 'mk',
+    mao: 'mi',
+    may: 'ms',
+    mkd: 'mk',
+    mri: 'mi',
+    msa: 'ms',
+    mya: 'my',
+    nld: 'nl',
+    nor: 'no',
+    per: 'fa',
+    pol: 'pl',
+    por: 'pt',
+    ron: 'ro',
+    rum: 'ro',
+    rus: 'ru',
+    slk: 'sk',
+    slo: 'sk',
+    slv: 'sl',
+    spa: 'es',
+    sqi: 'sq',
+    srp: 'sr',
+    swe: 'sv',
+    tha: 'th',
+    tib: 'bo',
+    tur: 'tr',
+    ukr: 'uk',
+    vie: 'vi',
+    wel: 'cy',
+    zho: 'zh',
+};
+
+function canonicalLanguage(value: string): string {
+    const base = value.trim().replaceAll('_', '-').toLowerCase().split('-')[0];
+    return ISO639_1[base] ?? base;
+}
+
 export function formatLanguageDisplayName(
     value: string | null | undefined,
 ): string {
@@ -82,11 +162,9 @@ export function formatLanguageDisplayName(
         return '--';
     }
 
-    const normalized = value.trim().replaceAll('_', '-');
-    const [baseLanguage] = normalized.split('-');
-
-    if (!baseLanguage) {
-        return normalized.toUpperCase();
+    const language = canonicalLanguage(value);
+    if (!language) {
+        return value.trim().toUpperCase();
     }
 
     try {
@@ -96,12 +174,9 @@ export function formatLanguageDisplayName(
                 type: 'language',
             },
         );
-        return (
-            displayNames.of(baseLanguage.toLowerCase()) ??
-            normalized.toUpperCase()
-        );
+        return displayNames.of(language) ?? language.toUpperCase();
     } catch {
-        return normalized.toUpperCase();
+        return language.toUpperCase();
     }
 }
 
