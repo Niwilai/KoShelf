@@ -115,7 +115,6 @@ status =
     .completed = Terminé
     .completed-short = Terminé
     .unread = Non lu
-    .abandoned = Abandonné
 book-label = { $count ->
     [one] Livre
    *[other] Livres

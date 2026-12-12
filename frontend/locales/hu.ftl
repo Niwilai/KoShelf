@@ -107,7 +107,6 @@ status =
     .completed = Befejezve
     .completed-short = Befejezett
     .unread = Olvasatlan
-    .abandoned = Félbehagyott
 book-label = { $count ->
    *[other] Könyv
 }

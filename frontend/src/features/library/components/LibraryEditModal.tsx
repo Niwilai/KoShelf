@@ -75,7 +75,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
     },
     {
         value: 'abandoned',
-        labelKey: 'status.abandoned',
+        labelKey: 'status.on-hold',
         active: 'bg-red-50 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-700 dark:text-red-300',
         iconContainer:
             'bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-red-600',
