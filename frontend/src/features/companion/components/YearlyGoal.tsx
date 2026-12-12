@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LuTarget } from 'react-icons/lu';
 import { api } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { StorageManager } from '../../../shared/storage-manager';
 import { Button } from '../../../shared/ui/button/Button';
+import { companionApi } from '../api';
 
 const GOAL_STORAGE_KEY = 'reading-goal';
 const MAX_YEARLY_GOAL = 999;
@@ -28,11 +29,38 @@ function storedYearlyGoal(): number | null {
         : null;
 }
 
+/** Server value wins. A goal saved by an older build is copied once, then dropped. */
+async function loadReadingGoal(): Promise<number | null> {
+    const current = await companionApi.readingGoal();
+    if (typeof current.target === 'number') {
+        StorageManager.removeByKey(GOAL_STORAGE_KEY);
+        return current.target;
+    }
+    const stored = storedYearlyGoal();
+    if (stored === null) return null;
+    const saved = await companionApi.setReadingGoal(stored);
+    StorageManager.removeByKey(GOAL_STORAGE_KEY);
+    return saved.target;
+}
+
 export function YearlyGoal({ day }: { day: string }) {
     const year = /^(\d{4})-\d{2}-\d{2}$/.exec(day)?.[1] ?? '';
-    const [goal, setGoal] = useState<number | null>(storedYearlyGoal);
-    const [editing, setEditing] = useState(goal === null);
-    const [draft, setDraft] = useState(goal === null ? '' : String(goal));
+    const queryClient = useQueryClient();
+    const goalQuery = useQuery({
+        queryKey: ['reading-goal'],
+        queryFn: loadReadingGoal,
+    });
+    const goal = goalQuery.data ?? null;
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState('');
+    const save = useMutation({
+        mutationFn: (target: number) => companionApi.setReadingGoal(target),
+        onSuccess: (saved) => {
+            queryClient.setQueryData(['reading-goal'], saved.target);
+            setDraft(saved.target === null ? '' : String(saved.target));
+            setEditing(false);
+        },
+    });
     const summary = useQuery({
         queryKey: ['yearly-goal', day],
         queryFn: () => api.getReadingSummary('all', `${year}-01-01`, day),
@@ -40,18 +68,15 @@ export function YearlyGoal({ day }: { day: string }) {
         refetchInterval: 60_000,
     });
     const finished = summary.data?.overview.completions;
-    const showEditor = goal === null || editing;
+    const showEditor = goalQuery.isSuccess && (goal === null || editing);
     const reached =
         goal !== null && typeof finished === 'number' && finished >= goal;
 
     function saveGoal(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const next = parseYearlyGoal(draft);
-        if (next === null) return;
-        StorageManager.setByKey(GOAL_STORAGE_KEY, next);
-        setGoal(next);
-        setDraft(String(next));
-        setEditing(false);
+        if (next === null || save.isPending) return;
+        save.mutate(next);
     }
 
     return (
@@ -113,7 +138,9 @@ export function YearlyGoal({ day }: { day: string }) {
                     <Button
                         type="submit"
                         variant="neutral"
-                        disabled={parseYearlyGoal(draft) === null}
+                        disabled={
+                            parseYearlyGoal(draft) === null || save.isPending
+                        }
                     >
                         {translation.get('dashboard-yearly-goal-set')}
                     </Button>
@@ -126,7 +153,21 @@ export function YearlyGoal({ day }: { day: string }) {
                             {translation.get('cancel')}
                         </Button>
                     )}
+                    {save.isError && (
+                        <p className="w-full text-sm text-red-700 dark:text-red-300">
+                            {translation.get('companion-action-failed')}
+                        </p>
+                    )}
                 </form>
+            ) : goalQuery.isPending ? (
+                <div
+                    className="mt-4 h-9 w-28 animate-pulse rounded-md bg-stone-100 dark:bg-stone-800"
+                    aria-hidden="true"
+                />
+            ) : goalQuery.isError ? (
+                <p className="mt-4 text-sm text-red-700 dark:text-red-300">
+                    {translation.get('companion-action-failed')}
+                </p>
             ) : (
                 <div className="mt-4">
                     {summary.isPending ? (

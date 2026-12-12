@@ -57,6 +57,9 @@ export interface ReadingInsightsData {
     languages: TasteBucket[];
     series: TasteBucket[];
 }
+export interface ReadingGoalData {
+    target: number | null;
+}
 export interface GoodreadsRatingData {
     book_id?: string | null;
     rating?: number | null;
@@ -69,6 +72,14 @@ export const companionApi = {
             `/api/reading-insights?range=${range}`,
         ) as Promise<ReadingInsightsData>,
     dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
+    readingGoal: () =>
+        fetchJson('/api/reading-goal') as Promise<ReadingGoalData>,
+    setReadingGoal: (target: number) =>
+        fetchJson('/api/reading-goal', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target }),
+        }) as Promise<ReadingGoalData>,
     review: (hidden: boolean) =>
         fetchJson(`/api/review?hidden=${hidden}`) as Promise<ReviewQueue>,
     recordReview: (id: string, action: ReviewAction) =>

@@ -1,5 +1,6 @@
 //! Durable personal features, available only in serve mode.
 mod dashboard;
+mod goal;
 mod goodreads;
 mod insights;
 mod review;
@@ -10,13 +11,14 @@ mod tests;
 use crate::app::config::SiteConfig;
 use crate::server::ServerState;
 use crate::server::api::error::{ApiResponseError, ApiResult};
+use crate::server::api::responses::error::ApiErrorCode;
 use crate::store::memory::{SharedReadingDataStore, SharedSiteStore, UpdateNotifier};
 use crate::store::sqlite::repo::LibraryRepository;
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use serde::Deserialize;
 use sqlx::SqlitePool;
@@ -71,6 +73,7 @@ pub fn routes() -> Router<ServerState> {
         .route("/api/review/{id}", post(review))
         .route("/api/sync", get(sync_status).post(start_sync))
         .route("/api/items/{id}/goodreads", get(goodreads_rating))
+        .route("/api/reading-goal", get(reading_goal).put(set_reading_goal))
 }
 
 fn companion(state: &ServerState) -> ApiResult<Arc<Companion>> {
@@ -152,6 +155,30 @@ async fn goodreads_rating(
         goodreads::GoodreadsLookup::Missing => Err(ApiResponseError::not_found()),
         goodreads::GoodreadsLookup::Ready(rating) => Ok(Json(rating.into())),
     }
+}
+
+async fn reading_goal(State(state): State<ServerState>) -> ApiResult<Json<goal::ReadingGoal>> {
+    Ok(Json(
+        companion(&state)?.reading_goal().await.map_err(internal)?,
+    ))
+}
+
+async fn set_reading_goal(
+    State(state): State<ServerState>,
+    Json(body): Json<goal::ReadingGoalUpdate>,
+) -> ApiResult<Json<goal::ReadingGoal>> {
+    let target = goal::parse_target(body.target).map_err(|_| {
+        ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "target must be an integer from 1 to 999",
+        )
+    })?;
+    Ok(Json(
+        companion(&state)?
+            .set_reading_goal(target)
+            .await
+            .map_err(internal)?,
+    ))
 }
 
 async fn reading_insights(
