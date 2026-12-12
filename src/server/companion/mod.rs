@@ -19,7 +19,7 @@ use axum::{
     Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
-    routing::{get, post, put},
+    routing::{get, post},
 };
 use serde::Deserialize;
 use sqlx::SqlitePool;
