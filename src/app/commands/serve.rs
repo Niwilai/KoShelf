@@ -160,6 +160,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         reading_data_store.clone(),
         update_notifier.clone(),
         args.common.sync_command.clone(),
+        args.common.send_command.clone(),
     )
     .await?;
     if args.common.sync {

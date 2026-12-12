@@ -4,6 +4,7 @@ mod goal;
 mod goodreads;
 mod insights;
 mod review;
+mod sidecar_send;
 mod sync;
 #[cfg(test)]
 mod tests;
@@ -33,6 +34,7 @@ pub struct Companion {
     reading: SharedReadingDataStore,
     notifier: UpdateNotifier,
     command: Option<String>,
+    send_command: Option<String>,
     gate: Arc<Semaphore>,
     live: Arc<Mutex<sync::LiveSync>>,
     goodreads_gate: Mutex<()>,
@@ -47,6 +49,7 @@ impl Companion {
         reading: SharedReadingDataStore,
         notifier: UpdateNotifier,
         command: Option<String>,
+        send_command: Option<String>,
     ) -> anyhow::Result<Arc<Self>> {
         sqlx::query("UPDATE sync_runs SET status = 'failed', finished_at = ?, error = 'KoShelf stopped before this sync finished.' WHERE status = 'running'")
             .bind(chrono::Utc::now().to_rfc3339()).execute(&pool).await?;
@@ -58,6 +61,7 @@ impl Companion {
             reading,
             notifier,
             command: command.filter(|s| !s.trim().is_empty()),
+            send_command: send_command.filter(|s| !s.trim().is_empty()),
             gate: Arc::new(Semaphore::new(1)),
             live: Arc::new(Mutex::new(sync::LiveSync::default())),
             goodreads_gate: Mutex::new(()),
@@ -72,6 +76,7 @@ pub fn routes() -> Router<ServerState> {
         .route("/api/review", get(queue))
         .route("/api/review/{id}", post(review))
         .route("/api/sync", get(sync_status).post(start_sync))
+        .route("/api/sync/send", post(start_send))
         .route("/api/items/{id}/goodreads", get(goodreads_rating))
         .route("/api/reading-goal", get(reading_goal).put(set_reading_goal))
 }
@@ -134,6 +139,10 @@ async fn sync_status(State(state): State<ServerState>) -> ApiResult<Json<sync::S
 }
 async fn start_sync(State(state): State<ServerState>) -> ApiResult<StatusCode> {
     companion(&state)?.start_sync().await?;
+    Ok(StatusCode::ACCEPTED)
+}
+async fn start_send(State(state): State<ServerState>) -> ApiResult<StatusCode> {
+    companion(&state)?.start_send().await?;
     Ok(StatusCode::ACCEPTED)
 }
 

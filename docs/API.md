@@ -963,8 +963,9 @@ POST and PUT requests require `X-KoShelf-Request: 1`.
 | `GET /api/review` | Today's queue, `reviewed_today`, `daily_goal`, `hidden_count`, `total_due` |
 | `GET /api/review?hidden=true` | Hidden highlights, with the same counters |
 | `POST /api/review/{annotation_id}` | JSON `{"action":"again"}`, `remembered`, `hide`, or `restore`; returns 204 |
-| `GET /api/sync` | `configured`, live phase/output, last successful sync, local statistics modification time, and recent history |
-| `POST /api/sync` | Starts the configured command; returns 202, or 409 if unconfigured/already running |
+| `GET /api/sync` | `configured`, `send_configured`, `pending_sends`, live phase/output, last successful sync, local statistics modification time, and recent history. History rows include `direction` (`pull` or `send`) |
+| `POST /api/sync` | Starts the pull command; returns 202, or 409 if unconfigured, already running, or unsent sidecar edits are queued |
+| `POST /api/sync/send` | Starts the send command for queued sidecar edits and does not refresh the library; returns 202, or 409 if unconfigured or already running |
 | `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
 | `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
 
@@ -973,8 +974,10 @@ The reading goal is a single row in `koshelf.sqlite`. It is not tied to a year, 
 Review mutations take the current library annotation ID, then resolve a durable
 identity from the book, location and creation time so library re-ingestion does
 not reset the schedule. Repeated review submissions on the same logical day are
-idempotent. Restore never consumes another review. The sync endpoint never
-accepts a command from the HTTP request.
+idempotent. Restore never consumes another review. The sync endpoints never
+accept a command from the HTTP request. Sidecar edits made with writeback are
+queued in `sidecar_sends` (`relative_path`, `base_md5`, `edited_md5`). Pull
+returns 409 while that queue is not empty.
 
 Library list and collection items additionally expose `highlight_count` and
 nullable `estimated_remaining_seconds` for automatic collections.

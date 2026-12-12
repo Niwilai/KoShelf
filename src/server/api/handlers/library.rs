@@ -308,6 +308,13 @@ impl WriteContext {
     }
 
     async fn finish(&self, state: &ServerState) -> ApiResult<axum::response::Response> {
+        if let Some(companion) = &state.companion
+            && let Err(error) = companion
+                .note_sidecar_edit(&self.captured.bytes, &self.captured.primary_path)
+                .await
+        {
+            warn!("Saved sidecar but could not queue it for Kindle send: {error:#}");
+        }
         let result = async {
             let captured =
                 CapturedMetadata::capture(&self.captured.primary_path, self.captured.kind)?;

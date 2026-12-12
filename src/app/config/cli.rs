@@ -199,10 +199,15 @@ pub struct CommonArgs {
     #[arg(long, env = "KOSHELF_SYNC", default_value = "false")]
     pub sync: bool,
 
-    /// Shell command for --sync and the Sync now button (e.g. rsync to pull latest books).
+    /// Shell command for --sync and the Pull from Kindle button (e.g. rsync to pull latest books).
     /// Runs via `sh -c`; nonzero exit means failure. Serve mode keeps the library available.
     #[arg(long, env = "KOSHELF_SYNC_COMMAND")]
     pub sync_command: Option<String>,
+
+    /// Shell command for Send to Kindle. KoShelf sets `KOSHELF_LIBRARY_PATH` and `KOSHELF_DB`.
+    /// The command uploads queued sidecar edits and does not pull.
+    #[arg(long, env = "KOSHELF_SEND_COMMAND")]
+    pub send_command: Option<String>,
 }
 
 /// Arguments for the `serve` subcommand.

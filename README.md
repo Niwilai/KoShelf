@@ -33,7 +33,7 @@ The following additions and behavior changes are relative to upstream **2026.10.
 | **Reading taste** | Reading-time breakdowns by author, genre, language, and series for the same selected period. Shared authors and genres split time evenly; missing metadata remains visible. | Server |
 | **Quote of the day** | A daily selection from your own highlights, with the book’s cover, title, author, chapter, and a link back to the book. The selection is saved on the server and shared across browsers and restarts. | Server |
 | **Highlight review** | A daily goal of five highlights, with **Show tomorrow**, **Remembered**, **Hide**, and restore actions. Review progress persists across library rescans. | Server |
-| **Sync overview** | **Sync now**, live transfer and library-refresh status, command output, last successful sync, local statistics freshness, and the last three syncs with added/updated/removed books and new highlight counts. | Server |
+| **Sync overview** | **Send to Kindle** for queued sidecar edits and **Pull from Kindle** for books and reading data, with live status, command output, and the last three runs. | Server |
 | **Library-wide Notes** | Browse highlights, notes, and bookmarks together; filter by annotation type and one or more books; search text, comments, titles, authors, and chapters; jump to the source book. | Server and static export |
 | **KOReader collections** | Import your existing shelves from `collection.lua`, preserving collection and book ordering, including matched metadata-only library entries. | Server and static export |
 | **Automatic collections** | Built-in shelves for books to pick up again, finished books with highlights, and books with up to two estimated hours remaining. | Server and static export |
@@ -45,7 +45,7 @@ The following additions and behavior changes are relative to upstream **2026.10.
 | **Completion and streak handling** | Recognize KOReader's explicit **Complete** status when no completion was detected from page history. Streaks count positive reading time and exclude future-dated activity. | Server and static export |
 | **Highlight appearance** | Render KOReader underline, strikeout, and invert styles in annotation cards. Book-cover highlight badges use a consistent blue across reading statuses. | Server and static export |
 | **Typography and branding** | System sans-serif typography, a custom book-page K logo and matching app icons, and a narrower desktop sidebar with aligned content. | Server and static export |
-| **Command-line conveniences** | `serve --open` launches the browser, on the sync tab when `--sync` is also set. `--sync-command` and optional `--sync` run your transfer command. `--rebuild` deletes the shelf cache and saved book copies, then builds again from the current files. Existing relative book-file symlinks are resolved before replacement. | CLI; sync and rebuild described below |
+| **Command-line conveniences** | `serve --open` launches the browser, on the sync tab when `--sync` is also set. `--sync-command` pulls from the device and `--send-command` uploads queued sidecar edits. `--rebuild` deletes the shelf cache and saved book copies, then builds again from the current files. Existing relative book-file symlinks are resolved before replacement. | CLI; sync and rebuild described below |
 
 ### Daily dashboard and review
 
@@ -79,7 +79,7 @@ A match is cached for seven days and a real miss for twelve hours in `koshelf.sq
 
 ### Configurable sync
 
-Sync uses your own shell command or script; there is no hardcoded device or rsync path. Configure it with `--sync-command`, `KOSHELF_SYNC_COMMAND`, or the configuration file to enable **Sync now**. Adding `--sync` starts a tracked background sync after the local library initializes in server mode, or runs the command before processing a static export. In server mode that start also opens on the sync overview, and `--open` launches the browser there. Without `--sync`, startup uses the existing local data and the dashboard remains the home page.
+Sync uses your own shell commands; there is no hardcoded device or rsync path. `--sync-command` (`KOSHELF_SYNC_COMMAND`) enables **Pull from Kindle**. `--send-command` (`KOSHELF_SEND_COMMAND`) enables **Send to Kindle**, which uploads sidecar files edited in KoShelf and does not pull afterwards. While those edits are still queued in `koshelf.sqlite`, pull stays off so a Kindle-to-Mac copy cannot replace them. Adding `--sync` starts a tracked pull after the local library initializes in server mode, or runs the pull command before processing a static export. In server mode that start also opens on the sync overview, and `--open` launches the browser there. Without `--sync`, startup uses the existing local data and the dashboard remains the home page. Edits are queued only when the server is started with `--enable-writeback`.
 
 `--rebuild` deletes `library.sqlite`, its WAL files, and the saved copies under `<data-path>/library`, then the same command builds the shelf from the files now in the library. `koshelf.sqlite` and the ebook folders stay. Put the flag before the subcommand or after `serve` / `export`, use it once, and leave it off ordinary starts. On `serve`, a startup sync still begins after that rebuild.
 
@@ -161,10 +161,11 @@ To enable the dashboard's reading activity, imported collections, and the sync b
 koshelf serve --library-path ./library/books --data-path ./_data \
   --statistics-db ./library/statistics.sqlite3 \
   --collections-path ./library/collection.lua \
-  --sync-command '/absolute/path/to/your-sync-script.sh' --open
+  --sync-command '/absolute/path/to/your-pull-script.sh' \
+  --send-command '/absolute/path/to/your-send-script.sh' --open
 ```
 
-Replace the example paths with your own. The library should include KOReader metadata containing your highlights; reading activity comes from `statistics.sqlite3`. Omit `--collections-path` or `--sync-command` if you do not use them, and omit `--open` on a headless server. Add `--sync` if you also want a transfer on startup. Add `--rebuild` only for a one-time shelf reset after the library files are already current:
+Replace the example paths with your own. The library should include KOReader metadata containing your highlights; reading activity comes from `statistics.sqlite3`. Omit `--collections-path`, `--sync-command`, or `--send-command` if you do not use them, and omit `--open` on a headless server. Add `--sync` if you also want a pull on startup. Add `--enable-writeback` so status and note edits are queued for send. Add `--rebuild` only for a one-time shelf reset after the library files are already current:
 
 ```bash
 koshelf --rebuild serve --library-path ./library/books --data-path ./_data \

@@ -133,6 +133,11 @@ fn merge_common_with_file_config(
         {
             common.sync_command = Some(cmd.clone());
         }
+        if let Some(ref cmd) = sync.send_command
+            && not_explicit(matches, "send_command")
+        {
+            common.send_command = Some(cmd.clone());
+        }
     }
 
     // ── statistics section ───────────────────────────────────────

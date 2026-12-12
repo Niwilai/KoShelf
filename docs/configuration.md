@@ -312,13 +312,15 @@ currently reading items with up to two estimated hours remaining. The estimate
 uses recorded reading time and progress; missing or invalid estimates are excluded.
 These shelves update with library data and also work in static exports.
 
-**Sync overview** is available in serve mode. Set a command to enable **Sync now**:
+**Sync overview** is available in serve mode. **Pull from Kindle** uses `--sync-command`. **Send to Kindle** uses `--send-command` and uploads only sidecar files edited while writeback is on. Send does not pull, and pull waits while any of those edits are still queued in `koshelf.sqlite`.
 
 ```sh
 koshelf serve --library-path ./library/books --data-path ./_data \
   --statistics-db ./library/statistics.sqlite3 \
   --collections-path ./library/collection.lua \
-  --sync-command "$HOME/.sync-from-kindle.sh"
+  --sync-command "$HOME/.sync-from-kindle.sh" \
+  --send-command "$HOME/.sync-to-kindle.sh" \
+  --enable-writeback
 ```
 
 Add `--sync` to start a tracked sync after the local library initializes. That
@@ -331,7 +333,9 @@ command that silently skips work and exits zero cannot be distinguished from suc
 
 The overview shows the latest successful run, local statistics modification time,
 transfer/refresh phases, recent outcomes, added/updated/removed items, new highlights,
-and the last 16 KiB of command output. Only syncs started through KoShelf are tracked;
+and the last 16 KiB of command output. A send run records that the queued sidecars
+were handed to the send command. KoShelf sets `KOSHELF_LIBRARY_PATH` and `KOSHELF_DB`
+for that command. Only syncs started through KoShelf are tracked;
 external transfers are still picked up by the file watcher. The history is shared
 by all authenticated users of the server (or all visitors when auth is disabled).
 A failed attempt keeps the previous successful timestamp. Interrupted runs are
