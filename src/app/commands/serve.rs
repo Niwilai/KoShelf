@@ -161,6 +161,7 @@ pub(crate) async fn serve(args: ServeArgs) -> Result<()> {
         update_notifier.clone(),
         args.common.sync_command.clone(),
         args.common.send_command.clone(),
+        crate::server::companion::bookorbit::load_account(&output_dir),
     )
     .await?;
     if args.common.sync {

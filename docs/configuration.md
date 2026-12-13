@@ -323,6 +323,18 @@ koshelf serve --library-path ./library/books --data-path ./_data \
   --enable-writeback
 ```
 
+**BookOrbit progress** is a separate button on that page. Choose one or more books in the dropdown; only those are compared with BookOrbit. Leaving the dropdown empty does not sync the library. Highlights are not synced. Pull from the Kindle first, so KoShelf is looking at the current Mac copies. A newer BookOrbit position is written into the sidecar and queued for Send to Kindle; you still press Send yourself. Leave the BookOrbit KOReader plugin and KOReader's built-in Progress sync off, so they are not writing progress at the same time.
+
+Put the address and the KOReader sync login in `bookorbit.toml` inside the KoShelf data folder (`--data-path`):
+
+```toml
+url = "http://127.0.0.1:18383"
+user = "koreader-user"
+password = "koreader-password"
+```
+
+`KOSHELF_BOOKORBIT_URL`, `KOSHELF_BOOKORBIT_USER`, and `KOSHELF_BOOKORBIT_PASSWORD` override those fields. A URL copied from the plugin may end in `/api/v1`; KoShelf strips that.
+
 Add `--sync` to start a tracked sync after the local library initializes. That
 server process opens on the sync overview, and `--open` launches the browser
 there. The web interface stays available during the transfer and refresh. Export

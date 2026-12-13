@@ -87,6 +87,15 @@ pub struct CollectionItemRow {
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]
+pub struct SidecarPositionRow {
+    pub item_id: String,
+    pub title: String,
+    pub authors_json: sqlx::types::Json<Vec<String>>,
+    pub partial_md5: String,
+    pub metadata_path: String,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow)]
 pub struct FingerprintRow {
     #[sqlx(default)]
     pub custom_state: Option<String>,

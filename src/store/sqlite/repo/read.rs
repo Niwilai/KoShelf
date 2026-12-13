@@ -16,6 +16,27 @@ use crate::store::sqlite::repo::LibraryRepository;
 use crate::store::sqlite::repo::rows::FingerprintRow;
 
 impl LibraryRepository {
+    /// Books that have a sidecar and a partial MD5, so a position can be matched.
+    pub(crate) async fn list_sidecar_positions(
+        &self,
+    ) -> Result<Vec<super::rows::SidecarPositionRow>> {
+        sqlx::query_as(
+            "SELECT i.id AS item_id, i.title AS title, i.authors_json AS authors_json,
+                    i.partial_md5_checksum AS partial_md5, f.metadata_path AS metadata_path
+             FROM library_items i
+             JOIN library_item_fingerprints f ON f.item_id = i.id
+             WHERE i.is_archived = 0
+               AND i.content_type = 'book'
+               AND i.progress_percentage IS NOT NULL
+               AND i.partial_md5_checksum IS NOT NULL
+               AND f.metadata_path IS NOT NULL
+             ORDER BY i.title COLLATE NOCASE, i.id",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .context("Failed to list sidecar positions")
+    }
+
     pub async fn reading_taste_metadata(&self) -> Result<Vec<super::rows::ReadingTasteMetadata>> {
         sqlx::query_as("SELECT id, partial_md5_checksum, authors_json, subjects_json, language, series_json FROM library_items ORDER BY id")
             .fetch_all(&self.pool)

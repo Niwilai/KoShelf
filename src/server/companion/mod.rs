@@ -1,4 +1,5 @@
 //! Durable personal features, available only in serve mode.
+pub(crate) mod bookorbit;
 mod dashboard;
 mod goal;
 mod goodreads;
@@ -35,6 +36,7 @@ pub struct Companion {
     notifier: UpdateNotifier,
     command: Option<String>,
     send_command: Option<String>,
+    bookorbit: Option<bookorbit::BookOrbitAccount>,
     gate: Arc<Semaphore>,
     live: Arc<Mutex<sync::LiveSync>>,
     goodreads_gate: Mutex<()>,
@@ -50,6 +52,7 @@ impl Companion {
         notifier: UpdateNotifier,
         command: Option<String>,
         send_command: Option<String>,
+        bookorbit: Option<bookorbit::BookOrbitAccount>,
     ) -> anyhow::Result<Arc<Self>> {
         sqlx::query("UPDATE sync_runs SET status = 'failed', finished_at = ?, error = 'KoShelf stopped before this sync finished.' WHERE status = 'running'")
             .bind(chrono::Utc::now().to_rfc3339()).execute(&pool).await?;
@@ -62,6 +65,7 @@ impl Companion {
             notifier,
             command: command.filter(|s| !s.trim().is_empty()),
             send_command: send_command.filter(|s| !s.trim().is_empty()),
+            bookorbit,
             gate: Arc::new(Semaphore::new(1)),
             live: Arc::new(Mutex::new(sync::LiveSync::default())),
             goodreads_gate: Mutex::new(()),
@@ -77,6 +81,7 @@ pub fn routes() -> Router<ServerState> {
         .route("/api/review/{id}", post(review))
         .route("/api/sync", get(sync_status).post(start_sync))
         .route("/api/sync/send", post(start_send))
+        .route("/api/sync/bookorbit", post(start_bookorbit))
         .route("/api/items/{id}/goodreads", get(goodreads_rating))
         .route("/api/reading-goal", get(reading_goal).put(set_reading_goal))
 }
@@ -143,6 +148,17 @@ async fn start_sync(State(state): State<ServerState>) -> ApiResult<StatusCode> {
 }
 async fn start_send(State(state): State<ServerState>) -> ApiResult<StatusCode> {
     companion(&state)?.start_send().await?;
+    Ok(StatusCode::ACCEPTED)
+}
+#[derive(Deserialize)]
+struct BookOrbitRequest {
+    item_ids: Vec<String>,
+}
+async fn start_bookorbit(
+    State(state): State<ServerState>,
+    Json(body): Json<BookOrbitRequest>,
+) -> ApiResult<StatusCode> {
+    companion(&state)?.start_bookorbit(body.item_ids).await?;
     Ok(StatusCode::ACCEPTED)
 }
 

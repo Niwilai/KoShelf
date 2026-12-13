@@ -1,5 +1,6 @@
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LuArrowUp, LuRefreshCw } from 'react-icons/lu';
+import { LuArrowLeftRight, LuArrowUp, LuRefreshCw } from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -9,7 +10,8 @@ import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { Button } from '../../../shared/ui/button/Button';
 import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
 import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
-import { companionApi } from '../api';
+import { SearchableMultiSelect } from '../../../shared/ui/selectors/SearchableMultiSelect';
+import { companionApi, type BookOrbitBook } from '../api';
 
 function date(value: string | null) {
     return value
@@ -28,6 +30,13 @@ function TransferLog({ output }: { output: string }) {
             </pre>
         </details>
     );
+}
+
+const noBooks: BookOrbitBook[] = [];
+
+function bookLabel(book: BookOrbitBook) {
+    const authors = book.authors.filter(Boolean).join(', ');
+    return authors ? `${book.title} — ${authors}` : book.title;
 }
 
 const statusLabels = {
@@ -55,6 +64,22 @@ export function SyncRoute() {
         onSuccess: () =>
             client.invalidateQueries({ queryKey: ['sync-overview'] }),
     });
+    const bookorbit = useMutation({
+        mutationFn: (itemIds: string[]) => companionApi.startBookOrbit(itemIds),
+        onSuccess: () =>
+            client.invalidateQueries({ queryKey: ['sync-overview'] }),
+    });
+    const [chosenBooks, setChosenBooks] = useState<Set<string>>(new Set());
+    const books = query.data?.bookorbit_books ?? noBooks;
+    const bookOptions = useMemo(
+        () => books.map((book) => ({ value: book.id, label: bookLabel(book) })),
+        [books],
+    );
+    const activeChoice = useMemo(() => {
+        const allowed = new Set(bookOptions.map((option) => option.value));
+        const next = new Set([...chosenBooks].filter((id) => allowed.has(id)));
+        return next.size === chosenBooks.size ? chosenBooks : next;
+    }, [bookOptions, chosenBooks]);
     const data = query.data;
     useDocumentTitle(translation.get('sync-overview'), siteQuery.data?.title);
     const stale =
@@ -91,7 +116,11 @@ export function SyncRoute() {
                                                           : data.live.phase ===
                                                               'sending'
                                                             ? 'sync-send-running'
-                                                            : 'sync-transferring',
+                                                            : data.live
+                                                                    .phase ===
+                                                                'bookorbit'
+                                                              ? 'sync-bookorbit-running'
+                                                              : 'sync-transferring',
                                                 )}
                                             </h2>
                                             <p className="text-sm text-gray-500 dark:text-dark-400">
@@ -135,13 +164,61 @@ export function SyncRoute() {
                                                 {translation.get(
                                                     data.live.running &&
                                                         data.live.phase !==
-                                                            'sending'
+                                                            'sending' &&
+                                                        data.live.phase !==
+                                                            'bookorbit'
                                                         ? 'sync-running'
                                                         : 'sync-now',
                                                 )}
                                             </Button>
+                                            <Button
+                                                variant="neutral"
+                                                icon={LuArrowLeftRight}
+                                                disabled={
+                                                    !data.bookorbit_configured ||
+                                                    activeChoice.size === 0 ||
+                                                    data.live.running ||
+                                                    bookorbit.isPending
+                                                }
+                                                onClick={() =>
+                                                    bookorbit.mutate([
+                                                        ...activeChoice,
+                                                    ])
+                                                }
+                                            >
+                                                {translation.get(
+                                                    data.live.phase ===
+                                                        'bookorbit'
+                                                        ? 'sync-bookorbit-running'
+                                                        : 'sync-bookorbit',
+                                                )}
+                                            </Button>
                                         </div>
                                     </div>
+                                    {data.bookorbit_configured && (
+                                        <SearchableMultiSelect
+                                            options={bookOptions}
+                                            selected={activeChoice}
+                                            onChange={setChosenBooks}
+                                            requireSelection
+                                            fullWidth
+                                            allLabel={translation.get(
+                                                'sync-bookorbit-choose',
+                                            )}
+                                            ariaLabel={translation.get(
+                                                'sync-bookorbit-choose',
+                                            )}
+                                            searchPlaceholder={translation.get(
+                                                'sync-bookorbit-search',
+                                            )}
+                                            selectedCountLabel={(count) =>
+                                                translation.get(
+                                                    'sync-bookorbit-selected',
+                                                    { count },
+                                                )
+                                            }
+                                        />
+                                    )}
                                     <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                                         <div>
                                             <dt className="text-gray-500 dark:text-dark-400">
@@ -188,12 +265,21 @@ export function SyncRoute() {
                                                 )}
                                             </p>
                                         )}
+                                    {!data.bookorbit_configured && (
+                                        <p className="text-sm">
+                                            {translation.get(
+                                                'sync-bookorbit-not-configured',
+                                            )}
+                                        </p>
+                                    )}
                                     {stale && (
                                         <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
                                             {translation.get('sync-stale')}
                                         </p>
                                     )}
-                                    {(mutation.isError || send.isError) && (
+                                    {(mutation.isError ||
+                                        send.isError ||
+                                        bookorbit.isError) && (
                                         <p
                                             role="alert"
                                             className="text-red-600 dark:text-red-400"
@@ -202,8 +288,11 @@ export function SyncRoute() {
                                                 'companion-action-failed',
                                             )}{' '}
                                             {
-                                                (mutation.error ?? send.error)
-                                                    ?.message
+                                                (
+                                                    mutation.error ??
+                                                    send.error ??
+                                                    bookorbit.error
+                                                )?.message
                                             }
                                         </p>
                                     )}
@@ -218,7 +307,10 @@ export function SyncRoute() {
                                                     data.live.phase ===
                                                         'indexing'
                                                         ? 'sync-indexing-description'
-                                                        : 'sync-transferring-description',
+                                                        : data.live.phase ===
+                                                            'bookorbit'
+                                                          ? 'sync-bookorbit-description'
+                                                          : 'sync-transferring-description',
                                                 )}
                                             </p>
                                             <TransferLog
@@ -271,7 +363,25 @@ export function SyncRoute() {
                                                     </p>
                                                 )}
                                             {run.status === 'succeeded' &&
-                                                run.direction !== 'send' && (
+                                                run.direction ===
+                                                    'bookorbit' && (
+                                                    <p className="text-sm">
+                                                        {translation.get(
+                                                            'sync-bookorbit-result',
+                                                            {
+                                                                sent: run.added,
+                                                                written:
+                                                                    run.updated,
+                                                                skipped:
+                                                                    run.removed,
+                                                            },
+                                                        )}
+                                                    </p>
+                                                )}
+                                            {run.status === 'succeeded' &&
+                                                run.direction !== 'send' &&
+                                                run.direction !==
+                                                    'bookorbit' && (
                                                     <p className="text-sm">
                                                         {translation.get(
                                                             'sync-changes',

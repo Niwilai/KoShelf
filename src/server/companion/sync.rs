@@ -37,9 +37,18 @@ pub struct SyncRun {
     error: Option<String>,
 }
 #[derive(Serialize)]
+pub struct BookOrbitBook {
+    id: String,
+    title: String,
+    authors: Vec<String>,
+}
+
+#[derive(Serialize)]
 pub struct SyncOverview {
     configured: bool,
     send_configured: bool,
+    bookorbit_configured: bool,
+    bookorbit_books: Vec<BookOrbitBook>,
     pending_sends: i64,
     live: LiveSync,
     last_success_at: Option<String>,
@@ -67,9 +76,22 @@ impl Companion {
             .max()
             .map(|t| DateTime::<Utc>::from(t).to_rfc3339());
         let pending_sends = super::sidecar_send::pending_count(&self.pool).await?;
+        let bookorbit_books = self
+            .repo
+            .list_sidecar_positions()
+            .await?
+            .into_iter()
+            .map(|book| BookOrbitBook {
+                id: book.item_id,
+                title: book.title,
+                authors: book.authors_json.0,
+            })
+            .collect();
         Ok(SyncOverview {
             configured: self.command.is_some(),
             send_configured: self.send_command.is_some(),
+            bookorbit_configured: self.bookorbit.is_some(),
+            bookorbit_books,
             pending_sends,
             live: self.live.lock().await.clone(),
             last_success_at,
