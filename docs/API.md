@@ -966,9 +966,10 @@ POST and PUT requests require `X-KoShelf-Request: 1`.
 | `GET /api/review` | Today's queue, `reviewed_today`, `daily_goal`, `hidden_count`, `total_due` |
 | `GET /api/review?hidden=true` | Hidden highlights, with the same counters |
 | `POST /api/review/{annotation_id}` | JSON `{"action":"again"}`, `remembered`, `hide`, or `restore`; returns 204 |
-| `GET /api/sync` | `configured`, `send_configured`, `pending_sends`, live phase/output, last successful sync, local statistics modification time, and recent history. History rows include `direction` (`pull` or `send`) |
+| `GET /api/sync` | `configured`, `send_configured`, `bookorbit_configured`, `bookorbit_books` (`id`, `title`, `authors`), `pending_sends`, live phase/output, last successful sync, local statistics modification time, and recent history. History rows include `direction` (`pull`, `send`, or `bookorbit`) |
 | `POST /api/sync` | Starts the pull command; returns 202, or 409 if unconfigured, already running, or unsent sidecar edits are queued |
 | `POST /api/sync/send` | Starts the send command for queued sidecar edits and does not refresh the library; returns 202, or 409 if unconfigured or already running |
+| `POST /api/sync/bookorbit` | JSON `{ "item_ids": ["…"] }`. Exchanges reading positions for those books only (no highlights). Returns 202, 400 if `item_ids` is empty or none of them have a position, or 409 if BookOrbit is not configured or a sync is already running. A BookOrbit run may queue sidecar writes; it does not wait for the send queue to be empty |
 | `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
 | `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
 

@@ -27,6 +27,10 @@ type SearchableMultiSelectProps = {
     ariaLabel: string;
     searchPlaceholder?: string;
     triggerClassName?: string;
+    /** Empty means every option. When set, empty means nothing is chosen. */
+    requireSelection?: boolean;
+    fullWidth?: boolean;
+    selectedCountLabel?: (count: number) => ReactNode;
 };
 
 export function SearchableMultiSelect({
@@ -37,13 +41,16 @@ export function SearchableMultiSelect({
     ariaLabel,
     searchPlaceholder,
     triggerClassName,
+    requireSelection = false,
+    fullWidth = false,
+    selectedCountLabel,
 }: SearchableMultiSelectProps) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
 
-    const isAllSelected = selected.size === 0;
+    const isAllSelected = !requireSelection && selected.size === 0;
 
     useEffect(() => {
         if (open) {
@@ -75,13 +82,15 @@ export function SearchableMultiSelect({
     }, [onChange]);
 
     const triggerLabel = useMemo(() => {
-        if (isAllSelected) return allLabel;
+        if (selected.size === 0) return allLabel;
         if (selected.size === 1) {
             const id = [...selected][0];
             return options.find((o) => o.value === id)?.label ?? allLabel;
         }
-        return `${selected.size} selected`;
-    }, [isAllSelected, selected, options, allLabel]);
+        return selectedCountLabel
+            ? selectedCountLabel(selected.size)
+            : `${selected.size} selected`;
+    }, [selected, options, allLabel, selectedCountLabel]);
 
     return (
         <>
@@ -94,19 +103,21 @@ export function SearchableMultiSelect({
                     if (!open) setSearch('');
                     setOpen((current) => !current);
                 }}
-                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-gray-900 dark:text-white sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-3 ${triggerClassName ?? ''}`}
+                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-gray-900 dark:text-white sm:gap-2 sm:justify-start ${fullWidth ? 'w-full justify-start gap-2 px-3' : 'w-10 sm:w-auto sm:px-4 sm:pl-3'} ${triggerClassName ?? ''}`}
             >
                 <LuSearch
-                    className={`sm:hidden w-5 h-5 shrink-0 ${isAllSelected ? 'text-gray-600 dark:text-gray-300' : 'text-primary-500'}`}
+                    className={`${fullWidth ? 'hidden' : 'sm:hidden'} w-5 h-5 shrink-0 ${isAllSelected ? 'text-gray-600 dark:text-gray-300' : 'text-primary-500'}`}
                     aria-hidden="true"
                 />
-                <span className="hidden sm:inline font-medium truncate min-w-0">
+                <span
+                    className={`${fullWidth ? 'inline' : 'hidden sm:inline'} font-medium truncate min-w-0`}
+                >
                     {triggerLabel}
                 </span>
-                {!isAllSelected && (
+                {selected.size > 0 && (
                     <button
                         type="button"
-                        className="hidden sm:flex items-center justify-center w-4 h-4 rounded-full bg-gray-300/60 dark:bg-dark-600/60 hover:bg-gray-400/60 dark:hover:bg-dark-500/60 shrink-0"
+                        className={`${fullWidth ? 'flex' : 'hidden sm:flex'} items-center justify-center w-4 h-4 rounded-full bg-gray-300/60 dark:bg-dark-600/60 hover:bg-gray-400/60 dark:hover:bg-dark-500/60 shrink-0`}
                         aria-label="Clear selection"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -117,7 +128,7 @@ export function SearchableMultiSelect({
                     </button>
                 )}
                 <LuChevronDown
-                    className="hidden sm:block w-4 h-4 text-primary-400 shrink-0"
+                    className={`${fullWidth ? 'block ml-auto' : 'hidden sm:block'} w-4 h-4 text-primary-400 shrink-0`}
                     aria-hidden="true"
                 />
             </button>
@@ -146,7 +157,7 @@ export function SearchableMultiSelect({
                 </div>
 
                 <div className="max-h-64 overflow-y-auto py-1">
-                    {!search.trim() && (
+                    {!requireSelection && !search.trim() && (
                         <button
                             type="button"
                             onClick={selectAll}

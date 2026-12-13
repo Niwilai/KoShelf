@@ -11,6 +11,37 @@ import { companionApi, type ReviewQueue, type SyncOverview } from '../api';
 import { ReviewRoute } from './ReviewRoute';
 import { SyncRoute } from './SyncRoute';
 
+vi.mock('../../../shared/ui/selectors/SearchableMultiSelect', () => ({
+    SearchableMultiSelect: ({
+        options,
+        selected,
+        onChange,
+        allLabel,
+    }: {
+        options: { value: string; label: string }[];
+        selected: Set<string>;
+        onChange: (selected: Set<string>) => void;
+        allLabel: string;
+    }) => (
+        <div>
+            <span>{allLabel}</span>
+            {options.map((option) => (
+                <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => {
+                        const next = new Set(selected);
+                        if (next.has(option.value)) next.delete(option.value);
+                        else next.add(option.value);
+                        onChange(next);
+                    }}
+                >
+                    {option.label}
+                </button>
+            ))}
+        </div>
+    ),
+}));
 vi.mock('../api', () => ({
     companionApi: {
         dashboard: vi.fn(),
@@ -21,6 +52,7 @@ vi.mock('../api', () => ({
         sync: vi.fn(),
         startSync: vi.fn(),
         startSend: vi.fn(),
+        startBookOrbit: vi.fn(),
     },
 }));
 vi.mock('../components/ReadingInsights', () => ({
@@ -141,6 +173,8 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     const data: SyncOverview = {
         configured: true,
         send_configured: true,
+        bookorbit_configured: false,
+        bookorbit_books: [],
         pending_sends: 0,
         live: { running: false, phase: 'idle', output: '' },
         last_success_at: null,
@@ -167,6 +201,8 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     expect(button('sync-now').disabled).toBe(true);
     expect(container.textContent).toContain('sync-not-configured');
     expect(button('sync-send').disabled).toBe(true);
+    expect(button('sync-bookorbit').disabled).toBe(true);
+    expect(container.textContent).toContain('sync-bookorbit-not-configured');
 });
 
 it('keeps pull off while sidecar edits are waiting to be sent', async () => {
@@ -174,6 +210,10 @@ it('keeps pull off while sidecar edits are waiting to be sent', async () => {
     const data: SyncOverview = {
         configured: true,
         send_configured: true,
+        bookorbit_configured: true,
+        bookorbit_books: [
+            { id: 'book-1', title: 'Forgiveness', authors: ['Osho'] },
+        ],
         pending_sends: 2,
         live: { running: false, phase: 'idle', output: '' },
         last_success_at: null,
@@ -184,7 +224,23 @@ it('keeps pull off while sidecar edits are waiting to be sent', async () => {
     await render(<SyncRoute />);
     expect(button('sync-send').disabled).toBe(false);
     expect(button('sync-now').disabled).toBe(true);
+    expect(button('sync-bookorbit').disabled).toBe(true);
     expect(container.textContent).toContain('sync-pending');
+    expect(container.textContent).not.toContain(
+        'sync-bookorbit-not-configured',
+    );
+    const option = Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Forgiveness'),
+    );
+    expect(option).toBeTruthy();
+    await act(async () => option!.click());
+    await flush();
+    expect(button('sync-bookorbit').disabled).toBe(false);
+    vi.mocked(companionApi.sync).mockResolvedValue(data);
+    vi.mocked(companionApi.startBookOrbit).mockResolvedValue(null);
+    await act(async () => button('sync-bookorbit').click());
+    await flush();
+    expect(companionApi.startBookOrbit).toHaveBeenCalledWith(['book-1']);
     await act(async () =>
         client.setQueryData(['sync-overview'], {
             ...data,

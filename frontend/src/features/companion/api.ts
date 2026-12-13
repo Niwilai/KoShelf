@@ -17,7 +17,7 @@ export interface SyncRun {
     started_at: string;
     finished_at: string | null;
     status: 'running' | 'succeeded' | 'failed';
-    direction?: 'pull' | 'send';
+    direction?: 'pull' | 'send' | 'bookorbit';
     added: number;
     updated: number;
     removed: number;
@@ -25,9 +25,16 @@ export interface SyncRun {
     output: string;
     error: string | null;
 }
+export interface BookOrbitBook {
+    id: string;
+    title: string;
+    authors: string[];
+}
 export interface SyncOverview {
     configured: boolean;
     send_configured: boolean;
+    bookorbit_configured: boolean;
+    bookorbit_books: BookOrbitBook[];
     pending_sends: number;
     live: { running: boolean; phase: string; output: string };
     last_success_at: string | null;
@@ -94,6 +101,12 @@ export const companionApi = {
     sync: () => fetchJson('/api/sync') as Promise<SyncOverview>,
     startSync: () => fetchJson('/api/sync', { method: 'POST' }),
     startSend: () => fetchJson('/api/sync/send', { method: 'POST' }),
+    startBookOrbit: (itemIds: string[]) =>
+        fetchJson('/api/sync/bookorbit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item_ids: itemIds }),
+        }),
     goodreads: (id: string) =>
         fetchJson(
             `/api/items/${encodeURIComponent(id)}/goodreads`,

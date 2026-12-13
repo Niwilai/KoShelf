@@ -136,6 +136,7 @@ async fn sidecar_edit_keeps_the_original_checksum_and_blocks_pull() {
     let overview = serde_json::to_value(c.sync_overview().await.unwrap()).unwrap();
     assert_eq!(overview["pending_sends"], 1);
     assert_eq!(overview["send_configured"], false);
+    assert_eq!(overview["bookorbit_configured"], false);
     assert!(c.start_sync().await.is_err());
     let runs: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM sync_runs")
         .fetch_one(&c.pool)
@@ -181,6 +182,7 @@ async fn fixture(command: Option<String>) -> (tempfile::TempDir, Arc<super::Comp
         Arc::new(ReadingDataStore::new()),
         UpdateNotifier::new("test", "now"),
         command,
+        None,
         None,
     )
     .await
@@ -278,6 +280,7 @@ async fn sync_runs_are_exclusive_and_failures_preserve_last_success() {
         c.notifier.clone(),
         Some("echo offline >&2; exit 69".into()),
         None,
+        None,
     )
     .await
     .unwrap();
@@ -361,6 +364,7 @@ async fn daily_quote_persists_across_imports_and_rotates_without_repeating_yeste
         c.site.clone(),
         c.reading.clone(),
         c.notifier.clone(),
+        None,
         None,
         None,
     )
