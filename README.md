@@ -1,4 +1,4 @@
-> **About this fork:** [Niwilai/KoShelf](https://github.com/Niwilai/KoShelf) builds on [paviro/KoShelf](https://github.com/paviro/KoShelf), adding a personal reading dashboard, daily highlight review, sync controls, collections, a Goodreads rating on book pages, and library improvements. See [Differences from upstream](#differences-from-upstream) below.
+> **About this fork:** [Niwilai/KoShelf](https://github.com/Niwilai/KoShelf) builds on [paviro/KoShelf](https://github.com/paviro/KoShelf). This page describes only what the fork changes. Upstream features are in the [upstream README](https://github.com/paviro/KoShelf/blob/main/README.md#features).
 
 <div align="center">
 
@@ -16,15 +16,13 @@
   </a>
 </p>
 
-![Statistics dashboard](https://github.com/user-attachments/assets/94a094d2-298b-412c-80b3-b3b2e2cfc6de)
-
-###### A reading companion powered by KOReader metadata — browse your library, highlights, annotations, and reading statistics from a web dashboard.
+###### Personal reading tools on top of paviro/KoShelf.
 
 </div>
 
 ## Differences from upstream
 
-The following additions and behavior changes are relative to upstream **2026.10.1** ([`5b74f61`](https://github.com/paviro/KoShelf/commit/5b74f61)). The core upstream features remain available.
+The following additions and behavior changes are relative to upstream **2026.10.1** ([`5b74f61`](https://github.com/paviro/KoShelf/commit/5b74f61)).
 
 | Area | What this fork adds | Availability |
 |------|---------------------|--------------|
@@ -85,35 +83,6 @@ Sync uses your own shell commands; there is no hardcoded device or rsync path. `
 
 The server remains available during sync. The overview tracks transfers started through KoShelf and keeps the last three of those runs. External transfers are still picked up by the file watcher but do not appear in sync history. Commands execute on the server via `sh -c` and must return a nonzero exit code when a transfer fails. See [Personal reading tools](docs/configuration.md#personal-reading-tools-fork) for persistence, sync phases, and failure handling, and the [API reference](docs/API.md) for the additional endpoints.
 
-## Core features from upstream
-
-- 📚 **Library Overview (Books + Comics)**: Browse currently reading, completed, and unread books, comics, and other documents
-- 🗂️ **Metadata Entries**: Browse KOReader reading data even without the original document, including PDF and DjVu sidecars; edit metadata, covers, and annotations when writeback is enabled
-- 🗄️ **Library Archives**: Preserve reading data and covers after both the document and sidecar disappear; returning sources restore the entry automatically ([details](docs/configuration.md#library-preservation))
-- 🎨 **Modern UI**: Clean design powered by Tailwind CSS with readable typography and responsive layout
-- 📖 **In-App Reader (EPUB/FB2/MOBI/CBZ)**: Open supported files directly in KoShelf with keyboard navigation, progress scrubber controls, and inline highlight notes
-- 📝 **Annotations, Highlights & Ratings**: KOReader highlights, notes, ratings, and review notes together on each item’s details page, including page-numbered PDF annotations
-- ✏️ **Metadata Writeback**: Edit annotations, review notes, ratings, reading status, custom metadata, and covers in KoShelf, with revision checks to prevent overwriting external changes and support for recoverable KOReader backups (serve mode, opt-in)
-- 📊 **Reading Statistics**: Track your reading habits with detailed statistics including reading time, pages read, customizable activity heatmaps, and weekly breakdowns
-- 📅 **Reading Calendar**: Monthly calendar view showing your reading activity with items read on each day and monthly statistics
-- 🎉 **Yearly Recap**: Celebrate your reading year with a timeline of completions, monthly summaries (finished items, hours read), and rich per-item details
-- 📈 **Per-Item Statistics**: Detailed statistics for each item including session count, average session duration, reading speed, last read date, and a page-level reading activity heatmap
-- 🔍 **Search & Filter**: Search through your library by title, author, or series, with filters for reading status
-- ⬇️ **Original File Downloads**: Download documents that are present, including formats KoShelf cannot parse or render; static exports support downloads with `--include-files`
-- 🔐 **Optional Authentication**: Use password authentication with session management, or delegate authentication to explicitly trusted reverse proxies such as Home Assistant ingress or an SSO gateway ([setup](docs/authentication.md))
-- 🚀 **Static Site**: Generates a complete static website you can host anywhere
-- 🖥️ **Server Mode**: Built-in web server with live file watching, configurable bind address, and sub-path hosting through a trusted reverse proxy
-- 📱 **Responsive**: Optimized for desktop, tablet, and mobile with adaptive grid layouts
-
-## Screenshots
-
-These upstream screenshots illustrate the core views; they predate this fork's dashboard, branding, and layout changes.
-
-![Library overview](https://github.com/user-attachments/assets/ad096bc9-c53a-40eb-9de9-06085e854a26)
-![Book details](https://github.com/user-attachments/assets/44113be0-aa19-4018-b864-135ddb067a9d)
-![Reading calendar](https://github.com/user-attachments/assets/a4ac51f1-927e-463d-b2d6-72c29fdc4323)
-![Recap](https://github.com/user-attachments/assets/9558eea9-dee1-4b0a-adac-1bc0157f0181)
-
 ## Quick Start
 
 ### Install
@@ -128,17 +97,7 @@ cargo build --release --locked
 
 The executable is `target/release/koshelf` (`koshelf.exe` on Windows). Install it on your `PATH` to use the commands below, or invoke it by its full path. The build embeds the frontend in the executable.
 
-The distribution options below are for **upstream KoShelf** and do not include this fork's additions:
-
-**Home Assistant** — [One-click install](https://my.home-assistant.io/redirect/supervisor_addon/?addon=5d189d71_koshelf&repository_url=https%3A%2F%2Fgithub.com%2Fpaviro%2Fhome-assistant-addons)
-
-[![Open your Home Assistant instance and show the dashboard of an add-on.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=5d189d71_koshelf&repository_url=https%3A%2F%2Fgithub.com%2Fpaviro%2Fhome-assistant-addons)
-
-**Docker Compose** — Community-maintained image via [koshelf-docker](https://github.com/DevTigro/koshelf-docker). See the [Installation Guide](docs/installation.md) for a sample `docker-compose.yml`.
-
-**Prebuilt binaries** — Download from the [releases page](https://github.com/paviro/koshelf/releases) (Linux GNU/musl, Windows MSVC, and macOS for x86_64 and ARM64).
-
-For detailed installation instructions (building from source, first-time CLI guide, Windows Defender notes), see the [Installation Guide](docs/installation.md).
+Upstream Home Assistant, Docker, and prebuilt binaries do not include these changes. Their install steps and screenshots are in the [upstream README](https://github.com/paviro/KoShelf/blob/main/README.md#quick-start). Building from source is also covered in the [Installation Guide](docs/installation.md).
 
 ### Usage
 
