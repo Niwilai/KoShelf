@@ -22,6 +22,55 @@ export function parseKoReaderPosition(pos: string): KoReaderPosition | null {
     };
 }
 
+const KOREADER_ELEMENT_POSITION_RE =
+    /^\/body\/(?:DocFragment|section)\[(\d+)\](.*)$/;
+
+/** A reading position, including a paragraph or chapter start with no character offset. */
+export function parseKoReaderOpenPosition(
+    pos: string,
+): KoReaderPosition | null {
+    return parseKoReaderPosition(pos) ?? parseKoReaderElementPosition(pos);
+}
+
+function parseKoReaderElementPosition(pos: string): KoReaderPosition | null {
+    const match = pos.match(KOREADER_ELEMENT_POSITION_RE);
+    if (!match) {
+        return null;
+    }
+
+    const spineIndex = Number.parseInt(match[1], 10) - 1;
+    if (!Number.isInteger(spineIndex) || spineIndex < 0) {
+        return null;
+    }
+
+    const rest = match[2];
+    if (rest !== '' && !rest.startsWith('/')) {
+        return null;
+    }
+
+    return {
+        spineIndex,
+        nodePath: rest === '' ? '/body' : rest,
+        offset: 0,
+    };
+}
+
+function firstContentText(node: Node): Text | null {
+    if (node.nodeType === Node.TEXT_NODE) {
+        const text = node as Text;
+        return (text.nodeValue ?? '').trim().length > 0 ? text : null;
+    }
+
+    for (const child of node.childNodes) {
+        const found = firstContentText(child);
+        if (found) {
+            return found;
+        }
+    }
+
+    return null;
+}
+
 export function clampTextOffset(node: Text, offset: number): number {
     if (offset <= 0) {
         return 0;
@@ -116,7 +165,7 @@ export function resolveTextNodeForPath(
     }
 
     if (steps.length === 0) {
-        return null;
+        return firstContentText(current);
     }
 
     for (let i = 0; i < steps.length; i += 1) {
@@ -146,5 +195,5 @@ export function resolveTextNodeForPath(
         }
     }
 
-    return null;
+    return firstContentText(current);
 }

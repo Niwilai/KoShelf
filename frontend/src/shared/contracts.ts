@@ -264,6 +264,8 @@ export interface LibraryDetailItem {
     series?: LibrarySeries | null;
     status: LibraryStatus;
     progress_percentage?: number | null;
+    /** EPUB reading position from the sidecar. Absent for page-based books. */
+    last_xpointer?: string | null;
     rating?: number | null;
     cover_url: string;
     content_type: LibraryContentType;

@@ -38,8 +38,11 @@ import {
     normalizeLibraryFormat,
 } from '../lib/reader-format-support';
 import { resolveTargetAnnotation } from '../lib/reader-annotation-url';
+import { highlightColor } from '../lib/reader-highlight-colors';
 import { resolveHighlightsBySection } from '../lib/reader-highlight-resolution';
 import { resolveAnnotationTarget } from '../lib/reader-navigation-resolution';
+import { openReaderAtSavedPosition } from '../lib/reader-open-position';
+import { readingPositionMarkCfi } from '../lib/reader-position-mark';
 import { parseKoReaderPosition } from '../lib/reader-position-parser';
 import { applyReaderPresentation } from '../lib/reader-theme';
 import type {
@@ -147,6 +150,8 @@ export function useReaderView(
         supportsReader && documentAvailable(item)
             ? api.getItemFileHref(id ?? '', item?.format)
             : null;
+    const lastXpointer = item?.last_xpointer ?? null;
+    const progressPercentage = item?.progress_percentage ?? null;
     const backHref = id
         ? buildRoutePath(detailRouteIdForCollection(collection), { id })
         : `/${collection}`;
@@ -580,17 +585,43 @@ export function useReaderView(
                 const hasAnnotationTarget =
                     !annotationParamsConsumedRef.current &&
                     (highlightId !== null || bookmarkId !== null);
-                const savedCfi =
-                    !hasAnnotationTarget && id
-                        ? StorageManager.getSessionByKey<string>(
-                              `${READER_POSITION_KEY_PREFIX}${id}`,
-                          )
-                        : null;
+                const savedCfi = id
+                    ? StorageManager.getSessionByKey<string>(
+                          `${READER_POSITION_KEY_PREFIX}${id}`,
+                      )
+                    : null;
 
-                if (savedCfi) {
-                    await view.init({ lastLocation: savedCfi });
-                } else {
-                    await view.init({ showTextStart: true });
+                const openedAt = await openReaderAtSavedPosition(view, {
+                    hasAnnotationTarget,
+                    lastXpointer,
+                    savedCfi,
+                    progress: progressPercentage,
+                });
+                const positionMark = openedAt
+                    ? await readingPositionMarkCfi(view, openedAt)
+                    : null;
+                if (positionMark) {
+                    const sectionMarks =
+                        highlightsBySection.get(positionMark.sectionIndex) ??
+                        [];
+                    sectionMarks.push({
+                        value: positionMark.cfi,
+                        color: highlightColor(
+                            'blue',
+                            document.documentElement.classList.contains('dark'),
+                        ),
+                        drawer: 'lighten',
+                        target: true,
+                    });
+                    highlightsBySection.set(
+                        positionMark.sectionIndex,
+                        sectionMarks,
+                    );
+                    if (loadedOverlaySections.has(positionMark.sectionIndex)) {
+                        await addHighlightsForSection(
+                            positionMark.sectionIndex,
+                        );
+                    }
                 }
 
                 if (cancelled) {
@@ -730,7 +761,9 @@ export function useReaderView(
         highlightId,
         highlights,
         id,
+        lastXpointer,
         normalizedFormat,
+        progressPercentage,
         scrubSettlingRef,
         setDragFraction,
         setLocation,

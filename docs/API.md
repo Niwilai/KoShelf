@@ -225,6 +225,7 @@ The `item` object extends the list item with additional fields:
 | `review_note` | string? | User's review / summary note |
 | `format` | string | Source file format (e.g. `epub`, `cbz`) |
 | `pages` | number? | Total page count |
+| `last_xpointer` | string? | EPUB reading position from the current sidecar. Omitted when the sidecar has no string position, including page-based books |
 | `search_base_path` | string | Base path for external search links |
 | `subjects` | string[] | Genres / subjects |
 | `identifiers` | object[] | External identifiers (see below) |
