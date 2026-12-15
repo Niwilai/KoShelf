@@ -1,6 +1,6 @@
 //! Available-periods endpoint computation for `/api/reading/available-periods`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use chrono::NaiveDate;
 
@@ -81,12 +81,15 @@ fn reading_data_periods(
     }
 
     let mut buckets: BTreeMap<String, PeriodBucket> = BTreeMap::new();
+    let mut seen_pages: HashSet<(i64, NaiveDate, i64)> = HashSet::new();
     for stat in &page_stats {
         let date = time_config.date_for_timestamp(stat.start_time);
         let key = period_bucket_key(date, group_by);
         let bucket = buckets.entry(key).or_insert_with(PeriodBucket::new);
         bucket.reading_time_sec += stat.duration;
-        bucket.scaled_pages += page_scaling.factor_for_book_id(stat.id_book);
+        if shared::count_page_for_day(&mut seen_pages, stat.id_book, stat.page, date) {
+            bucket.scaled_pages += page_scaling.factor_for_book_id(stat.id_book);
+        }
     }
 
     for book in &stats.books {

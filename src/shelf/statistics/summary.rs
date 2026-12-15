@@ -1,6 +1,6 @@
 //! Summary endpoint computation for `/api/reading/summary`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use chrono::NaiveDate;
 
@@ -28,18 +28,21 @@ pub fn summary(reading_data: &ReadingData, query: ReadingSummaryQuery) -> Readin
         &time_config,
     );
 
-    // Page counts accumulate as floats (each page_stat contributes its scaling
-    // factor, e.g. 1.5) and are rounded once per day to avoid per-page rounding error.
+    // A page number counts once per book per day. Its scaling factor is added
+    // once, then the day's total is rounded.
     let mut daily_read_time: HashMap<NaiveDate, i64> = HashMap::new();
     let mut daily_scaled_pages: HashMap<NaiveDate, f64> = HashMap::new();
+    let mut seen_pages: HashSet<(i64, NaiveDate, i64)> = HashSet::new();
     let mut total_read_time: i64 = 0;
 
     for stat in &page_stats {
         let date = time_config.date_for_timestamp(stat.start_time);
-        let factor = reading_data.page_scaling.factor_for_book_id(stat.id_book);
         total_read_time += stat.duration;
         *daily_read_time.entry(date).or_insert(0) += stat.duration;
-        *daily_scaled_pages.entry(date).or_insert(0.0) += factor;
+        if shared::count_page_for_day(&mut seen_pages, stat.id_book, stat.page, date) {
+            let factor = reading_data.page_scaling.factor_for_book_id(stat.id_book);
+            *daily_scaled_pages.entry(date).or_insert(0.0) += factor;
+        }
     }
 
     let daily_page_reads: HashMap<NaiveDate, i64> = daily_scaled_pages

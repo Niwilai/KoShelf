@@ -56,11 +56,15 @@ pub fn metrics(reading_data: &ReadingData, query: ReadingMetricsQuery) -> Readin
                 b
             }
             ReadingMetric::PagesRead => {
-                // Each page_stat contributes its scaling factor (e.g. 1.5),
-                // rounded once per bucket to avoid per-page rounding error.
+                // A page number counts once per book per day. The day's factors
+                // are summed into the bucket and rounded once.
+                let mut seen_pages: HashSet<(i64, NaiveDate, i64)> = HashSet::new();
                 let mut scaled: BTreeMap<String, f64> = BTreeMap::new();
                 for stat in &page_stats {
                     let date = time_config.date_for_timestamp(stat.start_time);
+                    if !shared::count_page_for_day(&mut seen_pages, stat.id_book, stat.page, date) {
+                        continue;
+                    }
                     let key = bucket_key(date, query.group_by);
                     let factor = reading_data.page_scaling.factor_for_book_id(stat.id_book);
                     *scaled.entry(key).or_insert(0.0) += factor;
