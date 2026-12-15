@@ -87,7 +87,7 @@ export function RecapShareModal({
                 icon: LuSmartphone,
                 iconContainerClassName:
                     'bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600',
-                iconClassName: 'text-purple-600 dark:text-white',
+                iconClassName: 'text-purple-600 dark:text-foreground',
                 buttonColor: 'purple',
                 webpUrl: shareAssets.story_url,
             },
@@ -98,7 +98,7 @@ export function RecapShareModal({
                 icon: LuSquare,
                 iconContainerClassName:
                     'bg-blue-500/20 dark:bg-linear-to-br dark:from-blue-500 dark:to-blue-600',
-                iconClassName: 'text-blue-600 dark:text-white',
+                iconClassName: 'text-blue-600 dark:text-foreground',
                 buttonColor: 'blue',
                 webpUrl: shareAssets.square_url,
             },
@@ -109,7 +109,7 @@ export function RecapShareModal({
                 icon: LuImage,
                 iconContainerClassName:
                     'bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600',
-                iconClassName: 'text-green-600 dark:text-white',
+                iconClassName: 'text-green-600 dark:text-foreground',
                 buttonColor: 'green',
                 webpUrl: shareAssets.banner_url,
             },
@@ -179,11 +179,11 @@ export function RecapShareModal({
         <ModalShell
             open={open}
             onClose={onClose}
-            cardClassName="max-w-md w-full max-h-[90vh] overflow-y-auto bg-white/95 dark:bg-dark-900/70 backdrop-blur-xl border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl"
+            cardClassName="max-w-md w-full max-h-[90vh] overflow-y-auto bg-popover/95 text-popover-foreground backdrop-blur-xl border border-border rounded-2xl shadow-2xl"
             showCloseButton={false}
         >
-            <div className="flex items-center justify-between p-4 border-b border-gray-200/70 dark:border-dark-700/50">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            <div className="flex items-center justify-between p-4 border-b border-border">
+                <h3 className="text-lg font-bold text-foreground">
                     {modalTitle}
                 </h3>
                 <CloseButton onClick={onClose} className="w-8 h-8 rounded-lg" />
@@ -207,7 +207,7 @@ export function RecapShareModal({
                     return (
                         <div
                             key={option.variant}
-                            className="bg-white dark:bg-dark-850/80 border border-gray-200/70 dark:border-dark-700/50 rounded-xl p-4 shadow-xs"
+                            className="bg-card border border-border rounded-xl p-4 shadow-xs"
                         >
                             <div className="flex items-center gap-3 mb-3">
                                 <div
@@ -219,7 +219,7 @@ export function RecapShareModal({
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <div className="font-semibold text-gray-900 dark:text-white">
+                                    <div className="font-semibold text-foreground">
                                         {translation.get(option.titleKey)}
                                     </div>
                                     <div className="text-xs font-medium text-gray-500 dark:text-gray-400">

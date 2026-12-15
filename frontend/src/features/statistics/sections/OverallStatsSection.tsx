@@ -26,7 +26,6 @@ export function OverallStatsSection({
     return (
         <CollapsibleSection
             sectionKey="overall-stats"
-            accentClass="bg-linear-to-b from-purple-400 to-purple-600"
             title={translation.get('overall-statistics')}
             visible={visible}
             onToggle={() => onToggle('overall-stats')}
@@ -35,7 +34,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
-                    iconClassName="text-primary-600 dark:text-white"
+                    iconClassName="text-primary-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatReadTimeWithWeeksParts(
@@ -49,7 +48,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuFileText}
                     iconContainerClassName="bg-indigo-500/20 dark:bg-linear-to-br dark:from-indigo-500 dark:to-indigo-600"
-                    iconClassName="text-indigo-600 dark:text-white"
+                    iconClassName="text-indigo-600 dark:text-foreground"
                     value={DataFormatter.formatCount(overview.pages_read)}
                     label={translation.get('total-pages-read')}
                 />
@@ -57,7 +56,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuFileText}
                     iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                    iconClassName="text-green-600 dark:text-white"
+                    iconClassName="text-green-600 dark:text-foreground"
                     value={DataFormatter.formatCount(
                         overview.most_pages_in_day,
                     )}
@@ -67,7 +66,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuSun}
                     iconContainerClassName="bg-amber-500/20 dark:bg-linear-to-br dark:from-amber-500 dark:to-amber-600"
-                    iconClassName="text-amber-600 dark:text-white"
+                    iconClassName="text-amber-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={DataFormatter.formatReadTimeParts(
@@ -81,7 +80,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-pink-500/20 dark:bg-linear-to-br dark:from-pink-500 dark:to-pink-600"
-                    iconClassName="text-pink-600 dark:text-white"
+                    iconClassName="text-pink-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatSessionDurationParts(
@@ -95,7 +94,7 @@ export function OverallStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600"
-                    iconClassName="text-purple-600 dark:text-white"
+                    iconClassName="text-purple-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatSessionDurationParts(

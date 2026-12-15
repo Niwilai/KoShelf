@@ -68,7 +68,7 @@ export function RecapSummarySection({
         <section className="relative pl-10 recap-event">
             <span className="recap-dot recap-dot-top bg-gray-400 dark:bg-dark-400"></span>
             <div className="flex flex-col space-y-3">
-                <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+                <h3 className="text-xl md:text-2xl font-bold text-foreground">
                     {yearlySummaryLabel}
                 </h3>
 
@@ -84,7 +84,7 @@ export function RecapSummarySection({
                         icon={HiOutlineBookOpen}
                         color="blue"
                         value={
-                            <span className="text-2xl/none md:text-3xl font-black text-gray-900 dark:text-white">
+                            <span className="text-2xl/none md:text-3xl font-black text-foreground">
                                 {formatNumber(summary.total_items)}
                             </span>
                         }
@@ -102,7 +102,7 @@ export function RecapSummarySection({
                                 minutes={totalTime.minutes}
                                 days={totalTime.days}
                                 responsiveLabels
-                                valueClassName="text-2xl/none md:text-3xl font-black text-gray-900 dark:text-white"
+                                valueClassName="text-2xl/none md:text-3xl font-black text-foreground"
                             />
                         }
                         label={translation.get('total-read-time')}
@@ -113,7 +113,7 @@ export function RecapSummarySection({
                         icon={LuFlame}
                         color="red"
                         value={
-                            <span className="text-xl font-bold text-gray-900 dark:text-white leading-none">
+                            <span className="text-xl font-bold text-foreground leading-none">
                                 {formatNumber(summary.longest_streak_days)}{' '}
                                 <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
                                     {translation.get(
@@ -132,7 +132,7 @@ export function RecapSummarySection({
                             icon={LuSparkles}
                             color="amber"
                             value={
-                                <span className="text-lg font-bold text-gray-900 dark:text-white leading-none truncate">
+                                <span className="text-lg font-bold text-foreground leading-none truncate">
                                     {bestMonth}
                                 </span>
                             }

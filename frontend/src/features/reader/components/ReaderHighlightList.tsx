@@ -78,7 +78,7 @@ export function ReaderHighlightList({
                                 className={`text-xs font-semibold uppercase tracking-wide px-2 pb-1.5 ${
                                     isCurrent
                                         ? 'text-amber-700 dark:text-amber-300'
-                                        : 'text-gray-400 dark:text-dark-400'
+                                        : 'text-muted-foreground'
                                 }`}
                             >
                                 {group.chapter}
@@ -103,7 +103,7 @@ export function ReaderHighlightList({
                                     />
                                     <div className="min-w-0 flex-1">
                                         {annotation.text && (
-                                            <p className="text-[0.925rem] text-gray-700 dark:text-dark-200 line-clamp-3 leading-snug">
+                                            <p className="text-[0.925rem] text-foreground line-clamp-3 leading-snug">
                                                 {annotation.text}
                                             </p>
                                         )}

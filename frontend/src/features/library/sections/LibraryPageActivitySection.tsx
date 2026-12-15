@@ -91,7 +91,6 @@ export function LibraryPageActivitySection({
         <CollapsibleSection
             sectionKey="page-activity"
             defaultVisible={false}
-            accentClass="bg-linear-to-b from-indigo-400 to-indigo-600"
             title={translation.get('page-activity')}
             visible={visible}
             onToggle={onToggle}
@@ -121,7 +120,7 @@ export function LibraryPageActivitySection({
                 )}
 
                 {!isLoading && !hasData && (
-                    <p className="text-sm text-gray-500 dark:text-dark-400 py-4">
+                    <p className="text-sm text-muted-foreground py-4">
                         {translation.get('page-activity.no-data')}
                     </p>
                 )}
@@ -139,7 +138,7 @@ export function LibraryPageActivitySection({
 
             {!isLoading && hasData && (
                 <div className="mt-6 p-4 bg-primary-50 dark:bg-dark-850/30 rounded-lg border border-primary-200 dark:border-dark-700/50">
-                    <div className="flex items-center text-sm font-medium text-gray-500 dark:text-dark-400">
+                    <div className="flex items-center text-sm font-medium text-muted-foreground">
                         <LuInfo
                             className="w-4 h-4 mr-2 shrink-0 text-primary-400"
                             aria-hidden="true"

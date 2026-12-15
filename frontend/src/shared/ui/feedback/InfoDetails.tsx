@@ -8,8 +8,8 @@ type InfoDetailsProps = {
 export function InfoDetails({ question, answer }: InfoDetailsProps) {
     return (
         <div className="max-w-md mx-auto mt-8 w-full">
-            <details className="group bg-white dark:bg-dark-800/40 border border-gray-200/60 dark:border-dark-700/60 rounded-lg overflow-hidden transition-all duration-300 open:shadow-xs">
-                <summary className="flex items-center justify-between p-4 cursor-pointer select-none text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-dark-700/50 transition-colors list-none [&::-webkit-details-marker]:hidden">
+            <details className="group bg-card/40 border border-border rounded-lg overflow-hidden transition-all duration-300 open:shadow-xs">
+                <summary className="flex items-center justify-between p-4 cursor-pointer select-none text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-muted transition-colors list-none [&::-webkit-details-marker]:hidden">
                     <div className="flex items-center gap-3">
                         <LuInfo
                             className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0"

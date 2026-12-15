@@ -92,11 +92,11 @@ function StatusCard({
                     />
                 </div>
                 <div className="text-center @[180px]:text-left">
-                    <div className="text-lg font-bold text-gray-900 dark:text-white">
+                    <div className="text-lg font-bold text-foreground">
                         {title}
                     </div>
                     {subtitle && (
-                        <div className="-mt-0.5 text-sm font-medium text-gray-500 dark:text-dark-400">
+                        <div className="-mt-0.5 text-sm font-medium text-muted-foreground">
                             {subtitle}
                         </div>
                     )}
@@ -175,7 +175,6 @@ export function LibraryOverviewSection({
             <CollapsibleSection
                 sectionKey="book-overview"
                 defaultVisible
-                accentClass="bg-linear-to-b from-primary-400 to-primary-600"
                 title={
                     item.content_type === 'comic'
                         ? translation.get('comic-overview')
@@ -198,7 +197,7 @@ export function LibraryOverviewSection({
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 md:gap-8">
                     <div className="lg:col-span-1 space-y-4 md:space-y-6 mb-4 md:mb-0">
                         <div className="space-y-4">
-                            <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-xl overflow-hidden shadow-lg dark:shadow-none mx-auto max-w-[280px] md:max-w-xs mb-4 relative">
+                            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg dark:shadow-none mx-auto max-w-[280px] md:max-w-xs mb-4 relative">
                                 {!coverFailed ? (
                                     <img
                                         src={item.cover_url}
@@ -209,7 +208,7 @@ export function LibraryOverviewSection({
                                         }
                                     />
                                 ) : (
-                                    <div className="aspect-2/3 w-full flex items-center justify-center text-5xl md:text-6xl text-gray-400 dark:text-dark-400">
+                                    <div className="aspect-2/3 w-full flex items-center justify-center text-5xl md:text-6xl text-muted-foreground">
                                         <span aria-hidden="true">📖</span>
                                     </div>
                                 )}
@@ -230,7 +229,7 @@ export function LibraryOverviewSection({
                                     borderClass="border-primary-200"
                                     iconContainerClass="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
                                     icon={HiOutlineBookOpen}
-                                    iconClass="text-primary-600 dark:text-white"
+                                    iconClass="text-primary-600 dark:text-foreground"
                                     title={`${progressPercentage}%`}
                                     subtitle={translation.get(
                                         'reading-progress',
@@ -244,7 +243,7 @@ export function LibraryOverviewSection({
                                     borderClass="border-green-200"
                                     iconContainerClass="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
                                     icon={LuCheck}
-                                    iconClass="text-green-600 dark:text-white"
+                                    iconClass="text-green-600 dark:text-foreground"
                                     title={translation.get('status.completed')}
                                     subtitle={
                                         completions?.last_completion_date
@@ -260,7 +259,7 @@ export function LibraryOverviewSection({
                                     borderClass="border-red-200"
                                     iconContainerClass="bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-red-600"
                                     icon={LuBan}
-                                    iconClass="text-red-600 dark:text-white"
+                                    iconClass="text-red-600 dark:text-foreground"
                                     title={translation.get('status.on-hold')}
                                 />
                             )}
@@ -273,7 +272,7 @@ export function LibraryOverviewSection({
                                 className="flex-1 min-w-[120px] sm:min-w-[140px]"
                                 icon={LuFileText}
                                 iconContainerClassName="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
-                                iconClassName="text-primary-600 dark:text-white"
+                                iconClassName="text-primary-600 dark:text-foreground"
                                 value={cardValueOrUnknown(pagesCount)}
                                 label={translation.get(
                                     'pages-label',
@@ -286,7 +285,7 @@ export function LibraryOverviewSection({
                                     className="flex-1 min-w-[120px] sm:min-w-[140px]"
                                     icon={BsHighlighter}
                                     iconContainerClassName="bg-amber-500/20 dark:bg-linear-to-br dark:from-amber-500 dark:to-amber-600"
-                                    iconClassName="text-amber-600 dark:text-white"
+                                    iconClassName="text-amber-600 dark:text-foreground"
                                     value={formatNumber(highlightCount)}
                                     label={translation.get(
                                         'highlights-label',
@@ -300,7 +299,7 @@ export function LibraryOverviewSection({
                                     className="flex-1 min-w-[120px] sm:min-w-[140px]"
                                     icon={LuNotebookPen}
                                     iconContainerClassName="bg-indigo-500/20 dark:bg-linear-to-br dark:from-indigo-500 dark:to-indigo-600"
-                                    iconClassName="text-indigo-600 dark:text-white"
+                                    iconClassName="text-indigo-600 dark:text-foreground"
                                     value={formatNumber(noteCount)}
                                     label={translation.get(
                                         'notes-label',
@@ -314,7 +313,7 @@ export function LibraryOverviewSection({
                                 size="sm"
                                 icon={LuLanguages}
                                 iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                                iconClassName="text-green-600 dark:text-white"
+                                iconClassName="text-green-600 dark:text-foreground"
                                 value={languageDisplay}
                                 label={translation.get('language')}
                             />
@@ -332,7 +331,7 @@ export function LibraryOverviewSection({
                                         className="w-full"
                                         icon={LuStar}
                                         iconContainerClassName="bg-yellow-500/20 dark:bg-linear-to-br dark:from-yellow-500 dark:to-amber-600"
-                                        iconClassName="text-yellow-600 dark:text-white"
+                                        iconClassName="text-yellow-600 dark:text-foreground"
                                         value={goodreadsRatingText}
                                         label={goodreadsLabel}
                                     />
@@ -343,11 +342,11 @@ export function LibraryOverviewSection({
                         {(plainDescription
                             ? item.description
                             : sanitizedDescription) && (
-                            <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-6">
-                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <div className="bg-card border border-border rounded-lg p-6">
+                                <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                                     <div className="w-8 h-8 bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600 rounded-lg flex items-center justify-center mr-3">
                                         <LuFileText
-                                            className="w-4 h-4 text-purple-600 dark:text-white"
+                                            className="w-4 h-4 text-purple-600 dark:text-foreground"
                                             aria-hidden="true"
                                         />
                                     </div>
@@ -369,11 +368,11 @@ export function LibraryOverviewSection({
                         )}
 
                         {hasSeries && (
-                            <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-6">
-                                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <div className="bg-card border border-border rounded-lg p-6">
+                                <h4 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                                     <div className="w-8 h-8 bg-pink-500/20 dark:bg-linear-to-br dark:from-pink-500 dark:to-pink-600 rounded-lg flex items-center justify-center mr-3">
                                         <HiOutlineBookOpen
-                                            className="w-4 h-4 text-pink-600 dark:text-white"
+                                            className="w-4 h-4 text-pink-600 dark:text-foreground"
                                             aria-hidden="true"
                                         />
                                     </div>
@@ -382,7 +381,7 @@ export function LibraryOverviewSection({
 
                                 <Link
                                     to={`${seriesSearchBasePath}?search=${encodeURIComponent(seriesSearchTerm)}`}
-                                    className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 dark:bg-dark-700 text-primary-600 dark:text-primary-300 border border-gray-300 dark:border-dark-600 hover:bg-primary-50 dark:hover:bg-dark-600 hover:border-primary-500 hover:text-primary-700 dark:hover:text-primary-200 transition-colors"
+                                    className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-muted text-primary-600 dark:text-primary-300 border border-input hover:bg-primary-50 dark:hover:bg-dark-600 hover:border-primary-500 hover:text-primary-700 dark:hover:text-primary-200 transition-colors"
                                 >
                                     {seriesDisplay}
                                     <LuArrowUpRight
@@ -394,11 +393,11 @@ export function LibraryOverviewSection({
                         )}
 
                         {hasSubjects && (
-                            <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-6">
-                                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                            <div className="bg-card border border-border rounded-lg p-6">
+                                <h4 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                                     <div className="w-8 h-8 bg-cyan-500/20 dark:bg-linear-to-br dark:from-cyan-500 dark:to-cyan-600 rounded-lg flex items-center justify-center mr-3">
                                         <LuTags
-                                            className="w-4 h-4 text-cyan-600 dark:text-white"
+                                            className="w-4 h-4 text-cyan-600 dark:text-foreground"
                                             aria-hidden="true"
                                         />
                                     </div>

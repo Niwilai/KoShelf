@@ -29,7 +29,7 @@ export function QueryStateLayout({
     errorChildren,
     renderContent,
     blockingSpinnerClassName = 'page-centered-state',
-    overlayClassName = 'absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-white/70 dark:bg-dark-900/70 backdrop-blur-[1px]',
+    overlayClassName = 'absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-background/70 backdrop-blur-[1px]',
     wrapperClassName = 'relative space-y-6 md:space-y-8',
 }: QueryStateLayoutProps) {
     return (

@@ -23,7 +23,7 @@ export function RecapDurationValue({
     minutes,
     days,
     responsiveLabels = false,
-    valueClassName = 'text-xl font-bold text-gray-900 dark:text-white leading-none',
+    valueClassName = 'text-xl font-bold text-foreground leading-none',
     unitClassName = 'text-xs font-medium text-gray-500 dark:text-gray-400',
 }: RecapDurationValueProps) {
     const segments: Segment[] = [];

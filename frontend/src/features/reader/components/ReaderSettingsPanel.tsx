@@ -29,10 +29,10 @@ import type {
 import { Button } from '../../../shared/ui/button/Button';
 
 const PANEL_CONTROL_BUTTON_CLASS =
-    'flex items-center justify-center w-9 h-9 rounded-lg border border-gray-300/60 dark:border-dark-700/60 bg-white/80 dark:bg-dark-900/60 text-gray-600 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/70 transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50';
+    'flex items-center justify-center w-9 h-9 rounded-lg border border-input bg-card/80 text-card-foreground text-muted-foreground hover:bg-muted transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50';
 
 const COMPACT_CONTROL_BUTTON_CLASS =
-    'flex items-center justify-center w-7 h-7 rounded-md border border-gray-300/60 dark:border-dark-700/60 bg-white/80 dark:bg-dark-900/60 text-gray-600 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/70 transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50';
+    'flex items-center justify-center w-7 h-7 rounded-md border border-input bg-card/80 text-card-foreground text-muted-foreground hover:bg-muted transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50';
 
 const SEGMENTED_OPTION_BASE_CLASS =
     'h-9 rounded-lg border text-xs font-semibold transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50';
@@ -41,7 +41,7 @@ const SEGMENTED_OPTION_ACTIVE_CLASS =
     'border-primary-400/60 dark:border-primary-300/50 bg-primary-100/80 dark:bg-primary-400/20 text-primary-800 dark:text-primary-100';
 
 const SEGMENTED_OPTION_INACTIVE_CLASS =
-    'border-gray-300/60 dark:border-dark-700/60 bg-white/80 dark:bg-dark-900/60 text-gray-700 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/70';
+    'border-input bg-card/80 text-card-foreground text-foreground hover:bg-muted';
 
 const PANEL_OFFSET_PX = 8;
 
@@ -194,7 +194,7 @@ function ReaderSettingsSection({
                 className="flex items-center justify-between w-full py-1.5 group"
             >
                 <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-dark-400 group-hover:text-gray-700 dark:group-hover:text-dark-200 transition-colors">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-gray-700 dark:group-hover:text-dark-200 transition-colors">
                         {title}
                     </span>
                     {hasOverrides && !expanded && (
@@ -202,7 +202,7 @@ function ReaderSettingsSection({
                     )}
                 </div>
                 <LuChevronDown
-                    className={`w-3.5 h-3.5 text-gray-400 dark:text-dark-500 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
                     aria-hidden="true"
                 />
             </button>
@@ -243,7 +243,7 @@ function ReaderSettingControl({
 
     return (
         <div className="space-y-3">
-            <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+            <div className="flex items-center gap-2 text-foreground">
                 {icon}
                 <span className="text-sm font-semibold">{label}</span>
                 {control.isOverridden && (
@@ -251,7 +251,7 @@ function ReaderSettingControl({
                 )}
             </div>
 
-            <div className="flex items-center gap-2 p-1.5 rounded-xl bg-gray-100/70 dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/60">
+            <div className="flex items-center gap-2 p-1.5 rounded-xl bg-muted/70 border border-border">
                 <button
                     type="button"
                     onClick={control.decrease}
@@ -267,7 +267,7 @@ function ReaderSettingControl({
                     onCommit={commitValue}
                     formatForEdit={formatForEdit}
                     parseInput={parseInput}
-                    className="flex-1 px-3 py-2 rounded-lg border border-gray-200/80 dark:border-dark-700/70 bg-white/85 dark:bg-dark-900/70 text-center text-sm font-medium text-gray-700 dark:text-dark-200 tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                    className="flex-1 px-3 py-2 rounded-lg border border-border bg-card/90 text-card-foreground text-center text-sm font-medium text-foreground tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                 />
 
                 <button
@@ -300,7 +300,7 @@ function ReaderChoiceControl<T extends string | boolean>({
 }) {
     return (
         <div className="space-y-2">
-            <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+            <div className="flex items-center gap-2 text-foreground">
                 {icon}
                 <span className="text-sm font-semibold">{label}</span>
                 {isOverridden && (
@@ -309,7 +309,7 @@ function ReaderChoiceControl<T extends string | boolean>({
             </div>
 
             <div
-                className="grid gap-2 p-1.5 rounded-xl bg-gray-100/70 dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/60"
+                className="grid gap-2 p-1.5 rounded-xl bg-muted/70 border border-border"
                 style={{
                     gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
                 }}
@@ -357,7 +357,7 @@ function ReaderCompactControl({
     return (
         <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-                <span className="text-sm font-medium text-gray-700 dark:text-dark-200">
+                <span className="text-sm font-medium text-foreground">
                     {label}
                 </span>
                 {control.isOverridden && (
@@ -377,7 +377,7 @@ function ReaderCompactControl({
                     value={control.value}
                     displayValue={value}
                     onCommit={commitValue}
-                    className="w-11 text-center text-xs font-medium text-gray-700 dark:text-dark-200 tabular-nums rounded-md bg-transparent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                    className="w-11 text-center text-xs font-medium text-foreground tabular-nums rounded-md bg-transparent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                 />
                 <button
                     type="button"
@@ -551,7 +551,7 @@ export function ReaderSettingsPanel({
                 onClick={() => setOpen((prev) => !prev)}
                 className={
                     open
-                        ? 'bg-gray-200/60 dark:bg-dark-700/60 border-gray-300/80 dark:border-dark-600/70 text-gray-900 dark:text-white'
+                        ? 'bg-accent border-gray-300/80 dark:border-dark-600/70 text-foreground'
                         : ''
                 }
             />
@@ -563,7 +563,7 @@ export function ReaderSettingsPanel({
                 gap={PANEL_OFFSET_PX}
                 role="dialog"
                 aria-label={translation.get('reader-settings.aria-label')}
-                className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto bg-white/95 dark:bg-dark-900/88 backdrop-blur-xs border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl p-4"
+                className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto bg-popover/95 text-popover-foreground backdrop-blur-xs border border-border rounded-2xl shadow-2xl p-4"
             >
                 <div className="space-y-2">
                     <ReaderSettingControl
@@ -699,7 +699,7 @@ export function ReaderSettingsPanel({
                                 type="button"
                                 onClick={onResetBookDefaults}
                                 disabled={!canResetBookDefaults}
-                                className="w-full px-3 py-2.5 rounded-lg border border-gray-300/70 dark:border-dark-700/70 bg-white/85 dark:bg-dark-900/70 text-sm font-medium text-gray-700 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/70 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                                className="w-full px-3 py-2.5 rounded-lg border border-input bg-card/90 text-card-foreground text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                                 aria-label={translation.get(
                                     'reader-reset.book-aria',
                                 )}
@@ -711,7 +711,7 @@ export function ReaderSettingsPanel({
                             type="button"
                             onClick={onResetKoShelfDefaults}
                             disabled={!canResetKoShelfDefaults}
-                            className="w-full px-3 py-2.5 rounded-lg border border-gray-300/70 dark:border-dark-700/70 bg-white/85 dark:bg-dark-900/70 text-sm font-medium text-gray-700 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/70 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                            className="w-full px-3 py-2.5 rounded-lg border border-input bg-card/90 text-card-foreground text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                             aria-label={translation.get(
                                 'reader-reset.defaults-aria',
                             )}

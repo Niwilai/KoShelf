@@ -26,7 +26,7 @@ export function ReaderHeader({
     onDrawerOpen,
 }: ReaderHeaderProps) {
     return (
-        <header className="relative z-10 flex items-center justify-between h-[70px] md:h-[80px] px-4 md:px-6 border-b border-gray-200/50 dark:border-dark-700/50 bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs shrink-0">
+        <header className="relative z-10 flex items-center justify-between h-[70px] md:h-[80px] px-4 md:px-6 border-b border-border bg-background/90 backdrop-blur-xs shrink-0">
             <div className="flex items-center min-w-0 flex-1">
                 <Link
                     to={backHref}
@@ -40,14 +40,14 @@ export function ReaderHeader({
                     />
                 </Link>
 
-                <div className="h-8 w-px bg-gray-200 dark:bg-dark-700 mx-3 md:mx-6"></div>
+                <div className="h-8 w-px bg-border mx-3 md:mx-6"></div>
 
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white truncate">
+                    <h1 className="text-lg md:text-2xl font-bold text-foreground truncate">
                         {title}
                     </h1>
                     {chapterLabel && (
-                        <p className="text-sm font-medium text-gray-500 dark:text-dark-300 truncate">
+                        <p className="text-sm font-medium text-muted-foreground truncate">
                             {chapterLabel}
                         </p>
                     )}

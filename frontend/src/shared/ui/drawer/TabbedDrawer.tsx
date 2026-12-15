@@ -67,7 +67,7 @@ export function TabbedDrawer<TTabId extends string>({
             onMouseDown={handleBackdropMouseDown}
         >
             <div
-                className={`ml-auto h-full w-[32rem] max-w-full bg-white/95 dark:bg-dark-900/88 backdrop-blur-xl border border-gray-200/70 dark:border-dark-600/50 rounded-2xl overflow-hidden shadow-2xl transform transition-transform duration-300 ${
+                className={`ml-auto h-full w-[32rem] max-w-full bg-popover/95 text-popover-foreground backdrop-blur-xl border border-border rounded-2xl overflow-hidden shadow-2xl transform transition-transform duration-300 ${
                     panelClassName ?? ''
                 } ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
                 onMouseDown={(event) => event.stopPropagation()}
@@ -78,12 +78,12 @@ export function TabbedDrawer<TTabId extends string>({
                     aria-modal="true"
                     aria-label={ariaLabel}
                 >
-                    <div className="shrink-0 px-4 pt-4 pb-3 border-b border-gray-200/70 dark:border-dark-700/50 bg-white/70 dark:bg-dark-900/35 backdrop-blur-xs">
+                    <div className="shrink-0 px-4 pt-4 pb-3 border-b border-border bg-background/80 backdrop-blur-xs">
                         <div className="flex items-center justify-between gap-3">
                             <div
                                 role="tablist"
                                 aria-label={tabListAriaLabel ?? ariaLabel}
-                                className="inline-flex items-center gap-1 p-1 rounded-xl bg-gray-100/70 dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/60 shadow-xs"
+                                className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/70 border border-border shadow-xs"
                             >
                                 {tabs.map((tab, index) => {
                                     const isActive =
@@ -156,8 +156,8 @@ function TabButton({
             onClick={onClick}
             className={`cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg border transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 ${
                 active
-                    ? 'text-gray-900 dark:text-white bg-white dark:bg-dark-700/70 border-gray-200/80 dark:border-dark-600/70 shadow-xs'
-                    : 'text-gray-500 dark:text-dark-300 bg-transparent border-transparent hover:text-gray-700 dark:hover:text-dark-100 hover:bg-white/70 dark:hover:bg-dark-700/45'
+                    ? 'text-foreground bg-background/70 border-border shadow-xs'
+                    : 'text-muted-foreground bg-transparent border-transparent hover:text-foreground hover:bg-muted'
             }`}
         >
             {Icon && <Icon className="w-4 h-4" aria-hidden />}

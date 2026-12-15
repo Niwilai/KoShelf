@@ -403,7 +403,7 @@ export function PageActivityGrid({
     const hasAnnotationLegend = hasHighlights || hasBookmarks || hasNotes;
 
     return (
-        <div className="bg-white dark:bg-dark-850/50 rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
+        <div className="bg-card rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
             {/* Scrollable wrapper — kicks in when bars would be < 2px */}
             <div className="overflow-x-auto overflow-y-hidden scrollbar-hide">
                 <div style={{ minWidth: `${minWidthPx}px` }}>
@@ -529,17 +529,17 @@ export function PageActivityGrid({
 
             {/* Footer: summary + legends */}
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 text-xs font-medium">
-                <span className="text-gray-500 dark:text-dark-400">
+                <span className="text-muted-foreground">
                     {pagesRead}{' '}
                     {translation.get('page-activity.of', { total: totalPages })}{' '}
                     {translation.get('page-activity.pages-read')}{' '}
-                    <span className="text-gray-400 dark:text-dark-500">
+                    <span className="text-muted-foreground">
                         ({readPercent}%)
                     </span>
                 </span>
 
                 {(hasAnnotationLegend || hasChapters) && (
-                    <div className="flex items-center gap-3 text-gray-500 dark:text-dark-400">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                         {hasHighlights && (
                             <span className="flex items-center gap-1.5">
                                 <span className="inline-block w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-xs bg-yellow-400" />

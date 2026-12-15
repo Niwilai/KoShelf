@@ -6,7 +6,6 @@ import { buttonVariants } from '../button/button-variants';
 
 type CollapsibleSectionProps = {
     sectionKey: string;
-    accentClass: string;
     title: string;
     titleBadge?: ReactNode;
     defaultVisible?: boolean;
@@ -20,7 +19,6 @@ type CollapsibleSectionProps = {
 
 export function CollapsibleSection({
     sectionKey,
-    accentClass,
     title,
     titleBadge,
     defaultVisible = true,
@@ -41,7 +39,7 @@ export function CollapsibleSection({
             data-name={sectionKey}
             data-default-visible={defaultVisible ? 'true' : 'false'}
         >
-            <div className="relative mb-4 flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-3 py-2 shadow-xs md:mb-6 dark:border-dark-700/70 dark:bg-dark-800/80">
+            <div className="relative mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 shadow-xs md:mb-6">
                 <button
                     type="button"
                     className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
@@ -51,13 +49,10 @@ export function CollapsibleSection({
                     onClick={onToggle}
                 />
                 <div className="pointer-events-none relative z-10 flex min-w-0 items-center gap-3">
-                    <div
-                        className={`h-6 w-2 shrink-0 rounded-full md:h-8 ${accentClass}`}
-                    ></div>
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                         <h2
                             id={`${sectionKey}-heading`}
-                            className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white"
+                            className="text-base font-semibold text-foreground md:text-lg"
                         >
                             {title}
                         </h2>
@@ -78,13 +73,14 @@ export function CollapsibleSection({
                         aria-hidden="true"
                         className={buttonVariants({
                             variant: 'neutral',
-                            className: `[&>svg]:transition-transform [&>svg]:duration-200 ${visible ? '' : '[&>svg]:-rotate-90'}`,
+                            size: 'xs',
+                            className: `text-2xs! [&>svg]:transition-transform [&>svg]:duration-200 ${visible ? '' : '[&>svg]:-rotate-90'}`,
                         })}
                     >
-                        <span className="hidden text-sm sm:inline">
+                        <span className="hidden text-2xs sm:inline">
                             {action}
                         </span>
-                        <LuChevronDown className="h-4 w-4 shrink-0" />
+                        <LuChevronDown className="h-3 w-3 shrink-0" />
                     </span>
                 </div>
             </div>

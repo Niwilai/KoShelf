@@ -204,7 +204,7 @@ export function AppShell({
     }, [queryClient]);
 
     return (
-        <div className="min-h-full bg-gray-100 dark:bg-dark-925 text-gray-900 dark:text-white font-sans">
+        <div className="min-h-full bg-background text-foreground font-sans">
             <ShellSidebar
                 navItems={navItems}
                 currentPath={currentPath}

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 @source "../index.html";
+@source "../components";
 @custom-variant dark (&:where(.dark, .dark *));
 @plugin "@tailwindcss/typography";
 
@@ -37,14 +40,105 @@
         sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 }
 
+@theme inline {
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+}
+
 :root {
     --header-height: 70px;
     --sidebar-width: 14rem;
+    --background: #f4f7fb;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #0284c7;
+    --primary-foreground: #ffffff;
+    --secondary: #e8eef5;
+    --secondary-foreground: #0f172a;
+    --muted: #e8eef5;
+    --muted-foreground: #64748b;
+    --accent: #e0f2fe;
+    --accent-foreground: #075985;
+    --destructive: #dc2626;
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: #0284c7;
+    --radius: 0.625rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #0f172a;
+    --sidebar-primary: #0284c7;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e0f2fe;
+    --sidebar-accent-foreground: #075985;
+    --sidebar-border: #e2e8f0;
+    --sidebar-ring: #0284c7;
+}
+
+.dark {
+    --background: #0b1220;
+    --foreground: #f8fafc;
+    --card: #121a2b;
+    --card-foreground: #f8fafc;
+    --popover: #121a2b;
+    --popover-foreground: #f8fafc;
+    --primary: #38bdf8;
+    --primary-foreground: #082f49;
+    --secondary: #1e293b;
+    --secondary-foreground: #f8fafc;
+    --muted: #1e293b;
+    --muted-foreground: #94a3b8;
+    --accent: #0c4a6e;
+    --accent-foreground: #e0f2fe;
+    --destructive: #f87171;
+    --border: rgb(255 255 255 / 10%);
+    --input: rgb(255 255 255 / 14%);
+    --ring: #38bdf8;
+    --sidebar: #0f172a;
+    --sidebar-foreground: #f8fafc;
+    --sidebar-primary: #38bdf8;
+    --sidebar-primary-foreground: #082f49;
+    --sidebar-accent: #1e293b;
+    --sidebar-accent-foreground: #e0f2fe;
+    --sidebar-border: rgb(255 255 255 / 10%);
+    --sidebar-ring: #38bdf8;
 }
 
 @media (width >= 768px) {
     :root {
         --header-height: 80px;
+    }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    :root {
+        --header-height: 79px;
     }
 }
 
@@ -67,6 +161,11 @@
     ::backdrop,
     ::file-selector-button {
         border-color: var(--color-gray-200, currentcolor);
+    }
+
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
     }
 }
 
@@ -119,7 +218,7 @@
     }
 
     @media (width >= theme(--breakpoint-lg)) {
-        min-height: calc(100dvh - 80px);
+        min-height: calc(100dvh - 79px);
         margin-bottom: -1.5rem;
     }
 }
@@ -240,7 +339,7 @@
 }
 
 @utility sidebar-item {
-    @apply flex items-center px-4 py-3 text-gray-700 dark:text-dark-200 hover:text-primary-600 dark:hover:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg mx-2 transition-all duration-200;
+    @apply flex items-center px-4 py-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-lg mx-2 transition-colors duration-200;
 }
 
 @utility sidebar-item-active {
@@ -248,8 +347,8 @@
 }
 
 @utility sidebar-item-modern {
-    @apply flex items-center space-x-3 px-3 py-3 rounded-lg;
-    @apply hover:bg-primary-50 dark:hover:bg-primary-900/20;
+    @apply flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sidebar-foreground;
+    @apply hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
     transition: background-color 0.2s ease-out;
 
     &:active {
@@ -258,19 +357,19 @@
 }
 
 @utility sidebar-item-modern-active {
-    @apply bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-700/50 shadow-xs;
+    @apply bg-sidebar-accent text-sidebar-accent-foreground font-medium;
 }
 
 @utility nav-item {
-    @apply text-gray-600 dark:text-dark-300 hover:text-gray-900 dark:hover:text-white transition-all duration-200;
+    @apply text-muted-foreground hover:text-foreground transition-colors duration-200;
 }
 
 @utility nav-item-active {
-    @apply text-primary-400 bg-gray-100/60 dark:bg-dark-700/60;
+    @apply text-foreground bg-accent;
 }
 
 @utility book-card {
-    @apply relative bg-white dark:bg-dark-800 rounded-lg overflow-hidden transition-all duration-250;
+    @apply relative bg-card text-card-foreground border border-border rounded-xl overflow-hidden transition-all duration-250;
 }
 
 @utility book-progress-bar {
@@ -286,15 +385,15 @@
 }
 
 @utility search-input {
-    @apply w-full bg-gray-100 dark:bg-dark-700 border border-gray-300 dark:border-dark-600 rounded-lg px-4 py-2 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-dark-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply w-full bg-background border border-input rounded-lg px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring focus:ring-3 focus:ring-ring/50;
 }
 
 @utility filter-button {
-    @apply px-4 py-2 bg-gray-100 dark:bg-dark-700 hover:bg-gray-200 dark:hover:bg-dark-600 text-gray-600 dark:text-dark-300 hover:text-gray-900 dark:hover:text-white rounded-lg transition-all duration-200 shadow-sm;
+    @apply px-4 py-2 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground rounded-lg transition-colors duration-200;
 }
 
 @utility filter-button-active {
-    @apply bg-primary-600 text-white;
+    @apply bg-primary text-primary-foreground;
 }
 
 @utility book-description {
@@ -458,16 +557,12 @@
 @layer base {
     html {
         font-family: var(--font-sans);
-        @apply bg-gray-100;
+        @apply bg-background text-foreground;
         min-height: 100%;
     }
 
-    html.dark {
-        @apply bg-dark-925;
-    }
-
     body {
-        @apply bg-gray-100 dark:bg-dark-925;
+        @apply bg-background text-foreground;
         min-height: 100%;
     }
 }

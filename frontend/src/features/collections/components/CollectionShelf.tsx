@@ -27,7 +27,6 @@ export function CollectionShelf({
     return (
         <CollapsibleSection
             sectionKey={sectionKey}
-            accentClass="bg-linear-to-b from-primary-400 to-primary-600"
             title={title}
             titleBadge={
                 <span className="bg-linear-to-r from-primary-500 to-primary-600 text-white text-sm px-3 py-1 rounded-full shadow-md font-medium">
@@ -38,7 +37,7 @@ export function CollectionShelf({
             onToggle={onToggle}
         >
             {description && (
-                <p className="mb-4 text-sm text-gray-500 dark:text-dark-400">
+                <p className="mb-4 text-sm text-muted-foreground">
                     {description}
                 </p>
             )}

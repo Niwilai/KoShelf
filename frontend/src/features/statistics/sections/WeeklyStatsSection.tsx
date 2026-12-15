@@ -136,7 +136,6 @@ export function WeeklyStatsSection({
     return (
         <CollapsibleSection
             sectionKey="weekly-stats"
-            accentClass="bg-linear-to-b from-blue-400 to-blue-600"
             title={translation.get('weekly-statistics')}
             visible={visible}
             onToggle={() => onToggle('weekly-stats')}
@@ -151,7 +150,7 @@ export function WeeklyStatsSection({
             <div id="weekly-statsContainer" className="relative mb-8">
                 <div
                     id="statsLoadingIndicator"
-                    className={`absolute inset-0 bg-white/70 dark:bg-dark-900/70 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-xl ${loading ? '' : 'hidden'}`}
+                    className={`absolute inset-0 bg-background/70 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-xl ${loading ? '' : 'hidden'}`}
                 >
                     <LoadingSpinner
                         size="md"
@@ -164,7 +163,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuClock3}
                         iconContainerClassName="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
-                        iconClassName="text-primary-600 dark:text-white"
+                        iconClassName="text-primary-600 dark:text-foreground"
                         valueId="weekReadTime"
                         value={
                             <MetricCardUnitValue
@@ -179,7 +178,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuFileText}
                         iconContainerClassName="bg-indigo-500/20 dark:bg-linear-to-br dark:from-indigo-500 dark:to-indigo-600"
-                        iconClassName="text-indigo-600 dark:text-white"
+                        iconClassName="text-indigo-600 dark:text-foreground"
                         valueId="weekPagesRead"
                         value={DataFormatter.formatCount(
                             weeklyStats.pages_read,
@@ -190,7 +189,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuFileText}
                         iconContainerClassName="bg-amber-500/20 dark:bg-linear-to-br dark:from-amber-500 dark:to-amber-600"
-                        iconClassName="text-amber-600 dark:text-white"
+                        iconClassName="text-amber-600 dark:text-foreground"
                         valueId="weekAvgPagesPerDay"
                         value={DataFormatter.formatAvgPages(averagePagesPerDay)}
                         label={translation.get('average-pages-day')}
@@ -199,7 +198,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuClock3}
                         iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                        iconClassName="text-green-600 dark:text-white"
+                        iconClassName="text-green-600 dark:text-foreground"
                         valueId="weekAvgReadTimePerDay"
                         value={
                             <MetricCardUnitValue
@@ -214,7 +213,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuClock3}
                         iconContainerClassName="bg-pink-500/20 dark:bg-linear-to-br dark:from-pink-500 dark:to-pink-600"
-                        iconClassName="text-pink-600 dark:text-white"
+                        iconClassName="text-pink-600 dark:text-foreground"
                         valueId="weekLongestSession"
                         value={
                             <MetricCardUnitValue
@@ -229,7 +228,7 @@ export function WeeklyStatsSection({
                     <MetricCard
                         icon={LuClock3}
                         iconContainerClassName="bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600"
-                        iconClassName="text-purple-600 dark:text-white"
+                        iconClassName="text-purple-600 dark:text-foreground"
                         valueId="weekAverageSession"
                         value={
                             <MetricCardUnitValue
@@ -242,7 +241,7 @@ export function WeeklyStatsSection({
                     />
                 </div>
 
-                <div className="mt-4 sm:mt-5 bg-white dark:bg-dark-850/50 rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
+                <div className="mt-4 sm:mt-5 bg-card rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
                     <DistributionBarChart
                         items={weekdayBarItems}
                         columns={7}

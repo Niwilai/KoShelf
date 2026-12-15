@@ -89,7 +89,7 @@ export function WeekSelector({
                         className="w-5 h-5 text-gray-600 dark:text-gray-300 sm:text-primary-400 sm:dark:text-primary-400"
                         aria-hidden="true"
                     />
-                    <span className="hidden sm:inline text-gray-900 dark:text-white font-medium text-sm truncate">
+                    <span className="hidden sm:inline text-foreground font-medium text-sm truncate">
                         {selectedWeek ? (
                             <span className="font-bold">{selectedText}</span>
                         ) : (
@@ -99,7 +99,7 @@ export function WeekSelector({
                 </div>
                 <LuChevronDown
                     id="dropdownArrow"
-                    className="hidden sm:block w-4 h-4 text-gray-400 dark:text-dark-400 transition-transform duration-200 ml-2"
+                    className="hidden sm:block w-4 h-4 text-muted-foreground transition-transform duration-200 ml-2"
                     aria-hidden="true"
                 />
             </button>
@@ -122,8 +122,8 @@ export function WeekSelector({
                                 type="button"
                                 className={`week-year-option w-full text-left px-4 py-2.5 cursor-pointer hover:bg-gray-100/60 dark:hover:bg-dark-700/60 transition-colors duration-200 ${
                                     active
-                                        ? 'bg-primary-50/50 dark:bg-dark-700/50 text-primary-900 dark:text-white'
-                                        : 'text-gray-600 dark:text-dark-200 hover:text-gray-900 dark:hover:text-white'
+                                        ? 'bg-primary-50/50 dark:bg-dark-700/50 text-primary-900 dark:text-foreground'
+                                        : 'text-muted-foreground hover:text-foreground'
                                 }`}
                                 data-week-year={year}
                                 onClick={() => {
@@ -142,7 +142,7 @@ export function WeekSelector({
                                         </span>
                                     </div>
                                     <LuChevronRight
-                                        className="w-4 h-4 text-gray-400 dark:text-dark-400"
+                                        className="w-4 h-4 text-muted-foreground"
                                         aria-hidden="true"
                                     />
                                 </div>
@@ -155,11 +155,11 @@ export function WeekSelector({
                     id="weekYearWeeksView"
                     className={view === 'weeks' ? '' : 'hidden'}
                 >
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200/60 dark:border-dark-700/60 bg-gray-50/50 dark:bg-dark-900/30">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40">
                         <button
                             id="weekYearBackButton"
                             type="button"
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-gray-500 dark:text-dark-300 hover:bg-gray-200/70 dark:hover:bg-dark-700/70 transition-colors duration-200"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-gray-200/70 dark:hover:bg-muted transition-colors duration-200"
                             aria-label="Back to years"
                             onClick={() => setView('years')}
                         >
@@ -170,7 +170,7 @@ export function WeekSelector({
                         </button>
                         <span
                             id="weekYearTitle"
-                            className="text-sm font-semibold text-gray-900 dark:text-white"
+                            className="text-sm font-semibold text-foreground"
                         >
                             {selectedYear}
                         </span>
@@ -190,8 +190,8 @@ export function WeekSelector({
                                     type="button"
                                     className={`week-option w-full text-left px-4 py-2.5 cursor-pointer hover:bg-gray-100/60 dark:hover:bg-dark-700/60 transition-colors duration-200 ${
                                         active
-                                            ? 'bg-primary-50/50 dark:bg-dark-700/50 text-primary-900 dark:text-white'
-                                            : 'text-gray-600 dark:text-dark-200 hover:text-gray-900 dark:hover:text-white'
+                                            ? 'bg-primary-50/50 dark:bg-dark-700/50 text-primary-900 dark:text-foreground'
+                                            : 'text-muted-foreground hover:text-foreground'
                                     }`}
                                     data-week-key={week.week_key}
                                     data-start-date={week.start_date}

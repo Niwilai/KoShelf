@@ -26,13 +26,13 @@ export function ReaderScrubber({
     onScrubEnd,
 }: ReaderScrubberProps) {
     return (
-        <footer className="flex items-center gap-3 h-[70px] md:h-[80px] px-4 md:px-6 border-t border-gray-200/50 dark:border-dark-700/50 bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs shrink-0">
+        <footer className="flex items-center gap-3 h-[70px] md:h-[80px] px-4 md:px-6 border-t border-border bg-background/90 backdrop-blur-xs shrink-0">
             <Button
                 variant="ghost"
                 icon={LuChevronLeft}
                 aria-label={translation.get('reader.previous-page')}
                 onClick={onPrev}
-                className="hover:bg-gray-200/50 dark:hover:bg-dark-700/50"
+                className="hover:bg-muted"
             />
 
             <div className="flex-1 flex items-center gap-3">
@@ -59,7 +59,7 @@ export function ReaderScrubber({
                         style={{ left: `${progressPercent}%` }}
                     />
                 </div>
-                <span className="text-xs font-medium text-gray-500 dark:text-dark-300 tabular-nums shrink-0 w-10 text-right">
+                <span className="text-xs font-medium text-muted-foreground tabular-nums shrink-0 w-10 text-right">
                     {progressPercent}%
                 </span>
             </div>
@@ -69,7 +69,7 @@ export function ReaderScrubber({
                 icon={LuChevronRight}
                 aria-label={translation.get('reader.next-page')}
                 onClick={onNext}
-                className="hover:bg-gray-200/50 dark:hover:bg-dark-700/50"
+                className="hover:bg-muted"
             />
         </footer>
     );

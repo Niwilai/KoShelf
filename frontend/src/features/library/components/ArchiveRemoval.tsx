@@ -63,9 +63,9 @@ export function ArchiveRemoval({
                         if (!pending) setOpen(false);
                     }}
                     containerClassName="z-[60]"
-                    cardClassName="max-w-md bg-white/95 dark:bg-dark-900/90 border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl p-6"
+                    cardClassName="max-w-md bg-popover text-popover-foreground border border-border rounded-2xl shadow-2xl p-6"
                 >
-                    <h2 className="mb-4 pr-10 text-lg font-semibold text-gray-900 dark:text-white">
+                    <h2 className="mb-4 pr-10 text-lg font-semibold text-foreground">
                         {translation.get('library-remove')}
                     </h2>
                     <p>

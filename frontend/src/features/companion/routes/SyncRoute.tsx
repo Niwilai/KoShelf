@@ -103,7 +103,7 @@ export function SyncRoute() {
                         {query.isLoading && <LoadingSpinner />}
                         {data && (
                             <>
-                                <section className="rounded-xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850 p-5 md:p-6 space-y-5">
+                                <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-5">
                                     <div className="flex flex-wrap justify-between items-center gap-4">
                                         <div>
                                             <h2 className="font-semibold text-lg">
@@ -123,7 +123,7 @@ export function SyncRoute() {
                                                               : 'sync-transferring',
                                                 )}
                                             </h2>
-                                            <p className="text-sm text-gray-500 dark:text-dark-400">
+                                            <p className="text-sm text-muted-foreground">
                                                 {translation.get(
                                                     'sync-description',
                                                 )}
@@ -221,7 +221,7 @@ export function SyncRoute() {
                                     )}
                                     <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                                         <div>
-                                            <dt className="text-gray-500 dark:text-dark-400">
+                                            <dt className="text-muted-foreground">
                                                 {translation.get(
                                                     'sync-last-success',
                                                 )}
@@ -231,7 +231,7 @@ export function SyncRoute() {
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-gray-500 dark:text-dark-400">
+                                            <dt className="text-muted-foreground">
                                                 {translation.get(
                                                     'sync-local-statistics',
                                                 )}
@@ -324,14 +324,14 @@ export function SyncRoute() {
                                         {translation.get('sync-history')}
                                     </h2>
                                     {data.history.length === 0 && (
-                                        <p className="text-gray-500 dark:text-dark-400">
+                                        <p className="text-muted-foreground">
                                             {translation.get('sync-no-history')}
                                         </p>
                                     )}
                                     {data.history.map((run) => (
                                         <article
                                             key={run.id}
-                                            className="rounded-xl border border-gray-200 dark:border-dark-700 p-4 space-y-2"
+                                            className="rounded-xl border border-border p-4 space-y-2"
                                         >
                                             <div className="flex flex-wrap justify-between gap-2">
                                                 <span
@@ -349,7 +349,7 @@ export function SyncRoute() {
                                                 </span>
                                                 <time
                                                     dateTime={run.started_at}
-                                                    className="text-sm text-gray-500 dark:text-dark-400"
+                                                    className="text-sm text-muted-foreground"
                                                 >
                                                     {date(run.started_at)}
                                                 </time>

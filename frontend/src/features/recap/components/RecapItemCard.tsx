@@ -69,9 +69,9 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
     const coverImageClass =
         'block max-w-full max-h-full object-contain rounded-md recap-cover-tilt';
     const fallbackFrameClass =
-        'w-full flex items-center justify-center rounded-md overflow-hidden border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-900/70 recap-cover-max';
+        'w-full flex items-center justify-center rounded-md overflow-hidden border border-gray-200 dark:border-dark-600 bg-card/70 recap-cover-max';
     const hasCoverImage = Boolean(coverUrl && !coverFailed);
-    const fallbackCoverClass = `${fallbackFrameClass} text-gray-400 dark:text-dark-400`;
+    const fallbackCoverClass = `${fallbackFrameClass} text-muted-foreground`;
 
     const coverVisual = hasCoverImage ? (
         <div className={coverFrameClass}>
@@ -105,12 +105,12 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
         <Link
             to={detailPath}
             state={detailReturnState}
-            className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            className="text-xl md:text-2xl font-bold text-foreground hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
         >
             {item.title}
         </Link>
     ) : (
-        <div className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+        <div className="text-xl md:text-2xl font-bold text-foreground">
             {item.title}
         </div>
     );
@@ -121,9 +121,9 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
             data-content-type={item.content_type ?? 'unknown'}
         >
             <span className="recap-dot bg-primary-500"></span>
-            <div className="bg-white dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/50 rounded-xl shadow-xs overflow-hidden hover:shadow-md transition-shadow duration-300">
+            <div className="bg-card/60 border border-border rounded-xl shadow-xs overflow-hidden hover:shadow-md transition-shadow duration-300">
                 <div className="flex flex-col md:flex-row md:items-stretch">
-                    <div className="md:w-48 bg-gray-50 dark:bg-dark-800 p-4 md:self-start flex items-center justify-center">
+                    <div className="md:w-48 bg-muted p-4 md:self-start flex items-center justify-center">
                         {coverNode}
                     </div>
 
@@ -132,12 +132,12 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
                             <div className="flex-1">
                                 {titleNode}
                                 {item.series && (
-                                    <div className="text-sm font-medium text-gray-500 dark:text-dark-300 mt-1">
+                                    <div className="text-sm font-medium text-muted-foreground mt-1">
                                         {item.series}
                                     </div>
                                 )}
                                 {item.authors.length > 0 && (
-                                    <div className="text-sm font-medium text-gray-600 dark:text-dark-300">
+                                    <div className="text-sm font-medium text-muted-foreground">
                                         {translation.get('by')}{' '}
                                         {item.authors.map((author, index) => {
                                             const separator =
@@ -209,7 +209,7 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
                             <MetricCardCompact
                                 icon={LuCalendarDays}
                                 iconContainerClassName="bg-blue-500/20 dark:bg-linear-to-br dark:from-blue-500 dark:to-blue-600"
-                                iconClassName="text-blue-600 dark:text-white"
+                                iconClassName="text-blue-600 dark:text-foreground"
                                 label={translation.get('period')}
                                 value={formatRecapDateRange(
                                     item.start_date,
@@ -219,7 +219,7 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
                             <MetricCardCompact
                                 icon={LuClock3}
                                 iconContainerClassName="bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600"
-                                iconClassName="text-purple-600 dark:text-white"
+                                iconClassName="text-purple-600 dark:text-foreground"
                                 label={translation.get('reading-time')}
                                 value={
                                     <MetricCardUnitValue
@@ -234,7 +234,7 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
                             <MetricCardCompact
                                 icon={LuFileText}
                                 iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                                iconClassName="text-green-600 dark:text-white"
+                                iconClassName="text-green-600 dark:text-foreground"
                                 label={translation.get(
                                     'pages-label',
                                     item.pages_read,
@@ -244,7 +244,7 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
                             <MetricCardCompact
                                 icon={HiOutlineBookOpen}
                                 iconContainerClassName="bg-orange-500/20 dark:bg-linear-to-br dark:from-orange-500 dark:to-orange-600"
-                                iconClassName="text-orange-600 dark:text-white"
+                                iconClassName="text-orange-600 dark:text-foreground"
                                 label={translation.get('sessions')}
                                 value={item.session_count}
                             />
@@ -252,7 +252,7 @@ export function RecapItemCard({ item }: RecapItemCardProps) {
 
                         {hasReviewNote && (
                             <div className="mt-4">
-                                <div className="bg-gray-50 dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/50 rounded-lg p-3 md:p-4">
+                                <div className="bg-muted border border-border rounded-lg p-3 md:p-4">
                                     <div className="flex items-start">
                                         <LuQuote className="w-5 h-5 text-primary-400 mt-0.5 mr-2.5 shrink-0" />
                                         <p className="text-sm font-medium text-gray-700 dark:text-gray-300 leading-relaxed">

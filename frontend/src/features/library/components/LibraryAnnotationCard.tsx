@@ -69,14 +69,14 @@ function CardHeader({
 
     return (
         <Tag
-            className={`flex items-center justify-between text-sm font-medium text-gray-500 dark:text-dark-400 ${isBookmark ? 'px-5' : 'px-3'} py-3${isBookmark ? '' : ' bg-gray-100/50 dark:bg-dark-850/50 border-b border-gray-200/50 dark:border-dark-700/50'}`}
+            className={`flex items-center justify-between text-sm font-medium text-muted-foreground ${isBookmark ? 'px-5' : 'px-3'} py-3${isBookmark ? '' : ' bg-muted/60 border-b border-border'}`}
         >
             <div className="flex items-center gap-3 min-w-0">
                 {drawerIcon &&
                     (() => {
                         const Icon = drawerIcon;
                         return (
-                            <span className="hidden sm:inline-flex items-center justify-center px-2 py-1 rounded-md text-xs bg-gray-200/50 dark:bg-dark-700/50 text-gray-500 dark:text-dark-400">
+                            <span className="hidden sm:inline-flex items-center justify-center px-2 py-1 rounded-md text-xs bg-muted text-muted-foreground">
                                 <Icon
                                     className="w-3.5 h-3.5"
                                     aria-hidden="true"
@@ -122,7 +122,7 @@ function CardHeader({
                 )}
 
                 {formattedDate && (
-                    <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-gray-200/50 dark:bg-dark-700/50 text-gray-500 dark:text-dark-400">
+                    <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-muted text-muted-foreground">
                         <LuClock3 className="w-3.5 h-3.5" aria-hidden="true" />
                         {formattedDate}
                     </span>
@@ -174,11 +174,11 @@ function NoteEditor({
         <div className={isHighlight && hasText ? 'mt-6' : ''}>
             {isHighlight && (
                 <div className="flex items-center mb-3">
-                    <div className="h-px bg-gray-200 dark:bg-dark-700 grow mr-3"></div>
+                    <div className="h-px bg-border grow mr-3"></div>
                     <div className="flex items-center space-x-2">
                         <div className="w-6 h-6 bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600 rounded-full flex items-center justify-center">
                             <LuNotebookPen
-                                className="w-3 h-3 text-primary-600 dark:text-white"
+                                className="w-3 h-3 text-primary-600 dark:text-foreground"
                                 aria-hidden="true"
                             />
                         </div>
@@ -186,7 +186,7 @@ function NoteEditor({
                             {translation.get('my-note')}
                         </div>
                     </div>
-                    <div className="h-px bg-gray-200 dark:bg-dark-700 grow ml-3"></div>
+                    <div className="h-px bg-border grow ml-3"></div>
                 </div>
             )}
             {editingNote ? (
@@ -196,15 +196,15 @@ function NoteEditor({
                     disabled={pending}
                     onChange={(e) => onDraftChange(e.target.value)}
                     rows={3}
-                    className="w-full rounded-lg border border-gray-200 dark:border-dark-700 bg-gray-50 dark:bg-dark-800 text-gray-900 dark:text-white p-3 text-sm leading-relaxed focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 resize-y placeholder:text-gray-400 dark:placeholder:text-dark-500"
+                    className="w-full rounded-lg border border-border bg-muted text-foreground p-3 text-sm leading-relaxed focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 resize-y placeholder:text-muted-foreground"
                     placeholder={translation.get('add-note')}
                 />
             ) : (
                 <div
-                    className={`bg-gray-100 dark:bg-dark-850/50 ${isHighlight ? 'p-4' : 'p-3'} rounded-lg border border-gray-200 dark:border-dark-700/30`}
+                    className={`bg-muted ${isHighlight ? 'p-4' : 'p-3'} rounded-lg border border-border`}
                 >
                     <p
-                        className={`${isHighlight ? '' : 'text-sm '}text-gray-700 dark:text-dark-200 leading-relaxed whitespace-pre-wrap`}
+                        className={`${isHighlight ? '' : 'text-sm '}text-foreground leading-relaxed whitespace-pre-wrap`}
                     >
                         {note}
                     </p>
@@ -229,7 +229,7 @@ function NoteEditingFooter({
 }) {
     return (
         <div
-            className={`flex items-center justify-between ${px} py-3 border-t border-gray-200/50 dark:border-dark-700/50 bg-gray-50/50 dark:bg-dark-900/30`}
+            className={`flex items-center justify-between ${px} py-3 border-t border-border bg-muted/40`}
         >
             {hasNote ? (
                 <Button color="danger" icon={LuTrash2} onClick={onDeleteNote}>
@@ -310,7 +310,7 @@ function AnimatedToolbar({
             style={{ gridTemplateRows: visible ? '1fr' : '0fr' }}
         >
             <div className="overflow-hidden min-h-0">
-                <footer className="flex items-center justify-between px-4 py-1.5 border-t border-gray-200/50 dark:border-dark-700/50 bg-gray-50/50 dark:bg-dark-900/30">
+                <footer className="flex items-center justify-between px-4 py-1.5 border-t border-border bg-muted/40">
                     {children}
                 </footer>
             </div>
@@ -440,7 +440,7 @@ export function LibraryAnnotationCard({
 
     return (
         <article
-            className={`bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg overflow-hidden shadow-xs${isBookmark ? ' border-l-3 border-l-orange-400 dark:border-l-orange-500' : ''}`}
+            className={`bg-card border border-border rounded-lg overflow-hidden shadow-xs${isBookmark ? ' border-l-3 border-l-orange-400 dark:border-l-orange-500' : ''}`}
         >
             <CardHeader
                 variant={variant}
@@ -459,7 +459,7 @@ export function LibraryAnnotationCard({
                             <div
                                 className={`absolute top-0 left-0 w-1 h-full bg-linear-to-b ${quoteBarClass} rounded-full`}
                             ></div>
-                            <blockquote className="text-gray-900 dark:text-white text-lg leading-relaxed pl-6 font-light whitespace-pre-wrap">
+                            <blockquote className="text-foreground text-lg leading-relaxed pl-6 font-light whitespace-pre-wrap">
                                 {highlightTextClassName ? (
                                     <span
                                         className={highlightTextClassName}

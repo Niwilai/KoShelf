@@ -11,6 +11,7 @@ import {
     automaticCollections,
     type AutomaticCollectionId,
 } from '../model/automatic-collections';
+import { CollectionGroupHeading } from './CollectionGroupHeading';
 import { CollectionShelf, collectionGridClassName } from './CollectionShelf';
 
 const labels: Record<AutomaticCollectionId, readonly [string, string]> = {
@@ -61,14 +62,12 @@ export function AutomaticCollections({ onCardKey }: AutomaticCollectionsProps) {
 
     return (
         <section className="space-y-6 md:space-y-8">
-            <div>
-                <h2 className="text-xl font-semibold">
-                    {translation.get('automatic-collections')}
-                </h2>
-                <p className="mt-1 text-sm text-gray-500 dark:text-dark-400">
-                    {translation.get('automatic-collections-description')}
-                </p>
-            </div>
+            <CollectionGroupHeading
+                title={translation.get('automatic-collections')}
+                description={translation.get(
+                    'automatic-collections-description',
+                )}
+            />
             {query.isError && (
                 <PageErrorState
                     error={query.error}
@@ -92,7 +91,7 @@ export function AutomaticCollections({ onCardKey }: AutomaticCollectionsProps) {
                             onToggle={() => toggle(sectionKey)}
                         >
                             {collection.items.length === 0 ? (
-                                <p className="text-sm text-gray-500 dark:text-dark-400 mb-6">
+                                <p className="text-sm text-muted-foreground mb-6">
                                     {translation.get('auto-empty')}
                                 </p>
                             ) : (

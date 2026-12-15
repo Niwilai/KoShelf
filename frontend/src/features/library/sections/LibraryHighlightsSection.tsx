@@ -98,7 +98,6 @@ export function LibraryHighlightsSection({
         <CollapsibleSection
             sectionKey="highlights"
             defaultVisible
-            accentClass="bg-linear-to-b from-amber-400 to-amber-600"
             title={translation.get('highlights-quotes')}
             titleBadge={
                 <span className="bg-linear-to-r from-amber-500 to-amber-600 text-white text-sm px-3 py-1 rounded-full shadow-md font-medium">

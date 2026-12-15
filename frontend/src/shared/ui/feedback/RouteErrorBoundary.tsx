@@ -104,17 +104,17 @@ export class RouteErrorBoundary extends Component<
 
         return (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-                <div className="w-full max-w-md bg-white/95 dark:bg-dark-900/90 border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl p-6 text-center">
+                <div className="w-full max-w-md bg-popover text-popover-foreground border border-border rounded-2xl shadow-2xl p-6 text-center">
                     <div className="mx-auto mb-4 w-14 h-14 bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-rose-500 rounded-xl flex items-center justify-center">
                         <LuTriangleAlert
-                            className="w-7 h-7 text-red-600 dark:text-white"
+                            className="w-7 h-7 text-red-600 dark:text-foreground"
                             aria-hidden
                         />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-lg font-semibold text-foreground mb-2">
                         {translation.get('error-state.crash-title')}
                     </h3>
-                    <p className="text-sm font-medium text-gray-600 dark:text-dark-300 leading-relaxed mb-4">
+                    <p className="text-sm font-medium text-muted-foreground leading-relaxed mb-4">
                         {translation.get('error-state.crash-description')}
                     </p>
 

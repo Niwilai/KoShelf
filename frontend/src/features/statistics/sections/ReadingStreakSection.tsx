@@ -39,7 +39,6 @@ export function ReadingStreakSection({
     return (
         <CollapsibleSection
             sectionKey="reading-streak"
-            accentClass="bg-linear-to-b from-green-400 to-green-600"
             title={translation.get('reading-streak')}
             visible={visible}
             onToggle={() => onToggle('reading-streak')}
@@ -67,7 +66,7 @@ export function ReadingStreakSection({
                         <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-center lg:justify-start bg-linear-to-br from-primary-50 to-primary-100/80 dark:from-primary-900/40 dark:to-dark-900 border border-primary-200/80 dark:border-primary-900/50 rounded-l-lg border-r-0 p-3 md:p-4 lg:p-6 xl:p-6">
                             <div className="flex flex-col lg:flex-row items-center lg:items-center w-full lg:w-auto">
                                 <div className="flex items-baseline justify-center lg:justify-start mb-2 lg:mb-0 lg:mr-2">
-                                    <span className="text-2xl/none md:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-primary-600 dark:text-white drop-shadow-xs">
+                                    <span className="text-2xl/none md:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-primary-600 dark:text-foreground drop-shadow-xs">
                                         {currentStreak.days}
                                     </span>
                                     <span className="text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-primary-500 dark:text-primary-200 ml-1.5 md:ml-2 tracking-wider xl:tracking-widest uppercase">
@@ -96,7 +95,7 @@ export function ReadingStreakSection({
                         <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-center lg:justify-end bg-linear-to-br from-gray-50 to-gray-100/80 dark:from-dark-800 dark:to-dark-900 border border-gray-200/80 dark:border-dark-700/50 rounded-r-lg border-l-0 p-3 md:p-4 lg:p-6 xl:p-6">
                             <div className="flex flex-col lg:flex-row items-center lg:items-center w-full lg:w-auto">
                                 <div className="flex items-baseline justify-center lg:justify-end mb-2 lg:mb-0 lg:mr-2">
-                                    <span className="text-2xl/none md:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-gray-700 dark:text-white drop-shadow-xs">
+                                    <span className="text-2xl/none md:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-gray-700 dark:text-foreground drop-shadow-xs">
                                         {longestStreak.days}
                                     </span>
                                     <span className="text-sm md:text-lg lg:text-xl xl:text-2xl font-bold text-gray-600 dark:text-gray-400 ml-1.5 md:ml-2 tracking-wider xl:tracking-widest uppercase">
@@ -108,7 +107,7 @@ export function ReadingStreakSection({
                                 </div>
                                 <div className="flex items-center w-full lg:flex-1 lg:justify-end lg:ml-6">
                                     <div className="w-full text-center lg:text-right">
-                                        <div className="text-xs md:text-sm lg:text-base xl:text-base font-bold text-center lg:text-right text-gray-700 dark:text-dark-200 tracking-wider xl:tracking-widest uppercase mb-0.5 md:mb-0.5">
+                                        <div className="text-xs md:text-sm lg:text-base xl:text-base font-bold text-center lg:text-right text-foreground tracking-wider xl:tracking-widest uppercase mb-0.5 md:mb-0.5">
                                             {translation.get('streak.longest')}
                                         </div>
                                         <div className="text-xs md:text-xs lg:text-sm xl:text-sm font-medium text-center lg:text-right text-gray-600/90 dark:text-dark-300">

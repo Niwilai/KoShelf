@@ -61,7 +61,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
         active: 'bg-primary-50 dark:bg-primary-500/10 border-primary-300 dark:border-primary-500/30 text-primary-700 dark:text-primary-300',
         iconContainer:
             'bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600',
-        iconClassName: 'text-primary-600 dark:text-white',
+        iconClassName: 'text-primary-600 dark:text-foreground',
         icon: HiOutlineBookOpen,
     },
     {
@@ -70,7 +70,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
         active: 'bg-green-50 dark:bg-green-500/10 border-green-300 dark:border-green-500/30 text-green-700 dark:text-green-300',
         iconContainer:
             'bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600',
-        iconClassName: 'text-green-600 dark:text-white',
+        iconClassName: 'text-green-600 dark:text-foreground',
         icon: LuCheck,
     },
     {
@@ -79,7 +79,7 @@ const STATUS_OPTIONS: ReadonlyArray<{
         active: 'bg-red-50 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-700 dark:text-red-300',
         iconContainer:
             'bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-red-600',
-        iconClassName: 'text-red-600 dark:text-white',
+        iconClassName: 'text-red-600 dark:text-foreground',
         icon: LuBan,
     },
 ];
@@ -161,7 +161,7 @@ const TAB_CLASS =
 
 // `pr-9` keeps room for the inline reset button so text never reflows.
 const INPUT_CLASS =
-    'w-full rounded-lg border bg-gray-50 dark:bg-dark-800 text-gray-900 dark:text-white pl-3 pr-9 py-2 text-sm leading-relaxed transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 disabled:opacity-60';
+    'w-full rounded-lg border bg-muted text-foreground pl-3 pr-9 py-2 text-sm leading-relaxed transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 disabled:opacity-60';
 
 type LibraryEditModalProps = {
     open: boolean;
@@ -335,18 +335,18 @@ export function LibraryEditModal({
                             ? Math.max(STATUS_WIDTH, tabsWidth + HEADER_PADDING)
                             : WIDE_WIDTH,
                 }}
-                cardClassName={`bg-white/95 dark:bg-dark-900/95 border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl overflow-hidden`}
+                cardClassName={`bg-popover border border-border rounded-2xl shadow-2xl overflow-hidden`}
             >
                 <div
                     ref={measureContent}
                     className="flex flex-col max-h-[92vh]"
                 >
-                    <header className="shrink-0 flex flex-col gap-4 px-6 pt-6 pb-4 border-b border-gray-200/50 dark:border-dark-700/50">
+                    <header className="shrink-0 flex flex-col gap-4 px-6 pt-6 pb-4 border-b border-border">
                         <div className="flex items-center gap-3 min-w-0 pr-8">
                             <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center shrink-0">
                                 <LuPencil className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                             </div>
-                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                            <h2 className="text-lg font-semibold text-foreground">
                                 {translation.get('custom-edit-title')}
                             </h2>
                         </div>
@@ -354,7 +354,7 @@ export function LibraryEditModal({
                         {tabs.length > 1 && (
                             <div
                                 role="tablist"
-                                className="flex overflow-x-auto rounded-lg bg-gray-100 dark:bg-dark-800 p-1"
+                                className="flex overflow-x-auto rounded-lg bg-muted p-1"
                             >
                                 {tabs.map(({ value, labelKey, icon: Icon }) => {
                                     const active = value === tab;
@@ -374,8 +374,8 @@ export function LibraryEditModal({
                                             }
                                             className={`${TAB_CLASS} transition-colors ${
                                                 active
-                                                    ? 'bg-white dark:bg-dark-700 text-gray-900 dark:text-white shadow-xs'
-                                                    : 'text-gray-500 dark:text-dark-400 hover:text-gray-900 dark:hover:text-white'
+                                                    ? 'bg-background text-foreground shadow-xs'
+                                                    : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                         >
                                             <Icon
@@ -420,7 +420,7 @@ export function LibraryEditModal({
                         {capability && !capability.available && (
                             <div
                                 role="status"
-                                className="rounded-lg bg-gray-50 dark:bg-dark-800 border border-gray-200/70 dark:border-dark-700/70 px-4 py-3 text-sm font-medium text-gray-600 dark:text-dark-300"
+                                className="rounded-lg bg-muted border border-border px-4 py-3 text-sm font-medium text-muted-foreground"
                             >
                                 <p>
                                     {translation.get('custom-edit-unavailable')}
@@ -452,7 +452,7 @@ export function LibraryEditModal({
                                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium border transition-all duration-200 ${
                                                 isActive
                                                     ? opt.active
-                                                    : 'bg-gray-50 dark:bg-dark-800 border-gray-200 dark:border-dark-700 text-gray-700 dark:text-dark-300 hover:bg-gray-100 dark:hover:bg-dark-700'
+                                                    : 'bg-muted border-border text-muted-foreground hover:bg-muted'
                                             }`}
                                         >
                                             <div
@@ -494,7 +494,7 @@ export function LibraryEditModal({
                                                     ? 'border-red-400 dark:border-red-500/60'
                                                     : overridden
                                                       ? 'border-primary-300 dark:border-primary-500/50'
-                                                      : 'border-gray-200 dark:border-dark-700'
+                                                      : 'border-border'
                                             }`,
                                             disabled: locked,
                                             'aria-invalid':
@@ -512,7 +512,7 @@ export function LibraryEditModal({
                                             <div key={field} className={span}>
                                                 <label
                                                     htmlFor={`custom-${field}`}
-                                                    className="flex items-center gap-1.5 mb-1.5 text-sm font-medium text-gray-700 dark:text-dark-200"
+                                                    className="flex items-center gap-1.5 mb-1.5 text-sm font-medium text-foreground"
                                                 >
                                                     {translation.get(labelKey)}
                                                     {overridden && (
@@ -563,7 +563,7 @@ export function LibraryEditModal({
                                                                     field,
                                                                 )
                                                             }
-                                                            className="absolute top-1.5 right-1.5 p-1 rounded-md text-gray-400 dark:text-dark-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-200/60 dark:hover:bg-dark-700 transition-colors"
+                                                            className="absolute top-1.5 right-1.5 p-1 rounded-md text-muted-foreground hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-200/60 dark:hover:bg-dark-700 transition-colors"
                                                         >
                                                             <LuRotateCcw
                                                                 className="w-4 h-4"
@@ -576,7 +576,7 @@ export function LibraryEditModal({
                                         );
                                     },
                                 )}
-                                <p className="sm:col-span-6 text-xs text-gray-500 dark:text-dark-400">
+                                <p className="sm:col-span-6 text-xs text-muted-foreground">
                                     {seriesIndexInvalid
                                         ? translation.get(
                                               'custom-series-index-invalid',
@@ -595,7 +595,7 @@ export function LibraryEditModal({
                         {tab === 'cover' && (
                             <div className="flex flex-col sm:flex-row gap-6">
                                 <div className="w-48 sm:w-56 shrink-0 mx-auto sm:mx-0">
-                                    <div className="rounded-xl overflow-hidden border border-gray-200/70 dark:border-dark-700/70 bg-gray-50 dark:bg-dark-800 shadow-lg dark:shadow-none">
+                                    <div className="rounded-xl overflow-hidden border border-border bg-muted shadow-lg dark:shadow-none">
                                         <img
                                             src={preview ?? item.cover_url}
                                             className={`w-full h-auto transition-opacity ${cover === null ? 'opacity-40' : ''}`}
@@ -615,24 +615,24 @@ export function LibraryEditModal({
                                         onDrop={dropCover}
                                         className={`flex-1 min-h-40 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
                                             locked
-                                                ? 'opacity-60 cursor-not-allowed border-gray-200 dark:border-dark-700'
+                                                ? 'opacity-60 cursor-not-allowed border-border'
                                                 : dragging
                                                   ? 'cursor-pointer border-primary-500 bg-primary-50 dark:bg-primary-500/10'
-                                                  : 'cursor-pointer border-gray-300 dark:border-dark-600 hover:border-primary-400 hover:bg-gray-50 dark:hover:bg-dark-800'
+                                                  : 'cursor-pointer border-input hover:border-primary-400 hover:bg-gray-50 dark:hover:bg-dark-800'
                                         }`}
                                     >
                                         <LuImageUp
-                                            className="w-8 h-8 text-gray-400 dark:text-dark-400"
+                                            className="w-8 h-8 text-muted-foreground"
                                             aria-hidden="true"
                                         />
-                                        <span className="text-sm font-medium text-gray-700 dark:text-dark-200">
+                                        <span className="text-sm font-medium text-foreground">
                                             {cover
                                                 ? cover.name
                                                 : translation.get(
                                                       'custom-cover-choose',
                                                   )}
                                         </span>
-                                        <span className="text-xs text-gray-500 dark:text-dark-400">
+                                        <span className="text-xs text-muted-foreground">
                                             JPG, PNG, GIF, WebP
                                         </span>
                                         <input
@@ -652,7 +652,7 @@ export function LibraryEditModal({
                                         />
                                     </label>
                                     {cover === null && (
-                                        <p className="text-sm text-gray-500 dark:text-dark-400">
+                                        <p className="text-sm text-muted-foreground">
                                             {translation.get(
                                                 'custom-cover-reset-pending',
                                             )}
@@ -665,7 +665,7 @@ export function LibraryEditModal({
                         {tab !== 'status' &&
                             snapshot &&
                             snapshot.issues.length > 0 && (
-                                <details className="text-xs text-gray-500 dark:text-dark-400">
+                                <details className="text-xs text-muted-foreground">
                                     <summary className="cursor-pointer select-none font-medium">
                                         {translation.get('custom-issues')}
                                     </summary>
@@ -679,7 +679,7 @@ export function LibraryEditModal({
                     </div>
 
                     {tab !== 'status' && (
-                        <footer className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-6 py-3 border-t border-gray-200/50 dark:border-dark-700/50 bg-gray-50/50 dark:bg-dark-900/30">
+                        <footer className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-6 py-3 border-t border-border bg-muted/40">
                             <div className="flex flex-col sm:block">
                                 {tab === 'metadata' && (
                                     <Button

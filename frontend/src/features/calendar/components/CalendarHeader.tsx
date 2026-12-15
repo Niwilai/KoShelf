@@ -65,12 +65,12 @@ export function CalendarHeader({
 
         return {
             mobileContent: (
-                <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white truncate">
+                <h1 className="text-lg md:text-2xl font-bold text-foreground truncate">
                     {titleContent}
                 </h1>
             ),
             desktopContent: (
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-2xl font-bold text-foreground">
                     {titleContent}
                 </h2>
             ),

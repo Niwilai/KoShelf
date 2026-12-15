@@ -34,15 +34,15 @@ export function ShellSidebar({
     const syncActive = isActivePath(currentPath, 'sync');
 
     return (
-        <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-[var(--sidebar-width)] bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-r border-gray-200/50 dark:border-dark-700/50 flex-col z-30">
-            <div className="py-4 px-4 border-b border-gray-200/50 dark:border-dark-700/50">
+        <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-[var(--sidebar-width)] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex-col z-30">
+            <div className="flex items-center py-4 px-4 border-b border-sidebar-border">
                 <div className="flex items-center space-x-3">
                     <BrandLogo className="h-10 w-10 shrink-0 rounded-xl shadow-sm" />
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                        <h1 className="text-xl font-semibold tracking-tight text-sidebar-foreground">
                             {siteTitle}
                         </h1>
-                        <p className="text-xs font-medium text-gray-500 dark:text-dark-400 mt-0.5">
+                        <p className="text-xs font-medium text-muted-foreground mt-0.5">
                             {translation.get('reading-companion')}
                         </p>
                     </div>
@@ -60,7 +60,7 @@ export function ShellSidebar({
                         <Fragment key={item.href}>
                             {showDivider && (
                                 <div
-                                    className="mx-2 border-t border-gray-200/60 dark:border-dark-700/60"
+                                    className="mx-2 border-t border-sidebar-border"
                                     aria-hidden="true"
                                 />
                             )}
@@ -70,17 +70,17 @@ export function ShellSidebar({
                                 className={`sidebar-item-modern group ${active ? 'sidebar-item-modern-active' : ''}`}
                             >
                                 <div
-                                    className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-all duration-200 ease-out border-2 border-transparent ${
+                                    className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-colors duration-200 border border-transparent ${
                                         active
-                                            ? 'bg-linear-to-br from-primary-500 to-primary-600 shadow-lg border-primary-400/50!'
-                                            : 'bg-gray-100 dark:bg-dark-700 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/40 group-hover:border-primary-200 dark:group-hover:border-primary-600/50 group-hover:-translate-y-0.5'
+                                            ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                                            : 'bg-sidebar-accent text-sidebar-accent-foreground group-hover:border-sidebar-border'
                                     }`}
                                 >
                                     <ItemIcon
                                         className={`w-4 h-4 transition-colors duration-200 ${
                                             active
-                                                ? 'text-white'
-                                                : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+                                                ? 'text-sidebar-primary-foreground'
+                                                : 'text-sidebar-foreground'
                                         }`}
                                         aria-hidden="true"
                                     />
@@ -88,8 +88,8 @@ export function ShellSidebar({
                                 <span
                                     className={`transition-colors duration-200 ${
                                         active
-                                            ? 'text-gray-900 dark:text-white font-semibold'
-                                            : 'text-gray-700 dark:text-dark-200 group-hover:text-primary-600 dark:group-hover:text-primary-300 font-medium'
+                                            ? 'text-sidebar-accent-foreground font-semibold'
+                                            : 'text-sidebar-foreground font-medium'
                                     }`}
                                 >
                                     {item.label}
@@ -100,7 +100,7 @@ export function ShellSidebar({
                 })}
             </nav>
 
-            <div className="mt-auto px-3 py-4 border-t border-gray-200/50 dark:border-dark-700/50 space-y-3">
+            <div className="mt-auto px-3 py-4 border-t border-sidebar-border space-y-3">
                 {syncItem && (
                     <SidebarFooterLink
                         to={syncItem.href}
@@ -115,11 +115,11 @@ export function ShellSidebar({
                     icon={LuSettings}
                     active={settingsActive}
                 />
-                <div className="bg-gray-100/50 dark:bg-dark-900/50 border border-gray-200/50 dark:border-dark-700/50 rounded-lg p-3">
+                <div className="bg-muted/60 border border-sidebar-border rounded-lg p-3">
                     <div className="flex items-center mb-2">
-                        <div className="w-6 h-6 bg-linear-to-br from-gray-500 to-gray-600 rounded-lg flex items-center justify-center mr-2">
+                        <div className="w-6 h-6 bg-sidebar-accent rounded-lg flex items-center justify-center mr-2">
                             <LuGithub
-                                className="w-3 h-3 text-white"
+                                className="w-3 h-3 text-sidebar-accent-foreground"
                                 aria-hidden="true"
                             />
                         </div>
@@ -127,15 +127,15 @@ export function ShellSidebar({
                             href="https://github.com/paviro/KOShelf"
                             target="_blank"
                             rel="noreferrer"
-                            className="text-sm text-gray-500 dark:text-dark-400 hover:text-primary-400 transition-colors font-medium"
+                            className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
                         >
                             {translation.get('github')}
                         </a>
-                        <span className="text-xs font-medium text-gray-400 dark:text-dark-500 ml-1">
+                        <span className="text-xs font-medium text-muted-foreground ml-1">
                             &middot; {version ?? '--'}
                         </span>
                     </div>
-                    <div className="text-xs font-medium leading-tight text-gray-400 dark:text-dark-500">
+                    <div className="text-xs font-medium leading-tight text-muted-foreground">
                         {translation.get('last-updated')}:{' '}
                         {formattedGeneratedAt}
                     </div>
@@ -159,10 +159,10 @@ function SidebarFooterLink({
     return (
         <Link
             to={to}
-            className={`block rounded-lg p-3 transition-all duration-200 border ${
+            className={`block rounded-lg p-3 transition-colors duration-200 border ${
                 active
-                    ? 'bg-primary-50/50 dark:bg-primary-900/20 border-primary-200/50 dark:border-primary-700/50'
-                    : 'bg-gray-100/50 dark:bg-dark-900/50 border-gray-200/50 dark:border-dark-700/50 hover:bg-gray-200/50 dark:hover:bg-dark-800/50'
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border'
+                    : 'bg-muted/60 border-sidebar-border hover:bg-sidebar-accent'
             }`}
             aria-label={label}
         >
@@ -170,17 +170,20 @@ function SidebarFooterLink({
                 <div
                     className={`w-6 h-6 rounded-lg flex items-center justify-center mr-2 ${
                         active
-                            ? 'bg-linear-to-br from-primary-400 to-primary-500'
-                            : 'bg-linear-to-br from-gray-500 to-gray-600'
+                            ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                            : 'bg-sidebar-accent text-sidebar-accent-foreground'
                     }`}
                 >
-                    <Icon className="w-3 h-3 text-white" aria-hidden="true" />
+                    <Icon
+                        className={`w-3 h-3 ${active ? 'text-sidebar-primary-foreground' : 'text-sidebar-accent-foreground'}`}
+                        aria-hidden="true"
+                    />
                 </div>
                 <span
                     className={`text-sm font-medium ${
                         active
-                            ? 'text-primary-700 dark:text-primary-300'
-                            : 'text-gray-500 dark:text-dark-400'
+                            ? 'text-sidebar-accent-foreground'
+                            : 'text-muted-foreground'
                     }`}
                 >
                     {label}

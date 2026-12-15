@@ -50,7 +50,7 @@ function EventCoverImage({
     return (
         <div className="aspect-2/3 w-full flex items-center justify-center bg-linear-to-br from-primary-500/10 to-primary-600/10">
             <HiOutlineBookOpen
-                className="w-12 h-12 text-gray-400 dark:text-dark-400"
+                className="w-12 h-12 text-muted-foreground"
                 aria-hidden="true"
             />
         </div>
@@ -93,24 +93,24 @@ export function CalendarEventModal({
         <ModalShell
             open={open}
             onClose={onClose}
-            cardClassName="max-w-md w-full max-h-[85vh] overflow-y-auto bg-white/95 dark:bg-dark-900/70 backdrop-blur-xl border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl"
+            cardClassName="max-w-md w-full max-h-[85vh] overflow-y-auto bg-popover/95 text-popover-foreground backdrop-blur-xl border border-border rounded-2xl shadow-2xl"
             showCloseButton={false}
         >
-            <div className="flex items-center justify-between p-4 border-b border-gray-200/70 dark:border-dark-700/50">
+            <div className="flex items-center justify-between p-4 border-b border-border">
                 <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
                     <div className="w-8 h-8 bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600 rounded-lg flex items-center justify-center shrink-0">
                         <HiOutlineBookOpen
-                            className="w-4 h-4 text-primary-600 dark:text-white"
+                            className="w-4 h-4 text-primary-600 dark:text-foreground"
                             aria-hidden="true"
                         />
                     </div>
                     <div className="min-w-0">
-                        <h3 className="text-base font-bold text-gray-900 dark:text-white truncate leading-tight">
+                        <h3 className="text-base font-bold text-foreground truncate leading-tight">
                             {title}
                         </h3>
-                        <p className="text-xs font-medium text-gray-500 dark:text-dark-300 truncate">
+                        <p className="text-xs font-medium text-muted-foreground truncate">
                             {translation.get('by')}{' '}
-                            <span className="text-gray-700 dark:text-dark-200">
+                            <span className="text-foreground">
                                 {authors}
                             </span>
                         </p>
@@ -124,7 +124,7 @@ export function CalendarEventModal({
 
             <div className="p-4 space-y-4">
                 <div className="flex gap-4">
-                    <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-xl overflow-hidden shadow-lg dark:shadow-none w-[160px] shrink-0 self-start">
+                    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg dark:shadow-none w-[160px] shrink-0 self-start">
                         <EventCoverImage
                             key={coverKey}
                             coverUrl={coverUrl}
@@ -137,7 +137,7 @@ export function CalendarEventModal({
                             size="sm"
                             icon={LuClock3}
                             iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                            iconClassName="text-green-600 dark:text-white"
+                            iconClassName="text-green-600 dark:text-foreground"
                             value={formatDuration(event.reading_time_sec, {
                                 includeSeconds: true,
                             })}
@@ -147,7 +147,7 @@ export function CalendarEventModal({
                             size="sm"
                             icon={LuFileText}
                             iconContainerClassName="bg-blue-500/20 dark:bg-linear-to-br dark:from-blue-500 dark:to-blue-600"
-                            iconClassName="text-blue-600 dark:text-white"
+                            iconClassName="text-blue-600 dark:text-foreground"
                             value={formatNumber(event.pages_read)}
                             label={translation.get('pages-read')}
                         />

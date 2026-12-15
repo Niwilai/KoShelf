@@ -597,6 +597,7 @@ sync-changes = { $added } added · { $updated } updated · { $removed } removed 
 automatic-collections = Automatic collections
 automatic-collections-description = These shelves update from your reading activity. Your KOReader collections remain below.
 manual-collections = KOReader collections
+manual-collections-description = Collections saved in your KOReader library.
 auto-paused = Pick up again
 auto-paused-description = Currently reading, but last opened at least 30 days ago. Oldest first.
 auto-finished-highlights = Finished with highlights

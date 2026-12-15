@@ -12,7 +12,10 @@
         "noEmit": true,
         "jsx": "react-jsx",
         "strict": true,
-        "types": ["node"]
+        "types": ["node"],
+        "paths": {
+            "@/*": ["./src/*"]
+        }
     },
     "include": ["src"],
     "references": [

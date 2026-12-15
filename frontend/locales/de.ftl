@@ -601,6 +601,7 @@ sync-changes = { $added } hinzugefügt · { $updated } aktualisiert · { $remove
 automatic-collections = Automatische Sammlungen
 automatic-collections-description = Diese Regale aktualisieren sich anhand deiner Leseaktivität. Deine KOReader-Sammlungen findest du darunter.
 manual-collections = KOReader-Sammlungen
+manual-collections-description = Sammlungen aus deiner KOReader-Bibliothek.
 auto-paused = Wieder aufnehmen
 auto-paused-description = Aktuell gelesen, aber seit mindestens 30 Tagen nicht geöffnet. Die längste Pause zuerst.
 auto-finished-highlights = Beendet mit Markierungen

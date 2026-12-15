@@ -20,7 +20,7 @@ export function MetricCardCompact({
 }: MetricCardCompactProps) {
     return (
         <div
-            className={`bg-gray-50 dark:bg-dark-800/60 border border-gray-200/70 dark:border-dark-700/50 rounded-lg px-3 py-3 flex items-center${className ? ` ${className}` : ''}`}
+            className={`bg-card text-card-foreground border border-border rounded-xl px-3 py-3 flex items-center${className ? ` ${className}` : ''}`}
         >
             <div
                 className={`w-8 h-8 rounded-lg ${iconContainerClassName} flex items-center justify-center mr-2.5 shrink-0`}
@@ -31,10 +31,10 @@ export function MetricCardCompact({
                 />
             </div>
             <div>
-                <div className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                     {label}
                 </div>
-                <div className="text-base font-bold text-gray-900 dark:text-white leading-tight">
+                <div className="text-base font-bold text-foreground leading-tight">
                     {value}
                 </div>
             </div>

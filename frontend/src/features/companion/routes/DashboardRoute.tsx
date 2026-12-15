@@ -37,7 +37,7 @@ function QuoteBookCover({ src }: { src: string }) {
     if (!cover || failedSrc === cover) {
         return (
             <span
-                className={`${frame} inline-flex items-center justify-center bg-white text-stone-400 dark:bg-dark-900 dark:text-stone-500`}
+                className={`${frame} inline-flex items-center justify-center bg-muted text-muted-foreground`}
             >
                 <HiOutlineBookOpen className="w-5 h-5" aria-hidden="true" />
             </span>
@@ -48,7 +48,7 @@ function QuoteBookCover({ src }: { src: string }) {
         <img
             src={cover}
             alt=""
-            className={`${frame} object-cover shadow-xs bg-white dark:bg-dark-900`}
+            className={`${frame} object-cover shadow-xs bg-card`}
             onError={() => setFailedSrc(cover)}
         />
     );
@@ -108,7 +108,7 @@ export function DashboardRoute() {
                                     </div>
                                     <Link
                                         to="/sync"
-                                        className="text-sm text-gray-500 dark:text-dark-400 hover:underline"
+                                        className="text-sm text-muted-foreground hover:underline"
                                     >
                                         {translation.get(
                                             'dashboard-synced-history',
@@ -122,7 +122,7 @@ export function DashboardRoute() {
                                 <div className="grid grid-cols-2 gap-6">
                                     <section
                                         aria-labelledby="dashboard-read-today-tile"
-                                        className="flex h-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-dark-850/50 px-6 py-5 shadow-sm"
+                                        className="flex h-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-card px-6 py-5 shadow-sm"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-200">
@@ -325,7 +325,7 @@ export function DashboardRoute() {
                                                                 }
                                                             </cite>
                                                             {quote.chapter && (
-                                                                <p className="text-xs text-gray-500 dark:text-dark-400 mt-2">
+                                                                <p className="text-xs text-muted-foreground mt-2">
                                                                     {
                                                                         quote.chapter
                                                                     }
@@ -346,14 +346,14 @@ export function DashboardRoute() {
                                                         'dashboard-no-quotes',
                                                     )}
                                                 </p>
-                                                <p className="text-sm text-gray-500 dark:text-dark-400">
+                                                <p className="text-sm text-muted-foreground">
                                                     {translation.get(
                                                         'dashboard-no-quotes-help',
                                                     )}
                                                 </p>
                                             </div>
                                         )}
-                                        <div className="mt-8 border-t border-stone-200/80 dark:border-stone-700/60 pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 dark:text-dark-400">
+                                        <div className="mt-8 border-t border-stone-200/80 dark:border-stone-700/60 pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
                                             <span>
                                                 {translation.get(
                                                     'dashboard-quote-refresh',

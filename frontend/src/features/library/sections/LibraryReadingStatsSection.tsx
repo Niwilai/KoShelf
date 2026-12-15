@@ -66,7 +66,6 @@ export function LibraryReadingStatsSection({
         <CollapsibleSection
             sectionKey="reading-stats"
             defaultVisible={false}
-            accentClass="bg-linear-to-b from-blue-400 to-blue-600"
             title={translation.get('reading-statistics')}
             visible={visible}
             onToggle={onToggle}
@@ -76,7 +75,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
-                    iconClassName="text-primary-600 dark:text-white"
+                    iconClassName="text-primary-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatDurationParts(
@@ -90,7 +89,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={HiOutlineBookOpen}
                     iconContainerClassName="bg-indigo-500/20 dark:bg-linear-to-br dark:from-indigo-500 dark:to-indigo-600"
-                    iconClassName="text-indigo-600 dark:text-white"
+                    iconClassName="text-indigo-600 dark:text-foreground"
                     value={formatNumber(sessionStats.session_count)}
                     label={translation.get(
                         'reading-sessions-label',
@@ -101,7 +100,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                    iconClassName="text-green-600 dark:text-white"
+                    iconClassName="text-green-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatDurationParts(
@@ -115,7 +114,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={LuClock3}
                     iconContainerClassName="bg-pink-500/20 dark:bg-linear-to-br dark:from-pink-500 dark:to-pink-600"
-                    iconClassName="text-pink-600 dark:text-white"
+                    iconClassName="text-pink-600 dark:text-foreground"
                     value={
                         <MetricCardUnitValue
                             value={formatDurationParts(
@@ -129,7 +128,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={LuZap}
                     iconContainerClassName="bg-amber-500/20 dark:bg-linear-to-br dark:from-amber-500 dark:to-amber-600"
-                    iconClassName="text-amber-600 dark:text-white"
+                    iconClassName="text-amber-600 dark:text-foreground"
                     value={formatReadingSpeed(sessionStats.reading_speed)}
                     label={translation.get('pages-per-hour')}
                 />
@@ -138,7 +137,7 @@ export function LibraryReadingStatsSection({
                     <MetricCard
                         icon={LuHourglass}
                         iconContainerClassName="bg-teal-500/20 dark:bg-linear-to-br dark:from-teal-500 dark:to-teal-600"
-                        iconClassName="text-teal-600 dark:text-white"
+                        iconClassName="text-teal-600 dark:text-foreground"
                         value={
                             <MetricCardUnitValue
                                 value={formatDurationParts(timeToFinishSec)}
@@ -151,7 +150,7 @@ export function LibraryReadingStatsSection({
                 <MetricCard
                     icon={LuCalendarDays}
                     iconContainerClassName="bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600"
-                    iconClassName="text-purple-600 dark:text-white"
+                    iconClassName="text-purple-600 dark:text-foreground"
                     value={formatIsoDate(sessionStats.last_read_date)}
                     label={translation.get('last-read')}
                 />
@@ -159,7 +158,7 @@ export function LibraryReadingStatsSection({
 
             {completions && completions.total_completions > 0 && (
                 <div className="mt-8">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                    <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                         <div className="w-2 h-5 bg-linear-to-b from-emerald-400 to-emerald-600 rounded-full mr-3"></div>
                         {translation.get('reading-completions')}
                     </h3>
@@ -185,7 +184,7 @@ export function LibraryReadingStatsSection({
                             return (
                                 <article
                                     key={`${entry.start_date}-${entry.end_date}-${index}`}
-                                    className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-4"
+                                    className="bg-card border border-border rounded-lg p-4"
                                 >
                                     <div className="flex items-center space-x-4">
                                         <div className="w-10 h-10 bg-linear-to-br from-primary-500/10 to-primary-600/10 rounded-lg flex items-center justify-center shrink-0">
@@ -196,14 +195,14 @@ export function LibraryReadingStatsSection({
                                         </div>
 
                                         <div className="flex-1 min-w-0">
-                                            <div className="text-base font-medium text-gray-900 dark:text-white mb-1">
+                                            <div className="text-base font-medium text-foreground mb-1">
                                                 {formatCompletionDateRange(
                                                     entry.start_date,
                                                     entry.end_date,
                                                 )}
                                             </div>
 
-                                            <div className="flex flex-wrap items-center mt-1 gap-2 text-sm font-medium text-gray-500 dark:text-dark-400">
+                                            <div className="flex flex-wrap items-center mt-1 gap-2 text-sm font-medium text-muted-foreground">
                                                 <span className="flex items-center whitespace-nowrap">
                                                     <LuClock3
                                                         className="w-3.5 h-3.5 mr-1"
@@ -279,7 +278,7 @@ export function LibraryReadingStatsSection({
             )}
 
             <div className="mt-6 p-4 bg-primary-50 dark:bg-dark-850/30 rounded-lg border border-primary-200 dark:border-dark-700/50">
-                <div className="flex items-center text-sm font-medium text-gray-500 dark:text-dark-400">
+                <div className="flex items-center text-sm font-medium text-muted-foreground">
                     <LuInfo
                         className="w-4 h-4 mr-2 text-primary-400"
                         aria-hidden="true"

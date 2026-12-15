@@ -79,11 +79,11 @@ export function LibraryDetailHeader({
                         />
                     </Link>
 
-                    <div className="h-8 w-px bg-gray-200 dark:bg-dark-700 mx-3 md:mx-6"></div>
+                    <div className="h-8 w-px bg-border mx-3 md:mx-6"></div>
 
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-3">
-                            <h1 className="min-w-0 text-lg md:text-2xl font-bold text-gray-900 dark:text-white truncate">
+                            <h1 className="min-w-0 text-lg md:text-2xl font-bold text-foreground truncate">
                                 {title}
                             </h1>
                             {(isArchived || isMetadata) && (
@@ -99,7 +99,7 @@ export function LibraryDetailHeader({
                         </div>
 
                         {primaryAuthor && (
-                            <p className="text-xs text-gray-500 dark:text-dark-300 truncate">
+                            <p className="text-xs text-muted-foreground truncate">
                                 {translation.get('by')} {primaryAuthor}
                             </p>
                         )}
@@ -109,7 +109,7 @@ export function LibraryDetailHeader({
             desktopContent: (
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-3">
-                        <h2 className="min-w-0 text-2xl font-bold text-gray-900 dark:text-white truncate">
+                        <h2 className="min-w-0 text-2xl font-bold text-foreground truncate">
                             {title}
                         </h2>
                         {(isArchived || isMetadata) && (
@@ -125,7 +125,7 @@ export function LibraryDetailHeader({
                     </div>
 
                     {primaryAuthor && (
-                        <p className="text-sm font-medium text-gray-500 dark:text-dark-300 truncate">
+                        <p className="text-sm font-medium text-muted-foreground truncate">
                             {translation.get('by')} {primaryAuthor}
                         </p>
                     )}
@@ -173,13 +173,13 @@ export function LibraryDetailHeader({
                         triggerRef={triggerRef}
                         open={shareOpen}
                         onClose={() => setShareOpen(false)}
-                        className="w-40 bg-white dark:bg-dark-800 border border-gray-200/50 dark:border-dark-700/50 rounded-lg shadow-xl overflow-hidden"
+                        className="w-40 bg-card border border-border rounded-lg shadow-xl overflow-hidden"
                     >
                         {fileHref && fileLabel && (
                             <a
                                 href={fileHref}
                                 download={fileDownloadName}
-                                className="block px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-dark-700/50 text-sm font-medium transition-colors duration-200"
+                                className="block px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-muted text-sm font-medium transition-colors duration-200"
                                 onClick={() => setShareOpen(false)}
                             >
                                 {fileLabel}
@@ -188,7 +188,7 @@ export function LibraryDetailHeader({
                         <a
                             href={jsonHref}
                             download={jsonDownloadName}
-                            className="block px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-dark-700/50 text-sm font-medium transition-colors duration-200"
+                            className="block px-4 py-2 hover:bg-gray-100/50 dark:hover:bg-muted text-sm font-medium transition-colors duration-200"
                             onClick={() => setShareOpen(false)}
                         >
                             JSON

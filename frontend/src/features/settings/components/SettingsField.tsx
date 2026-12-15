@@ -14,19 +14,19 @@ export function SettingsField({
     children,
 }: SettingsFieldProps) {
     return (
-        <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="space-y-0.5">
                     <label
                         htmlFor={htmlFor}
-                        className="block text-base font-semibold text-gray-900 dark:text-white"
+                        className="block text-base font-semibold text-foreground"
                     >
                         {label}
                     </label>
                     {hints?.map((line, i) => (
                         <p
                             key={i}
-                            className="text-sm font-medium text-gray-500 dark:text-dark-400"
+                            className="text-sm font-medium text-muted-foreground"
                         >
                             {line}
                         </p>
