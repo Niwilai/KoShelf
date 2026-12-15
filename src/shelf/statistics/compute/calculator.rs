@@ -89,6 +89,7 @@ impl StatisticsCalculator {
         let mut total_page_reads = 0;
         let mut daily_read_time: HashMap<String, i64> = HashMap::new();
         let mut daily_page_reads: HashMap<String, i64> = HashMap::new();
+        let mut seen_pages: HashSet<(i64, NaiveDate, i64)> = HashSet::new();
         // (year, week) -> (read_time, pages_read, page_stats)
         let mut weekly_stats: HashMap<(i32, u32), (i64, i64, Vec<PageStat>)> = HashMap::new();
 
@@ -98,21 +99,23 @@ impl StatisticsCalculator {
             }
 
             total_read_time += stat.duration;
-            total_page_reads += 1;
 
             let date = time_config.date_for_timestamp(stat.start_time);
             let date_str = date.format("%Y-%m-%d").to_string();
 
             *daily_read_time.entry(date_str.clone()).or_insert(0) += stat.duration;
-            *daily_page_reads.entry(date_str).or_insert(0) += 1;
 
             let year = date.year();
             let week = date.iso_week().week();
             let key = (year, week);
             let entry = weekly_stats.entry(key).or_insert((0, 0, Vec::new()));
             entry.0 += stat.duration;
-            entry.1 += 1;
             entry.2.push(stat.clone());
+            if seen_pages.insert((stat.id_book, date, stat.page)) {
+                total_page_reads += 1;
+                *daily_page_reads.entry(date_str).or_insert(0) += 1;
+                entry.1 += 1;
+            }
         }
 
         let longest_read_time_in_day = daily_read_time.values().cloned().max().unwrap_or(0);

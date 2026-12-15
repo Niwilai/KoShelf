@@ -1,5 +1,7 @@
 //! Reusable helpers shared across reading endpoint implementations.
 
+use std::collections::HashSet;
+
 use chrono::{Datelike, NaiveDate};
 
 use crate::server::api::responses::common::ContentTypeFilter;
@@ -71,6 +73,20 @@ pub fn filter_and_resolve_range(
             (valid_stats, min_date, max_date)
         }
     }
+}
+
+/// A page number counts once for a book on a reading day.
+///
+/// KOReader writes a row every time a page leaves the screen, including when
+/// the book is closed and opened again on that same page. The first visit of
+/// that page on that day returns true. A later visit returns false.
+pub fn count_page_for_day(
+    seen: &mut HashSet<(i64, NaiveDate, i64)>,
+    book_id: i64,
+    page: i64,
+    date: NaiveDate,
+) -> bool {
+    seen.insert((book_id, date, page))
 }
 
 /// Count completions whose end_date falls within [from, to].

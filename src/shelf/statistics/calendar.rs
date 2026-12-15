@@ -119,6 +119,7 @@ fn compute_scope_stats(
 ) -> CalendarScopeStats {
     let mut unique_books: HashSet<i64> = HashSet::new();
     let mut unique_dates: HashSet<NaiveDate> = HashSet::new();
+    let mut seen_pages: HashSet<(i64, NaiveDate, i64)> = HashSet::new();
     let mut scaled_pages: f64 = 0.0;
     let mut total_time: i64 = 0;
 
@@ -132,8 +133,10 @@ fn compute_scope_stats(
         }
         unique_books.insert(ps.id_book);
         unique_dates.insert(date);
-        scaled_pages += page_scaling.factor_for_book_id(ps.id_book);
         total_time += ps.duration;
+        if shared::count_page_for_day(&mut seen_pages, ps.id_book, ps.page, date) {
+            scaled_pages += page_scaling.factor_for_book_id(ps.id_book);
+        }
     }
 
     let total_pages = round_pages(scaled_pages);
@@ -187,13 +190,16 @@ async fn build_events_and_items(
         };
         let item_ref_key = stat_book.md5.clone();
 
-        // Accumulate pages as float per day, round once.
+        // One page number counts once per day. Repeat opens add time only.
         let mut by_day: BTreeMap<NaiveDate, DayAccumulator> = BTreeMap::new();
+        let factor = page_scaling.factor_for_book_id(*book_id);
         for ps in page_stats {
             let date = time_config.date_for_timestamp(ps.start_time);
             let acc = by_day.entry(date).or_default();
             acc.reading_time_sec += ps.duration;
-            acc.scaled_pages += page_scaling.factor_for_book_id(ps.id_book);
+            if acc.pages.insert(ps.page) {
+                acc.scaled_pages += factor;
+            }
         }
 
         let days: Vec<NaiveDate> = by_day.keys().copied().collect();
@@ -254,6 +260,7 @@ async fn build_events_and_items(
 struct DayAccumulator {
     reading_time_sec: i64,
     scaled_pages: f64,
+    pages: HashSet<i64>,
 }
 
 impl DayAccumulator {
@@ -451,6 +458,30 @@ mod tests {
         assert!(result.events[0].end.is_none());
         assert_eq!(result.events[0].reading_time_sec, 300);
         assert_eq!(result.events[0].pages_read, 1);
+    }
+
+    #[tokio::test]
+    async fn reopening_the_same_page_counts_once_and_a_new_page_counts_again() {
+        let repo = crate::store::sqlite::repo::tests::test_repo().await;
+        let book = make_book(1, "Test Book", "abc123", Some(ContentType::Book));
+        let first_open = make_page_stat(1, 1773100800, 12);
+        let second_open = make_page_stat(1, 1773100800 + 600, 120);
+        let mut turned = make_page_stat(1, 1773100800 + 1200, 30);
+        turned.page = 2;
+        let reading_data = make_reading_data(make_stats_data(
+            vec![book],
+            vec![first_open, second_open, turned],
+        ));
+        let query = ReadingCalendarQuery {
+            month: "2026-03".to_string(),
+            scope: ContentTypeFilter::All,
+            tz: None,
+        };
+        let result = reading_calendar(&reading_data, &repo, query).await;
+        assert_eq!(result.events.len(), 1);
+        assert_eq!(result.events[0].pages_read, 2);
+        assert_eq!(result.events[0].reading_time_sec, 162);
+        assert_eq!(result.stats_by_scope.all.pages_read, 2);
     }
 
     #[tokio::test]
