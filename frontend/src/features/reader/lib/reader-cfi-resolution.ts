@@ -5,6 +5,7 @@ import type {
 } from '../model/reader-model';
 import {
     clampTextOffset,
+    parseKoReaderOpenPosition,
     parseKoReaderPosition,
     resolveTextNodeForPath,
 } from './reader-position-parser';
@@ -151,4 +152,22 @@ export async function resolveCfiFromKoReaderPositions(
         parsed.end,
         doc,
     );
+}
+
+/** Map a sidecar xpointer, including a paragraph start, to a reader location. */
+export async function resolveCfiFromOpenPosition(
+    view: ReaderTargetingView,
+    xpointer: string,
+): Promise<string | null> {
+    const parsed = parseKoReaderOpenPosition(xpointer);
+    if (!parsed) {
+        return null;
+    }
+
+    const doc = await sectionDocumentAt(view, parsed.spineIndex);
+    if (!doc) {
+        return null;
+    }
+
+    return resolveCfiFromParsedPositionsInDocument(view, parsed, null, doc);
 }

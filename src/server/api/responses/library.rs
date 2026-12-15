@@ -92,6 +92,10 @@ pub struct LibraryDetailItem {
     pub status: LibraryStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub progress_percentage: Option<f64>,
+    /// EPUB `last_xpointer` read from the current sidecar. Page-based books omit it.
+    #[sqlx(skip)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_xpointer: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rating: Option<i32>,
     pub cover_url: String,

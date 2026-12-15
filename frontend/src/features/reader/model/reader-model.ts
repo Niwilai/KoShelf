@@ -31,7 +31,7 @@ export type FoliateView = HTMLElement &
     ReaderTargetingView & {
         isFixedLayout?: boolean;
         renderer?: FoliateRenderer;
-        lastLocation?: { cfi?: string };
+        lastLocation?: { cfi?: string; range?: Range };
         open: (book: File | Blob | string) => Promise<void>;
         init: (opts: {
             lastLocation?: string;

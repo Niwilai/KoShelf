@@ -103,6 +103,18 @@ impl LibraryRepository {
         Ok(item)
     }
 
+    /// Sidecar path captured for this item, when the library has one.
+    pub async fn item_metadata_path(&self, item_id: &str) -> Result<Option<String>> {
+        sqlx::query_scalar(
+            "SELECT metadata_path FROM library_item_fingerprints
+             WHERE item_id = ? AND metadata_path IS NOT NULL",
+        )
+        .bind(item_id)
+        .fetch_optional(&self.pool)
+        .await
+        .context("Failed to get item metadata path")
+    }
+
     /// Load all annotations across all items, joined with item metadata.
     pub async fn get_all_annotations(
         &self,

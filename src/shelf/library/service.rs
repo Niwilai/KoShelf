@@ -1,5 +1,7 @@
 //! Library domain service — list/detail queries backed by `library.sqlite`.
 
+use std::path::Path;
+
 use anyhow::Result;
 
 use crate::server::api::responses::library::{
@@ -11,6 +13,7 @@ use crate::shelf::library::lookup_stat_book;
 use crate::shelf::library::queries::{IncludeToken, LibraryDetailQuery, LibraryListQuery};
 use crate::shelf::statistics::BookStatistics;
 use crate::shelf::time_config::TimeConfig;
+use crate::source::koreader::LuaParser;
 use crate::source::koreader::types::{BookSessionStats, StatBook};
 use crate::store::memory::ReadingData;
 use crate::store::sqlite::repo::LibraryRepository;
@@ -43,6 +46,9 @@ pub async fn detail(
     };
 
     item.archive_retention = repo.bundles.as_ref().map(|s| s.retention);
+    if let Some(path) = repo.item_metadata_path(&query.id).await? {
+        item.last_xpointer = LuaParser::read_last_xpointer(Path::new(&path));
+    }
     let includes = &query.includes;
 
     let reader_presentation = if includes.has(IncludeToken::ReaderPresentation) {

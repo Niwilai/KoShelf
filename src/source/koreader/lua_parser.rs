@@ -49,6 +49,27 @@ impl LuaParser {
         }
     }
 
+    /// The EPUB reading position from a KOReader sidecar, when it is a string.
+    ///
+    /// Page-based books store a table here. Those, missing files, and empty
+    /// values return `None`. The cached progress percentage stays the fallback.
+    pub fn read_last_xpointer(path: &Path) -> Option<String> {
+        let parser = Self::new();
+        let Value::Table(table) = parser.eval_file(path).ok()? else {
+            return None;
+        };
+        let position = parser
+            .get_optional_position(&table, "last_xpointer")
+            .ok()
+            .flatten()?;
+        let trimmed = position.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    }
+
     /// Evaluate a KOReader Lua metadata file and extract its fields.
     #[cfg(test)]
     pub fn parse(&self, lua_path: &Path) -> Result<KoReaderMetadata> {
@@ -574,6 +595,52 @@ mod tests {
         assert_eq!(presentation.line_spacing_percentage, None);
         assert_eq!(presentation.horizontal_margins, None);
         assert_eq!(presentation.top_margin, None);
+    }
+
+    #[test]
+    fn reads_epub_last_xpointer_and_ignores_page_tables() {
+        let temp_dir = TempDir::new().expect("temp dir should be created");
+        let epub_path = temp_dir.path().join("metadata.epub.lua");
+        fs::write(
+            &epub_path,
+            r#"return {
+                percent_finished = 0.42,
+                last_xpointer = "/body/DocFragment[8]/body/section/p[4]/text().12",
+            }"#,
+        )
+        .expect("epub sidecar should be written");
+        assert_eq!(
+            LuaParser::read_last_xpointer(&epub_path).as_deref(),
+            Some("/body/DocFragment[8]/body/section/p[4]/text().12")
+        );
+
+        let chapter_path = temp_dir.path().join("metadata.chapter.lua");
+        fs::write(
+            &chapter_path,
+            r#"return { last_xpointer = "  /body/DocFragment[3]/body  " }"#,
+        )
+        .expect("chapter sidecar should be written");
+        assert_eq!(
+            LuaParser::read_last_xpointer(&chapter_path).as_deref(),
+            Some("/body/DocFragment[3]/body")
+        );
+
+        let pdf_path = temp_dir.path().join("metadata.pdf.lua");
+        fs::write(
+            &pdf_path,
+            r#"return { last_xpointer = { page = 12, pos = 0.4 }, percent_finished = 0.2 }"#,
+        )
+        .expect("pdf sidecar should be written");
+        assert_eq!(LuaParser::read_last_xpointer(&pdf_path), None);
+
+        let empty_path = temp_dir.path().join("metadata.empty.lua");
+        fs::write(&empty_path, r#"return { last_xpointer = "  " }"#)
+            .expect("empty sidecar should be written");
+        assert_eq!(LuaParser::read_last_xpointer(&empty_path), None);
+        assert_eq!(
+            LuaParser::read_last_xpointer(&temp_dir.path().join("missing.lua")),
+            None
+        );
     }
 
     #[test]
