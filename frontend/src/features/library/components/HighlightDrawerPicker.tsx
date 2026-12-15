@@ -41,7 +41,7 @@ export function HighlightDrawerPicker({
                             className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors ${
                                 isSelected
                                     ? 'bg-primary-500/15 text-primary-700 dark:text-primary-300'
-                                    : 'text-gray-700 dark:text-dark-200 hover:bg-gray-100 dark:hover:bg-dark-700/60'
+                                    : 'text-foreground hover:bg-muted/60'
                             }`}
                         >
                             <Icon

@@ -12,12 +12,12 @@ export function PageHeader({ title, controls }: PageHeaderProps) {
     const header = useMemo(
         () => ({
             mobileContent: (
-                <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white truncate">
+                <h1 className="text-lg md:text-2xl font-bold text-foreground truncate">
                     {title}
                 </h1>
             ),
             desktopContent: (
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white truncate">
+                <h2 className="text-2xl font-bold text-foreground truncate">
                     {title}
                 </h2>
             ),

@@ -48,10 +48,10 @@ export function ReaderDrawerEmptyState({
                         <Icon className="w-6 h-6 text-white" aria-hidden />
                     </div>
                 </div>
-                <p className="text-[0.95rem] font-semibold text-gray-900 dark:text-white">
+                <p className="text-[0.95rem] font-semibold text-foreground">
                     {title}
                 </p>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-gray-500 dark:text-dark-300">
+                <p className="mt-1.5 text-sm font-medium leading-snug text-muted-foreground">
                     {description}
                 </p>
             </div>

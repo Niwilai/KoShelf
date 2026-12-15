@@ -1,7 +1,7 @@
 import { LuChevronDown } from 'react-icons/lu';
 
 const selectClassName =
-    'w-full appearance-none bg-gray-50 dark:bg-dark-800/70 border border-gray-300/70 dark:border-dark-700 rounded-lg pl-3 pr-10 py-2.5 text-sm font-medium text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary-500/60';
+    'h-10 w-full appearance-none rounded-lg border border-input bg-background pl-3 pr-10 text-sm font-medium text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
 
 type SettingsSelectProps = {
     children: React.ReactNode;
@@ -26,7 +26,7 @@ export function SettingsSelect({
                 {children}
             </select>
             <LuChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-dark-400"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
                 aria-hidden="true"
             />
         </div>

@@ -252,9 +252,9 @@ export function HeatmapSection({
     }, [cellsByKey, animationSeed]);
 
     return (
-        <div className="relative bg-white dark:bg-dark-850/50 rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
+        <div className="relative bg-card rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
             {loading && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/70 dark:bg-dark-900/70 backdrop-blur-[1px]">
+                <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/70 backdrop-blur-[1px]">
                     <LoadingSpinner
                         size="md"
                         srLabel="Loading reading heatmap"
@@ -263,7 +263,7 @@ export function HeatmapSection({
             )}
 
             <div className="flex">
-                <div className="text-xs text-gray-500 dark:text-dark-400 font-medium w-8 sm:w-12 shrink-0 pr-2 sm:pr-4">
+                <div className="text-xs text-muted-foreground font-medium w-8 sm:w-12 shrink-0 pr-2 sm:pr-4">
                     <div className="h-6 mb-3"></div>
                     <div
                         className="flex flex-col justify-between text-right"
@@ -286,7 +286,7 @@ export function HeatmapSection({
                         id="readingHeatmap"
                         ref={heatmapContainerRef}
                     >
-                        <div className="flex mb-3 mt-2 text-xs text-gray-500 dark:text-dark-400 font-medium">
+                        <div className="flex mb-3 mt-2 text-xs text-muted-foreground font-medium">
                             <div className="flex w-full justify-between">
                                 {Array.from({ length: 12 }, (_, monthIndex) => (
                                     <div
@@ -318,7 +318,7 @@ export function HeatmapSection({
                                         );
                                         const colorClasses =
                                             cell?.classes ??
-                                            'bg-gray-100 dark:bg-dark-800';
+                                            'bg-muted';
                                         return (
                                             <div
                                                 key={`${week}-${day}`}
@@ -344,15 +344,15 @@ export function HeatmapSection({
             </div>
 
             <div className="flex items-center justify-end mt-4 space-x-2 text-xs font-medium">
-                <span className="text-gray-500 dark:text-dark-400">
+                <span className="text-muted-foreground">
                     {translation.get('less')}
                 </span>
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-gray-100 dark:bg-dark-800"></div>
+                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-muted"></div>
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-green-100 dark:bg-green-900"></div>
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-green-300 dark:bg-green-700"></div>
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-green-500 dark:bg-green-500"></div>
                 <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 rounded-xs bg-green-600 dark:bg-green-300"></div>
-                <span className="text-gray-500 dark:text-dark-400">
+                <span className="text-muted-foreground">
                     {translation.get('more')}
                 </span>
             </div>

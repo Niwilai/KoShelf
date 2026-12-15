@@ -41,12 +41,12 @@ function createFallbackHeader(
     const title = resolveFallbackTitle(pathname, siteTitle);
     return {
         mobileContent: (
-            <h1 className="text-lg md:text-2xl font-bold text-gray-900 dark:text-white truncate">
+            <h1 className="text-lg md:text-2xl font-bold text-foreground truncate">
                 {title}
             </h1>
         ),
         desktopContent: (
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white truncate">
+            <h2 className="text-2xl font-bold text-foreground truncate">
                 {title}
             </h2>
         ),
@@ -93,7 +93,7 @@ export function RouteHeaderProvider({
 
     return (
         <RouteHeaderContext.Provider value={contextValue}>
-            <header className="fixed top-0 left-0 right-0 lg:left-[var(--sidebar-width)] bg-white/90 dark:bg-dark-950/75 backdrop-blur-xs border-b border-gray-200/50 dark:border-dark-700/50 px-4 md:px-6 h-[70px] md:h-[80px] z-40">
+            <header className="fixed top-0 left-0 right-0 lg:left-[var(--sidebar-width)] bg-background/90 text-foreground backdrop-blur-xs border-b border-border px-4 md:px-6 h-[70px] md:h-[80px] lg:h-[79px] z-40">
                 <div className="flex items-center justify-between h-full">
                     <div className="lg:hidden flex items-center min-w-0 flex-1">
                         {activeHeader.mobileContent}

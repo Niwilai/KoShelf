@@ -37,7 +37,7 @@ export function RecapTimelineSection({
                     <div className="relative pl-10 recap-event">
                         <span className="recap-dot bg-gray-400 dark:bg-dark-400"></span>
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                            <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+                            <h3 className="text-xl md:text-2xl font-bold text-foreground">
                                 {formatRecapMonth(month.key)}
                             </h3>
 

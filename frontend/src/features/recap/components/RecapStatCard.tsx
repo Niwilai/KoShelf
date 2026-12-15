@@ -19,26 +19,26 @@ const colorStyles: Record<
         hoverBorder: 'hover:border-red-300/50 dark:hover:border-red-700/40',
         iconContainer:
             'bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-orange-500',
-        iconClass: 'text-red-500 dark:text-white',
+        iconClass: 'text-red-500 dark:text-foreground',
     },
     amber: {
         hoverBorder: 'hover:border-amber-300/50 dark:hover:border-amber-700/40',
         iconContainer:
             'bg-amber-500/20 dark:bg-linear-to-br dark:from-amber-500 dark:to-yellow-500',
-        iconClass: 'text-amber-500 dark:text-white',
+        iconClass: 'text-amber-500 dark:text-foreground',
     },
     orange: {
         hoverBorder:
             'hover:border-orange-300/50 dark:hover:border-orange-700/40',
         iconContainer:
             'bg-orange-500/20 dark:bg-linear-to-br dark:from-orange-500 dark:to-amber-500',
-        iconClass: 'text-orange-500 dark:text-white',
+        iconClass: 'text-orange-500 dark:text-foreground',
     },
     pink: {
         hoverBorder: 'hover:border-pink-300/50 dark:hover:border-pink-700/40',
         iconContainer:
             'bg-pink-500/20 dark:bg-linear-to-br dark:from-pink-500 dark:to-rose-500',
-        iconClass: 'text-pink-500 dark:text-white',
+        iconClass: 'text-pink-500 dark:text-foreground',
     },
 };
 
@@ -53,7 +53,7 @@ export function RecapStatCard({
 
     return (
         <div
-            className={`h-full bg-white dark:bg-dark-800/80 border border-gray-200/70 dark:border-dark-700/50 rounded-xl px-3 py-3 shadow-xs hover:shadow-md ${styles.hoverBorder} transition-all duration-300 group flex items-center${className ? ` ${className}` : ''}`}
+            className={`h-full bg-card/80 border border-border rounded-xl px-3 py-3 shadow-xs hover:shadow-md ${styles.hoverBorder} transition-all duration-300 group flex items-center${className ? ` ${className}` : ''}`}
         >
             <div className="flex items-center gap-2.5">
                 <div

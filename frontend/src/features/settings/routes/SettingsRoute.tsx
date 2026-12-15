@@ -35,21 +35,15 @@ const PREVIEW_NUMBER = 10000;
 const EMPTY_LANGUAGE_OPTIONS: SupportedLanguageOption[] = [];
 
 type SettingsSectionProps = {
-    accentClass: string;
     title: string;
     children: React.ReactNode;
 };
 
-function SettingsSection({
-    accentClass,
-    title,
-    children,
-}: SettingsSectionProps) {
+function SettingsSection({ title, children }: SettingsSectionProps) {
     return (
         <section>
-            <div className="flex items-center min-h-10 space-x-3 mb-4 md:mb-6 pb-4 border-b border-gray-200/50 dark:border-dark-700/50">
-                <div className={`w-2 h-6 md:h-8 rounded-full ${accentClass}`} />
-                <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="flex items-center min-h-10 mb-4 md:mb-6 pb-4 border-b border-border">
+                <h2 className="text-base font-semibold text-foreground md:text-lg">
                     {title}
                 </h2>
             </div>
@@ -177,7 +171,6 @@ export function SettingsRoute() {
             <PageHeader title={translation.get('settings')} />
             <PageContent className="pt-[92px] md:pt-[100px] space-y-6 md:space-y-8">
                 <SettingsSection
-                    accentClass="bg-linear-to-b from-purple-400 to-purple-600"
                     title={translation.get('appearance-setting')}
                 >
                     <SettingsField
@@ -209,7 +202,6 @@ export function SettingsRoute() {
                 </SettingsSection>
 
                 <SettingsSection
-                    accentClass="bg-linear-to-b from-amber-400 to-amber-600"
                     title={translation.get('prefetch-setting')}
                 >
                     <SettingsField
@@ -247,7 +239,6 @@ export function SettingsRoute() {
                 </SettingsSection>
 
                 <SettingsSection
-                    accentClass="bg-linear-to-b from-primary-400 to-primary-600"
                     title={translation.get('language-setting')}
                 >
                     <SettingsField
@@ -356,21 +347,21 @@ export function SettingsRoute() {
                     </SettingsField>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-4">
-                            <p className="text-sm font-medium uppercase tracking-wider text-gray-500 dark:text-dark-400 mb-1.5">
+                        <div className="bg-card border border-border rounded-lg p-4">
+                            <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1.5">
                                 {translation.get('region-setting.preview-date')}
                             </p>
-                            <p className="text-base md:text-lg font-medium text-gray-900 dark:text-white">
+                            <p className="text-base md:text-lg font-medium text-foreground">
                                 {localePreview}
                             </p>
                         </div>
-                        <div className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg p-4">
-                            <p className="text-sm font-medium uppercase tracking-wider text-gray-500 dark:text-dark-400 mb-1.5">
+                        <div className="bg-card border border-border rounded-lg p-4">
+                            <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1.5">
                                 {translation.get(
                                     'region-setting.preview-number',
                                 )}
                             </p>
-                            <p className="text-base md:text-lg font-medium tabular-nums text-gray-900 dark:text-white">
+                            <p className="text-base md:text-lg font-medium tabular-nums text-foreground">
                                 {numberPreview}
                             </p>
                         </div>
@@ -379,7 +370,6 @@ export function SettingsRoute() {
 
                 {authEnabled ? (
                     <SettingsSection
-                        accentClass="bg-linear-to-b from-rose-400 to-red-600"
                         title={translation.get('change-password.setting')}
                     >
                         <PasswordChangeSection
@@ -392,7 +382,6 @@ export function SettingsRoute() {
 
                 {authEnabled ? (
                     <SettingsSection
-                        accentClass="bg-linear-to-b from-sky-400 to-blue-600"
                         title={translation.get('session-management.setting')}
                     >
                         <SessionManagementSection locale={currentUiLocale} />

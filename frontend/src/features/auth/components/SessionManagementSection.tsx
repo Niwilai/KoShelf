@@ -174,7 +174,7 @@ export function SessionManagementSection({
             ) : null}
 
             {sessionsQuery.isLoading ? (
-                <p className="text-sm font-medium text-gray-500 dark:text-dark-400">
+                <p className="text-sm font-medium text-muted-foreground">
                     {translation.get('session-management.current')}...
                 </p>
             ) : null}
@@ -193,13 +193,13 @@ export function SessionManagementSection({
                             className={`rounded-lg border p-4 ${
                                 session.is_current
                                     ? 'border-primary-300/80 dark:border-primary-600/60 bg-primary-50/40 dark:bg-primary-900/15'
-                                    : 'bg-white dark:bg-dark-850/50 border-gray-200/70 dark:border-dark-700/70'
+                                    : 'bg-card border-border'
                             }`}
                         >
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <p className="text-base font-semibold text-gray-900 dark:text-white">
+                                        <p className="text-base font-semibold text-foreground">
                                             {translation.get(
                                                 'session-management.device-info',
                                                 {
@@ -216,7 +216,7 @@ export function SessionManagementSection({
                                             </span>
                                         ) : null}
                                     </div>
-                                    <p className="mt-1 text-xs font-medium text-gray-500 dark:text-dark-400">
+                                    <p className="mt-1 text-xs font-medium text-muted-foreground">
                                         {session.last_seen_ip ?? '--'} ·{' '}
                                         {translation.get(
                                             'session-management.last-active',

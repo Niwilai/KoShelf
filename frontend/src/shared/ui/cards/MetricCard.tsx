@@ -29,10 +29,9 @@ export function MetricCard({
 }: MetricCardProps) {
     const sm = size === 'sm';
     const valueClass = sm
-        ? 'text-lg font-bold text-gray-900 dark:text-white'
-        : 'text-xl md:text-2xl font-bold text-gray-900 dark:text-white';
-    const labelClass =
-        '-mt-0.5 text-sm font-medium text-gray-500 dark:text-dark-400';
+        ? 'text-lg font-bold text-foreground'
+        : 'text-xl md:text-2xl font-bold text-foreground';
+    const labelClass = '-mt-0.5 text-sm font-medium text-muted-foreground';
     const paddingClass = 'p-3 sm:p-4';
 
     const layoutClass =
@@ -45,7 +44,7 @@ export function MetricCard({
 
     return (
         <div
-            className={`@container flex flex-col justify-center bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg ${paddingClass}${className ? ` ${className}` : ''}`}
+            className={`@container flex flex-col justify-center bg-card text-card-foreground border border-border rounded-xl ${paddingClass}${className ? ` ${className}` : ''}`}
         >
             <div className={layoutClass}>
                 <div

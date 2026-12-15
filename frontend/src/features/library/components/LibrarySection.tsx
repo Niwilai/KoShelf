@@ -15,26 +15,11 @@ type LibrarySectionProps = {
     onToggle: () => void;
 };
 
-const SECTION_STYLES: Record<
-    LibrarySectionKey,
-    { accentClass: string; badgeClass: string }
-> = {
-    reading: {
-        accentClass: 'from-primary-400 to-primary-600',
-        badgeClass: 'from-primary-500 to-primary-600',
-    },
-    abandoned: {
-        accentClass: 'from-purple-400 to-purple-600',
-        badgeClass: 'from-purple-500 to-purple-600',
-    },
-    completed: {
-        accentClass: 'from-green-400 to-green-600',
-        badgeClass: 'from-green-500 to-green-600',
-    },
-    unread: {
-        accentClass: 'from-orange-400 to-orange-600',
-        badgeClass: 'from-orange-500 to-orange-600',
-    },
+const SECTION_BADGES: Record<LibrarySectionKey, string> = {
+    reading: 'from-primary-500 to-primary-600',
+    abandoned: 'from-orange-400 to-orange-600',
+    completed: 'from-green-500 to-green-600',
+    unread: 'from-orange-500 to-orange-600',
 };
 
 const DEFAULT_VISIBILITY: Record<LibrarySectionKey, boolean> = {
@@ -52,17 +37,16 @@ export function LibrarySection({
     visible,
     onToggle,
 }: LibrarySectionProps) {
-    const style = SECTION_STYLES[sectionKey];
+    const badgeClass = SECTION_BADGES[sectionKey];
 
     return (
         <CollapsibleSection
             sectionKey={sectionKey}
             defaultVisible={DEFAULT_VISIBILITY[sectionKey]}
-            accentClass={`bg-linear-to-b ${style.accentClass}`}
             title={title}
             titleBadge={
                 <span
-                    className={`bg-linear-to-r ${style.badgeClass} text-white text-sm px-3 py-1 rounded-full shadow-md font-medium`}
+                    className={`bg-linear-to-r ${badgeClass} text-white text-sm px-3 py-1 rounded-full shadow-md font-medium`}
                 >
                     {items.length}
                 </span>

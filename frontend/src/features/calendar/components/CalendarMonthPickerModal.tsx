@@ -37,11 +37,11 @@ export function CalendarMonthPickerModal({
         <ModalShell
             open={open}
             onClose={onClose}
-            cardClassName="max-w-xs bg-white/95 dark:bg-dark-900/70 backdrop-blur-xl border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl overflow-hidden"
+            cardClassName="max-w-xs bg-popover/95 text-popover-foreground backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden"
             showCloseButton={false}
         >
             <div className="p-4 bg-linear-to-b from-white/70 to-transparent dark:from-white/2 dark:to-transparent">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 text-center">
+                <h3 className="text-lg font-semibold text-foreground mb-4 text-center">
                     {translation.get('select-month')}
                 </h3>
                 <div className="grid grid-cols-3 gap-2">

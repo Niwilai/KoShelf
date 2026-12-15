@@ -36,7 +36,7 @@ export function RecapActiveDaysCard({
                         {translation.get('active-days', activeDays)}
                     </span>
                     <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 dark:text-white leading-none">
+                        <span className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground leading-none">
                             {formatNumber(activeDays)}
                         </span>
                         <span className="text-base font-medium text-gray-500 dark:text-gray-400">

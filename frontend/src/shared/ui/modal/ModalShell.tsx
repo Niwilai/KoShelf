@@ -43,7 +43,7 @@ export function ModalShell({
     return (
         <div
             ref={backdropRef}
-            className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-300 ${
+            className={`fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-300 ${
                 isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             } ${containerClassName}`}
             onMouseDown={handleBackdropMouseDown}
@@ -54,7 +54,7 @@ export function ModalShell({
                 } ${
                     cardClassName
                         ? ''
-                        : 'bg-white/95 dark:bg-dark-900/90 border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl'
+                        : 'bg-popover text-popover-foreground border border-border rounded-xl shadow-lg'
                 } ${cardClassName}`}
                 style={cardStyle}
                 role="dialog"

@@ -103,7 +103,7 @@ export function SearchableMultiSelect({
                     if (!open) setSearch('');
                     setOpen((current) => !current);
                 }}
-                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-gray-900 dark:text-white sm:gap-2 sm:justify-start ${fullWidth ? 'w-full justify-start gap-2 px-3' : 'w-10 sm:w-auto sm:px-4 sm:pl-3'} ${triggerClassName ?? ''}`}
+                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-foreground sm:gap-2 sm:justify-start ${fullWidth ? 'w-full justify-start gap-2 px-3' : 'w-10 sm:w-auto sm:px-4 sm:pl-3'} ${triggerClassName ?? ''}`}
             >
                 <LuSearch
                     className={`${fullWidth ? 'hidden' : 'sm:hidden'} w-5 h-5 shrink-0 ${isAllSelected ? 'text-gray-600 dark:text-gray-300' : 'text-primary-500'}`}
@@ -139,10 +139,10 @@ export function SearchableMultiSelect({
                 onClose={() => setOpen(false)}
                 className={`${DROPDOWN_PANEL_BASE_CLASSNAME} w-72 sm:w-80`}
             >
-                <div className="p-2 border-b border-gray-200/50 dark:border-dark-700/50">
+                <div className="p-2 border-b border-border">
                     <div className="relative">
                         <LuSearch
-                            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-dark-500"
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
                             aria-hidden="true"
                         />
                         <input
@@ -151,7 +151,7 @@ export function SearchableMultiSelect({
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder={searchPlaceholder}
-                            className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-gray-200/50 dark:border-dark-700/50 bg-gray-50/50 dark:bg-dark-800/50 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-dark-500 focus:outline-none focus:ring-1 focus:ring-primary-500/50"
+                            className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-border bg-muted/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary-500/50"
                         />
                     </div>
                 </div>
@@ -161,17 +161,17 @@ export function SearchableMultiSelect({
                         <button
                             type="button"
                             onClick={selectAll}
-                            className={`flex items-center gap-2.5 w-full text-left px-3 py-2 text-sm cursor-pointer hover:bg-gray-100/50 dark:hover:bg-dark-700/50 transition-colors border-b border-gray-200/30 dark:border-dark-700/30 ${
+                            className={`flex items-center gap-2.5 w-full text-left px-3 py-2 text-sm cursor-pointer hover:bg-gray-100/50 dark:hover:bg-muted transition-colors border-b border-gray-200/30 dark:border-dark-700/30 ${
                                 isAllSelected
                                     ? 'text-primary-700 dark:text-primary-300 font-medium'
-                                    : 'text-gray-700 dark:text-dark-200'
+                                    : 'text-foreground'
                             }`}
                         >
                             <span
                                 className={`flex items-center justify-center w-4 h-4 rounded border shrink-0 ${
                                     isAllSelected
                                         ? 'bg-primary-500 border-primary-500'
-                                        : 'border-gray-300 dark:border-dark-600'
+                                        : 'border-input'
                                 }`}
                             >
                                 {isAllSelected && (
@@ -186,7 +186,7 @@ export function SearchableMultiSelect({
                     )}
 
                     {filteredOptions.length === 0 ? (
-                        <div className="px-3 py-4 text-sm text-center text-gray-400 dark:text-dark-500">
+                        <div className="px-3 py-4 text-sm text-center text-muted-foreground">
                             No matches
                         </div>
                     ) : (
@@ -197,17 +197,17 @@ export function SearchableMultiSelect({
                                     key={option.value}
                                     type="button"
                                     onClick={() => toggleValue(option.value)}
-                                    className={`flex items-center gap-2.5 w-full text-left px-3 py-2 text-sm cursor-pointer hover:bg-gray-100/50 dark:hover:bg-dark-700/50 transition-colors ${
+                                    className={`flex items-center gap-2.5 w-full text-left px-3 py-2 text-sm cursor-pointer hover:bg-gray-100/50 dark:hover:bg-muted transition-colors ${
                                         checked
                                             ? 'text-primary-700 dark:text-primary-300 font-medium'
-                                            : 'text-gray-700 dark:text-dark-200'
+                                            : 'text-foreground'
                                     }`}
                                 >
                                     <span
                                         className={`flex items-center justify-center w-4 h-4 rounded border shrink-0 ${
                                             checked
                                                 ? 'bg-primary-500 border-primary-500'
-                                                : 'border-gray-300 dark:border-dark-600'
+                                                : 'border-input'
                                         }`}
                                     >
                                         {checked && (

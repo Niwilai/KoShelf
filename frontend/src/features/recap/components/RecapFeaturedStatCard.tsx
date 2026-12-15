@@ -32,7 +32,7 @@ const colorStyles: Record<
         blob: 'bg-blue-400/20 dark:bg-blue-400/10',
         iconContainer:
             'bg-blue-500/20 dark:bg-linear-to-br dark:from-blue-500 dark:to-blue-600',
-        iconClass: 'text-blue-600 dark:text-white',
+        iconClass: 'text-blue-600 dark:text-foreground',
         labelClass: 'text-blue-600 dark:text-blue-400',
     },
     purple: {
@@ -43,7 +43,7 @@ const colorStyles: Record<
         blob: 'bg-purple-400/20 dark:bg-purple-400/10',
         iconContainer:
             'bg-purple-500/20 dark:bg-linear-to-br dark:from-purple-500 dark:to-purple-600',
-        iconClass: 'text-purple-600 dark:text-white',
+        iconClass: 'text-purple-600 dark:text-foreground',
         labelClass: 'text-purple-600 dark:text-purple-400',
     },
 };

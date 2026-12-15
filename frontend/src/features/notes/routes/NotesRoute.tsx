@@ -140,7 +140,7 @@ export function NotesRoute() {
                         <>
                             {/* Filter bar */}
                             <div className="flex flex-col sm:flex-row gap-3">
-                                <div className="flex items-center gap-1.5 bg-gray-100/80 dark:bg-dark-800/80 rounded-lg p-1 flex-shrink-0">
+                                <div className="flex items-center gap-1.5 bg-muted rounded-lg p-1 flex-shrink-0">
                                     {FILTER_OPTIONS.map((opt) => {
                                         const active = filter === opt.value;
                                         const Icon = opt.icon;
@@ -156,8 +156,8 @@ export function NotesRoute() {
                                                 }
                                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
                                                     active
-                                                        ? 'bg-white dark:bg-dark-700 text-gray-900 dark:text-white shadow-xs'
-                                                        : 'text-gray-500 dark:text-dark-400 hover:text-gray-700 dark:hover:text-dark-200'
+                                                        ? 'bg-background text-foreground shadow-xs'
+                                                        : 'text-muted-foreground hover:text-gray-700 dark:hover:text-dark-200'
                                                 }`}
                                             >
                                                 <Icon
@@ -204,14 +204,14 @@ export function NotesRoute() {
                                         placeholder={translation.get(
                                             'notes-search-placeholder',
                                         )}
-                                        className="w-full rounded-lg border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850 text-gray-900 dark:text-white px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 placeholder:text-gray-400 dark:placeholder:text-dark-500"
+                                        className="w-full rounded-lg border border-border bg-card text-foreground px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 placeholder:text-muted-foreground"
                                     />
                                 </div>
                             </div>
 
                             {/* Results */}
                             {filtered.length === 0 ? (
-                                <div className="text-center py-16 text-gray-400 dark:text-dark-500">
+                                <div className="text-center py-16 text-muted-foreground">
                                     <LuNotebookPen className="w-12 h-12 mx-auto mb-4 opacity-40" />
                                     <p className="text-lg font-medium">
                                         {translation.get('notes-empty')}

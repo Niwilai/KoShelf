@@ -34,7 +34,7 @@ export function EditWarningModal({
             open={open}
             onClose={handleCancel}
             containerClassName="z-[60]"
-            cardClassName="max-w-md bg-white/95 dark:bg-dark-900/90 border border-gray-200/70 dark:border-dark-600/50 rounded-2xl shadow-2xl"
+            cardClassName="max-w-md bg-popover text-popover-foreground border border-border rounded-2xl shadow-2xl"
             showCloseButton={false}
         >
             <div className="p-6">
@@ -42,12 +42,12 @@ export function EditWarningModal({
                     <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-500/20 flex items-center justify-center shrink-0">
                         <LuTriangleAlert className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     </div>
-                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                    <h2 className="text-lg font-semibold text-foreground">
                         {translation.get('edit-warning.title')}
                     </h2>
                 </div>
 
-                <p className="text-sm font-medium text-gray-600 dark:text-dark-300 leading-relaxed mb-6">
+                <p className="text-sm font-medium text-muted-foreground leading-relaxed mb-6">
                     {translation.get('edit-warning.body')}
                 </p>
 
@@ -56,9 +56,9 @@ export function EditWarningModal({
                         type="checkbox"
                         checked={dontShow}
                         onChange={(e) => setDontShow(e.target.checked)}
-                        className="w-4 h-4 rounded border-gray-300 dark:border-dark-600 text-primary-600 focus:ring-primary-500"
+                        className="w-4 h-4 rounded border-input text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-sm font-medium text-gray-500 dark:text-dark-400">
+                    <span className="text-sm font-medium text-muted-foreground">
                         {translation.get('edit-warning.dismiss')}
                     </span>
                 </label>

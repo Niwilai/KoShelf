@@ -44,7 +44,7 @@ export function ReviewRoute() {
                 ) : (
                     <>
                         <div className="max-w-3xl mx-auto space-y-6">
-                            <p className="text-gray-600 dark:text-dark-300">
+                            <p className="text-muted-foreground">
                                 {translation.get('review-description')}
                             </p>
                             {query.isError && (
@@ -215,7 +215,7 @@ export function ReviewRoute() {
                                                     )}
                                                 </Button>
                                             </div>
-                                            <p className="text-sm text-gray-500 dark:text-dark-400">
+                                            <p className="text-sm text-muted-foreground">
                                                 {translation.get(
                                                     'review-scheduling',
                                                 )}
@@ -235,7 +235,7 @@ export function ReviewRoute() {
                                                         : 'review-empty',
                                                 )}
                                             </h2>
-                                            <p className="text-gray-600 dark:text-dark-300">
+                                            <p className="text-muted-foreground">
                                                 {translation.get(
                                                     'review-return',
                                                 )}

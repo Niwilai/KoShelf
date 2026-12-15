@@ -67,12 +67,12 @@ export function NotesAnnotationCard({
     );
 
     return (
-        <article className="bg-white dark:bg-dark-850/50 border border-gray-200/70 dark:border-dark-700/70 rounded-lg overflow-hidden shadow-xs">
+        <article className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
             {/* Book info header */}
             <Link
                 to={detailHref}
                 state={detailReturnState}
-                className="flex items-center gap-3 px-4 py-3 bg-gray-50/80 dark:bg-dark-900/40 border-b border-gray-200/50 dark:border-dark-700/50 hover:bg-gray-100/80 dark:hover:bg-dark-800/40 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 bg-muted/70 border-b border-border hover:bg-muted transition-colors"
             >
                 <img
                     src={annotation.item_cover_url}
@@ -80,11 +80,11 @@ export function NotesAnnotationCard({
                     className="w-8 h-11 rounded-sm object-cover shadow-xs shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                    <p className="text-sm font-semibold text-foreground truncate">
                         {annotation.item_title}
                     </p>
                     {annotation.item_authors.length > 0 && (
-                        <p className="text-xs text-gray-500 dark:text-dark-400 truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                             {annotation.item_authors.join(', ')}
                         </p>
                     )}
@@ -92,10 +92,10 @@ export function NotesAnnotationCard({
             </Link>
 
             {/* Annotation metadata */}
-            <div className="flex items-center justify-between text-sm font-medium text-gray-500 dark:text-dark-400 px-4 py-2.5 border-b border-gray-100/50 dark:border-dark-700/30">
+            <div className="flex items-center justify-between text-sm font-medium text-muted-foreground px-4 py-2.5 border-b border-gray-100/50 dark:border-dark-700/30">
                 <div className="flex items-center gap-3 min-w-0">
                     {DrawerIcon && (
-                        <span className="hidden sm:inline-flex items-center justify-center px-2 py-1 rounded-md text-xs bg-gray-200/50 dark:bg-dark-700/50 text-gray-500 dark:text-dark-400">
+                        <span className="hidden sm:inline-flex items-center justify-center px-2 py-1 rounded-md text-xs bg-muted text-muted-foreground">
                             <DrawerIcon
                                 className="w-3.5 h-3.5"
                                 aria-hidden="true"
@@ -125,7 +125,7 @@ export function NotesAnnotationCard({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                     {formattedDate && (
-                        <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-gray-200/50 dark:bg-dark-700/50 text-gray-500 dark:text-dark-400">
+                        <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-muted text-muted-foreground">
                             <LuClock3
                                 className="w-3.5 h-3.5"
                                 aria-hidden="true"
@@ -160,7 +160,7 @@ export function NotesAnnotationCard({
                             <div
                                 className={`absolute top-0 left-0 w-1 h-full bg-linear-to-b ${quoteBarClass} rounded-full`}
                             />
-                            <blockquote className="text-gray-900 dark:text-white text-base leading-relaxed pl-5 font-light whitespace-pre-wrap">
+                            <blockquote className="text-foreground text-base leading-relaxed pl-5 font-light whitespace-pre-wrap">
                                 {highlightTextClassName ? (
                                     <span
                                         className={highlightTextClassName}
@@ -182,11 +182,11 @@ export function NotesAnnotationCard({
                         <div className={hasText ? 'mt-5' : ''}>
                             {isHighlight && hasText && (
                                 <div className="flex items-center mb-3">
-                                    <div className="h-px bg-gray-200 dark:bg-dark-700 grow mr-3" />
+                                    <div className="h-px bg-border grow mr-3" />
                                     <div className="flex items-center space-x-2">
                                         <div className="w-5 h-5 bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600 rounded-full flex items-center justify-center">
                                             <LuNotebookPen
-                                                className="w-2.5 h-2.5 text-primary-600 dark:text-white"
+                                                className="w-2.5 h-2.5 text-primary-600 dark:text-foreground"
                                                 aria-hidden="true"
                                             />
                                         </div>
@@ -194,11 +194,11 @@ export function NotesAnnotationCard({
                                             {translation.get('my-note')}
                                         </span>
                                     </div>
-                                    <div className="h-px bg-gray-200 dark:bg-dark-700 grow ml-3" />
+                                    <div className="h-px bg-border grow ml-3" />
                                 </div>
                             )}
-                            <div className="bg-gray-100 dark:bg-dark-850/50 p-3.5 rounded-lg border border-gray-200 dark:border-dark-700/30">
-                                <p className="text-sm text-gray-700 dark:text-dark-200 leading-relaxed whitespace-pre-wrap">
+                            <div className="bg-muted p-3.5 rounded-lg border border-border">
+                                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
                                     {annotation.note}
                                 </p>
                             </div>
@@ -209,7 +209,7 @@ export function NotesAnnotationCard({
 
             {/* Bookmark without text or note — show type indicator */}
             {!isHighlight && !hasText && !hasNote && (
-                <div className="px-5 py-4 text-sm text-gray-400 dark:text-dark-500 italic">
+                <div className="px-5 py-4 text-sm text-muted-foreground italic">
                     {translation.get('page-bookmark')}
                 </div>
             )}

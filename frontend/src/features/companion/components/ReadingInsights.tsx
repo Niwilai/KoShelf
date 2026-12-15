@@ -34,7 +34,7 @@ const rangeLabels: Record<InsightsRange, string> = {
     all: 'insights-range-all',
 };
 const colors = [
-    'bg-gray-100 dark:bg-dark-800',
+    'bg-muted',
     'bg-sky-100 dark:bg-sky-950',
     'bg-sky-300 dark:bg-sky-800',
     'bg-sky-500 dark:bg-sky-600',
@@ -61,7 +61,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
     return (
         <section
             aria-labelledby="reading-hours-heading"
-            className="min-w-0 rounded-2xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850/60 p-5 md:p-7"
+            className="min-w-0 rounded-2xl border border-border bg-card p-5 md:p-7"
         >
             <h3
                 id="reading-hours-heading"
@@ -70,7 +70,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                 <LuClock3 className="text-primary-500" aria-hidden="true" />
                 {translation.get('insights-hours')}
             </h3>
-            <p className="mt-2 text-sm text-gray-500 dark:text-dark-400">
+            <p className="mt-2 text-sm text-muted-foreground">
                 {translation.get('insights-hours-description')}
             </p>
             <div className="relative mt-5 overflow-x-auto pb-2">
@@ -90,7 +90,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                                 <th
                                     scope="col"
                                     key={hour}
-                                    className="pb-2 font-normal text-gray-500 dark:text-dark-400"
+                                    className="pb-2 font-normal text-muted-foreground"
                                 >
                                     <span className={hour % 3 ? 'sr-only' : ''}>
                                         {String(hour).padStart(2, '0')}
@@ -104,7 +104,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                             <tr key={day}>
                                 <th
                                     scope="row"
-                                    className="text-left font-medium text-gray-500 dark:text-dark-400"
+                                    className="text-left font-medium text-muted-foreground"
                                 >
                                     {translation.get(
                                         `weekday.${weekdays[day]}`,
@@ -170,7 +170,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                     </tbody>
                 </table>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 dark:text-dark-400">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
                 <p aria-live="polite" aria-atomic="true">
                     {cellLabel(active)}
                 </p>
@@ -189,7 +189,7 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                     </span>
                 </div>
             </div>
-            <p className="mt-5 text-xs leading-relaxed text-gray-500 dark:text-dark-400">
+            <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
                 {translation.get('insights-clock-note', {
                     timezone: data.timezone,
                     start: data.day_start,
@@ -227,7 +227,7 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
     return (
         <section
             aria-labelledby="reading-taste-heading"
-            className="min-w-0 rounded-2xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850/60 p-5 md:p-7"
+            className="min-w-0 rounded-2xl border border-border bg-card p-5 md:p-7"
         >
             <h3
                 id="reading-taste-heading"
@@ -239,13 +239,13 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                 />
                 {translation.get('insights-taste')}
             </h3>
-            <p className="mt-2 text-sm text-gray-500 dark:text-dark-400">
+            <p className="mt-2 text-sm text-muted-foreground">
                 {translation.get('insights-taste-description')}
             </p>
             <div
                 role="group"
                 aria-label={translation.get('insights-taste-group')}
-                className="mt-5 flex flex-wrap gap-1 rounded-xl bg-gray-100 dark:bg-dark-800 p-1"
+                className="mt-5 flex flex-wrap gap-1 rounded-xl bg-muted p-1"
             >
                 {dimensions.map((value) => (
                     <button
@@ -253,7 +253,7 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                         key={value}
                         aria-pressed={dimension === value}
                         onClick={() => setDimension(value)}
-                        className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary-500 ${dimension === value ? 'bg-white dark:bg-dark-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-dark-400 hover:text-primary-600 dark:hover:text-primary-300'}`}
+                        className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary-500 ${dimension === value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-primary-600 dark:hover:text-primary-300'}`}
                     >
                         {translation.get(dimensionLabels[value])}
                     </button>
@@ -276,7 +276,7 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                                 <span className="min-w-0 break-words font-medium">
                                     {bucket.display}
                                 </span>
-                                <span className="shrink-0 text-xs tabular-nums text-gray-500 dark:text-dark-400">
+                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                                     {duration(bucket.reading_time_sec)} ·{' '}
                                     {formatNumber(percent, {
                                         maximumFractionDigits: 1,
@@ -286,7 +286,7 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                             </div>
                             <div
                                 aria-hidden="true"
-                                className="h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-dark-800"
+                                className="h-1.5 overflow-hidden rounded-full bg-muted"
                             >
                                 <div
                                     className={`h-full rounded-full ${bucket.label === null ? 'bg-slate-400' : 'bg-primary-500 dark:bg-primary-400'}`}
@@ -297,7 +297,7 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                     );
                 })}
             </ol>
-            <p className="mt-5 text-xs leading-relaxed text-gray-500 dark:text-dark-400">
+            <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
                 {translation.get('insights-taste-note')}
             </p>
         </section>
@@ -326,7 +326,7 @@ export function ReadingInsights() {
                         {translation.get('insights-heading')}
                     </h2>
                     {data && (
-                        <p className="mt-1 text-sm text-gray-500 dark:text-dark-400">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             {translation.get('insights-summary', {
                                 time: duration(data.total_reading_time_sec),
                                 books: formatNumber(data.books_read),
@@ -336,14 +336,14 @@ export function ReadingInsights() {
                         </p>
                     )}
                 </div>
-                <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-dark-400">
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
                     {translation.get('insights-period')}
                     <select
                         value={range}
                         onChange={(event) =>
                             setRange(event.target.value as InsightsRange)
                         }
-                        className="rounded-lg border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-850 px-3 py-2 text-gray-900 dark:text-dark-100 focus-visible:outline-primary-500"
+                        className="rounded-lg border border-border bg-card px-3 py-2 text-foreground focus-visible:outline-primary-500"
                     >
                         {(['30', '90', '365', 'all'] as const).map((value) => (
                             <option key={value} value={value}>
@@ -367,7 +367,7 @@ export function ReadingInsights() {
                         <ReadingTaste data={data} />
                     </div>
                 ) : (
-                    <p className="rounded-2xl border border-dashed border-gray-300 dark:border-dark-700 p-8 text-center text-sm text-gray-500 dark:text-dark-400">
+                    <p className="rounded-2xl border border-dashed border-input p-8 text-center text-sm text-muted-foreground">
                         {translation.get('insights-empty')}
                     </p>
                 ))}

@@ -82,7 +82,7 @@ export function YearlyGoal({ day }: { day: string }) {
     return (
         <section
             aria-labelledby="dashboard-yearly-goal"
-            className="h-full min-w-0 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-dark-850/50 px-6 py-5 shadow-sm"
+            className="h-full min-w-0 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-card px-6 py-5 shadow-sm"
         >
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
@@ -99,7 +99,7 @@ export function YearlyGoal({ day }: { day: string }) {
                 {goal !== null && !showEditor && (
                     <button
                         type="button"
-                        className="text-sm text-gray-500 dark:text-dark-400 hover:underline"
+                        className="text-sm text-muted-foreground hover:underline"
                         onClick={() => {
                             setDraft(String(goal));
                             setEditing(true);
@@ -116,7 +116,7 @@ export function YearlyGoal({ day }: { day: string }) {
                 >
                     <label
                         htmlFor="yearly-goal-count"
-                        className="flex min-w-0 flex-1 flex-col gap-2 text-sm text-gray-600 dark:text-dark-300"
+                        className="flex min-w-0 flex-1 flex-col gap-2 text-sm text-muted-foreground"
                     >
                         {translation.get('dashboard-yearly-goal-prompt', {
                             year,
@@ -132,7 +132,7 @@ export function YearlyGoal({ day }: { day: string }) {
                             value={draft}
                             autoComplete="off"
                             onChange={(event) => setDraft(event.target.value)}
-                            className="w-28 rounded-lg border border-gray-300/70 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/60 dark:border-dark-700 dark:bg-dark-800/70 dark:text-white"
+                            className="w-28 rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/50"
                         />
                     </label>
                     <Button
@@ -185,7 +185,7 @@ export function YearlyGoal({ day }: { day: string }) {
                                         { done: finished, goal },
                                     )}
                                 </p>
-                                <p className="mt-1 text-sm text-gray-500 dark:text-dark-400">
+                                <p className="mt-1 text-sm text-muted-foreground">
                                     {translation.get('completed-books')}
                                 </p>
                                 <progress

@@ -166,7 +166,7 @@ export function ReaderRoute({ collection }: ReaderRouteProps) {
     const hasError = error !== null;
 
     return (
-        <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-dark-925">
+        <div className="fixed inset-0 z-50 flex flex-col bg-background">
             <ReaderHeader
                 title={title}
                 chapterLabel={chapterLabel}
@@ -176,7 +176,7 @@ export function ReaderRoute({ collection }: ReaderRouteProps) {
                 onDrawerOpen={() => setDrawerOpen(true)}
             />
 
-            <main className="flex-1 relative overflow-hidden bg-white dark:bg-dark-925">
+            <main className="flex-1 relative overflow-hidden bg-background">
                 {loading && !error && (
                     <div className="absolute inset-0 flex items-center justify-center">
                         <LoadingSpinner
@@ -190,7 +190,7 @@ export function ReaderRoute({ collection }: ReaderRouteProps) {
 
                 <div
                     ref={containerRef}
-                    className="w-full bg-white dark:bg-dark-925"
+                    className="w-full bg-background"
                     style={{
                         height: `max(0px, calc(100% - ${topMargin.value}px - ${bottomMargin.value}px))`,
                         marginTop: `${topMargin.value}px`,

@@ -117,7 +117,6 @@ export function YearlyStatsSection({
     return (
         <CollapsibleSection
             sectionKey="yearly-stats"
-            accentClass="bg-linear-to-b from-violet-400 to-violet-600"
             title={translation.get('yearly-statistics')}
             visible={visible}
             onToggle={() => onToggle('yearly-stats')}
@@ -127,7 +126,7 @@ export function YearlyStatsSection({
                     selectedYear={selectedYear}
                     onSelect={onSelectYear}
                     iconColorClass="text-gray-600 dark:text-gray-300 sm:text-violet-400 sm:dark:text-violet-400"
-                    optionActiveClass="bg-green-50/50 dark:bg-dark-700/50 text-green-900 dark:text-white"
+                    optionActiveClass="bg-green-50/50 dark:bg-dark-700/50 text-green-900 dark:text-foreground"
                     mobileFallback="--"
                 />
             }
@@ -137,7 +136,7 @@ export function YearlyStatsSection({
                     variant="inline"
                     icon={LuClock3}
                     iconContainerClassName="bg-primary-500/20 dark:bg-linear-to-br dark:from-primary-500 dark:to-primary-600"
-                    iconClassName="text-primary-600 dark:text-white"
+                    iconClassName="text-primary-600 dark:text-foreground"
                     valueId="yearlyStatsReadTime"
                     value={
                         <MetricCardUnitValue
@@ -153,7 +152,7 @@ export function YearlyStatsSection({
                     variant="inline"
                     icon={HiOutlineBookOpen}
                     iconContainerClassName="bg-indigo-500/20 dark:bg-linear-to-br dark:from-indigo-500 dark:to-indigo-600"
-                    iconClassName="text-indigo-600 dark:text-white"
+                    iconClassName="text-indigo-600 dark:text-foreground"
                     valueId="yearlyStatsCompletedCount"
                     value={DataFormatter.formatCount(yearlySummary.completions)}
                     label={translation.get('completed-books')}
@@ -163,7 +162,7 @@ export function YearlyStatsSection({
                     variant="inline"
                     icon={LuCalendarDays}
                     iconContainerClassName="bg-green-500/20 dark:bg-linear-to-br dark:from-green-500 dark:to-green-600"
-                    iconClassName="text-green-600 dark:text-white"
+                    iconClassName="text-green-600 dark:text-foreground"
                     valueId="yearlyStatsActiveDays"
                     value={DataFormatter.formatCount(yearlySummary.active_days)}
                     label={translation.get(
@@ -174,10 +173,10 @@ export function YearlyStatsSection({
             </div>
 
             <div className="mb-8">
-                <div className="relative bg-white dark:bg-dark-850/50 rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70 overflow-hidden">
+                <div className="relative bg-card rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70 overflow-hidden">
                     <div
                         id="yearlyStatsLoadingIndicator"
-                        className={`absolute inset-0 bg-white/70 dark:bg-dark-900/70 backdrop-blur-[1px] z-10 flex items-center justify-center ${isFetching ? '' : 'hidden'}`}
+                        className={`absolute inset-0 bg-background/70 backdrop-blur-[1px] z-10 flex items-center justify-center ${isFetching ? '' : 'hidden'}`}
                     >
                         <LoadingSpinner
                             size="md"
@@ -187,7 +186,7 @@ export function YearlyStatsSection({
 
                     <div
                         id="yearlyStatsEmptyState"
-                        className={`${availableYears.length === 0 ? '' : 'hidden'} rounded-lg border border-dashed border-gray-300/80 dark:border-dark-700 p-8 text-center text-sm font-medium text-gray-500 dark:text-dark-300`}
+                        className={`${availableYears.length === 0 ? '' : 'hidden'} rounded-lg border border-dashed border-gray-300/80 dark:border-dark-700 p-8 text-center text-sm font-medium text-muted-foreground`}
                     >
                         {translation.get('stats-empty.nothing-here')}
                     </div>

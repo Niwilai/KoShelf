@@ -40,7 +40,7 @@ export function YearSelector({
                         className={`w-5 h-5 ${iconColorClass}`}
                         aria-hidden="true"
                     />
-                    <span className="hidden sm:inline text-gray-900 dark:text-white font-medium text-sm">
+                    <span className="hidden sm:inline text-foreground font-medium text-sm">
                         {selectedYear ? (
                             <span className="font-bold">{selectedYear}</span>
                         ) : (
@@ -49,7 +49,7 @@ export function YearSelector({
                     </span>
                 </div>
                 <LuChevronDown
-                    className="hidden sm:block w-4 h-4 text-gray-400 dark:text-dark-400 transition-transform duration-200 ml-2"
+                    className="hidden sm:block w-4 h-4 text-muted-foreground transition-transform duration-200 ml-2"
                     aria-hidden="true"
                 />
             </button>
@@ -66,10 +66,10 @@ export function YearSelector({
                         <button
                             key={year}
                             type="button"
-                            className={`w-full text-left px-4 py-2 cursor-pointer hover:bg-gray-100/50 dark:hover:bg-dark-700/50 transition-colors duration-200 ${
+                            className={`w-full text-left px-4 py-2 cursor-pointer hover:bg-gray-100/50 dark:hover:bg-muted transition-colors duration-200 ${
                                 active
                                     ? optionActiveClass
-                                    : 'text-gray-600 dark:text-dark-200 hover:text-gray-900 dark:hover:text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
                             }`}
                             onClick={() => {
                                 onSelect(year);

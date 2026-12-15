@@ -136,14 +136,14 @@ export function ReaderTocList({
                 const isSubsection = entry.depth > 0;
                 const hasTopLevelSpacing = entry.depth === 0 && index > 0;
                 const inactiveToneClass = isSubsection
-                    ? 'text-gray-500 dark:text-dark-400 hover:text-gray-700 dark:hover:text-dark-200'
-                    : 'text-gray-700 dark:text-dark-200 hover:text-gray-900 dark:hover:text-white';
+                    ? 'text-muted-foreground hover:text-gray-700 dark:hover:text-dark-200'
+                    : 'text-foreground hover:text-foreground';
                 const activeToneClass = isSubsection
                     ? 'text-gray-800 dark:text-dark-200'
-                    : 'text-gray-900 dark:text-white';
+                    : 'text-foreground';
                 const activeBackdropClass = isSubsection
-                    ? 'after:bg-gray-100 dark:after:bg-dark-700/50'
-                    : 'after:bg-gray-100 dark:after:bg-dark-700/65';
+                    ? 'after:bg-muted'
+                    : 'after:bg-muted';
                 const labelClass = isSubsection
                     ? `text-[0.925rem] leading-snug ${
                           isCurrent ? 'font-medium' : 'font-normal'

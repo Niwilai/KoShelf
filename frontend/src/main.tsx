@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter } from 'react-router';
 
 import './styles/app.css';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { App } from './App';
 import { api } from './shared/api';
 import { isLoginHashRoute, redirectToLogin } from './shared/api-fetch';
@@ -57,10 +58,12 @@ async function bootstrap(): Promise<void> {
     ReactDOM.createRoot(document.getElementById('root')!).render(
         <React.StrictMode>
             <QueryClientProvider client={queryClient}>
-                <RuntimeUpdatesBridge />
-                <HashRouter>
-                    <App />
-                </HashRouter>
+                <TooltipProvider>
+                    <RuntimeUpdatesBridge />
+                    <HashRouter>
+                        <App />
+                    </HashRouter>
+                </TooltipProvider>
             </QueryClientProvider>
         </React.StrictMode>,
     );

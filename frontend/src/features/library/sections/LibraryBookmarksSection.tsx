@@ -88,7 +88,6 @@ export function LibraryBookmarksSection({
         <CollapsibleSection
             sectionKey="bookmarks"
             defaultVisible
-            accentClass="bg-linear-to-b from-orange-400 to-orange-600"
             title={translation.get('bookmarks')}
             titleBadge={
                 <span className="bg-linear-to-r from-orange-500 to-orange-600 text-white text-sm px-3 py-1 rounded-full shadow-md font-medium">

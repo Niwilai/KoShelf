@@ -130,7 +130,7 @@ export function ToastItem({ toast }: { toast: ToastEntry }) {
                 className={`
                     relative overflow-hidden
                     w-full max-w-sm
-                    bg-white/95 dark:bg-dark-900/90
+                    bg-popover text-popover-foreground
                     backdrop-blur-sm
                     border ${style.containerClass}
                     rounded-xl shadow-lg dark:shadow-dark-950/40
@@ -151,7 +151,7 @@ export function ToastItem({ toast }: { toast: ToastEntry }) {
                             {toast.message}
                         </p>
                         {toast.subtitle && (
-                            <p className="text-sm font-medium text-gray-500 dark:text-dark-400 leading-snug mt-0.5">
+                            <p className="text-sm font-medium text-muted-foreground leading-snug mt-0.5">
                                 {toast.subtitle}
                             </p>
                         )}
@@ -167,7 +167,7 @@ export function ToastItem({ toast }: { toast: ToastEntry }) {
                 </div>
 
                 {/* Progress bar */}
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-100 dark:bg-dark-700/50">
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-muted/50">
                     <div
                         className={`h-full ${style.progressClass} rounded-full`}
                         style={{

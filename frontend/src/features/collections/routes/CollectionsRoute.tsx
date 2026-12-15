@@ -11,6 +11,7 @@ import { useQueryTransitionState } from '../../../shared/lib/state/useQueryTrans
 import { QueryStateLayout } from '../../../shared/ui/feedback/QueryStateLayout';
 import { PageContent } from '../../../shared/ui/layout/PageContent';
 import { PageHeader } from '../../../shared/ui/layout/PageHeader';
+import { CollectionGroupHeading } from '../components/CollectionGroupHeading';
 import {
     CollectionShelf,
     collectionGridClassName,
@@ -89,19 +90,12 @@ export function CollectionsRoute() {
 
             <PageContent className="space-y-6 md:space-y-8">
                 <AutomaticCollections onCardKey={onAutomaticCardKey} />
-                <div className="flex items-center gap-4 py-4">
-                    <div
-                        className="h-px flex-1 bg-gray-200/80 dark:bg-dark-700/70"
-                        aria-hidden="true"
-                    />
-                    <h2 className="shrink-0 text-xl font-semibold">
-                        {translation.get('manual-collections')}
-                    </h2>
-                    <div
-                        className="h-px flex-1 bg-gray-200/80 dark:bg-dark-700/70"
-                        aria-hidden="true"
-                    />
-                </div>
+                <CollectionGroupHeading
+                    title={translation.get('manual-collections')}
+                    description={translation.get(
+                        'manual-collections-description',
+                    )}
+                />
                 <QueryStateLayout
                     isError={collectionsQuery.isError}
                     error={collectionsQuery.error}
@@ -112,7 +106,7 @@ export function CollectionsRoute() {
                     srLabel="Loading collections"
                     renderContent={() =>
                         collections.length === 0 ? (
-                            <div className="text-center py-16 text-gray-400 dark:text-dark-500">
+                            <div className="text-center py-16 text-muted-foreground">
                                 <LuLibrary className="w-12 h-12 mx-auto mb-4 opacity-40" />
                                 <p className="text-lg font-medium">
                                     {translation.get('collections-empty')}

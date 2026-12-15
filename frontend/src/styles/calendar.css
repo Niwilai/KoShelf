@@ -9,6 +9,13 @@
 @reference "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+    --color-background: var(--background);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-input: var(--input);
+}
+
 /* Custom colors used by @apply in this file (subset of app.css @theme) */
 @theme {
     --color-primary-200: #bae6fd;
@@ -101,7 +108,7 @@
 .ec-dark .ec-day-head,
 .ec-dark .ec-sidebar,
 .ec-dark .ec-popup {
-    @apply border-gray-200 dark:border-dark-700;
+    @apply border-border;
 }
 
 /* Calendar container specific styles */
@@ -184,35 +191,35 @@
 }
 
 .calendar-container .ec .ec-header {
-    @apply bg-gray-200 dark:bg-dark-800;
+    @apply bg-muted;
 }
 
 .calendar-container .ec .ec-header .ec-days {
     margin: 0;
-    @apply bg-gray-200 dark:bg-dark-800 shadow-xs border-b border-gray-200 dark:border-dark-700 rounded-t-lg;
+    @apply bg-muted shadow-xs border-b border-border rounded-t-lg;
     @apply text-gray-800 dark:text-primary-300 text-sm md:text-base lg:text-lg xl:text-xl py-0 font-medium;
 }
 
 .calendar-container .ec .ec-header .ec-grid {
     margin: 0;
-    @apply bg-gray-200 dark:bg-dark-800 shadow-xs border-b border-gray-200 dark:border-dark-700 rounded-t-lg;
+    @apply bg-muted shadow-xs border-b border-border rounded-t-lg;
     @apply text-gray-800 dark:text-primary-300 text-sm md:text-base lg:text-lg xl:text-xl py-0 font-medium;
 }
 
 .calendar-container .ec .ec-header .ec-day {
-    @apply border-gray-300 dark:border-dark-700/50 py-3 font-medium text-primary-800 dark:text-primary-300;
+    @apply border-input/50 py-3 font-medium text-primary-800 dark:text-primary-300;
     border-right-width: 1px;
     border-right-style: solid;
 }
 
 .calendar-container .ec .ec-header .ec-col-head {
-    @apply border-gray-300 dark:border-dark-700/50 bg-gray-200 dark:bg-dark-800 py-4 font-medium text-primary-800 dark:text-primary-300;
+    @apply border-input/50 bg-muted py-4 font-medium text-primary-800 dark:text-primary-300;
     border-right-width: 1px;
     border-right-style: solid;
 }
 
 .calendar-container .ec .ec-header .ec-col-group {
-    @apply border-gray-300 dark:border-dark-700/50 bg-gray-200 dark:bg-dark-800 py-4 font-medium text-primary-800 dark:text-primary-300;
+    @apply border-input/50 bg-muted py-4 font-medium text-primary-800 dark:text-primary-300;
 }
 
 .calendar-container .ec .ec-header .ec-day:last-child {
@@ -241,17 +248,17 @@
 }
 
 .calendar-container .ec .ec-main {
-    @apply bg-gray-50 dark:bg-dark-925 shadow-xs;
+    @apply bg-background shadow-xs;
 }
 
 /* Style the calendar body */
 .calendar-container .ec .ec-body {
-    @apply bg-gray-50 dark:bg-dark-925;
+    @apply bg-background;
 }
 
 /* Day cell borders and hover */
 .calendar-container .ec .ec-day {
-    @apply border-gray-300 dark:border-dark-700/50 bg-gray-50 dark:bg-dark-900/90;
+    @apply border-input/50 bg-muted;
     transition: none;
 }
 

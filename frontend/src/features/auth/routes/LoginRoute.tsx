@@ -86,9 +86,9 @@ export function LoginRoute({
     }
 
     return (
-        <main className="min-h-dvh bg-gray-100 dark:bg-dark-925">
+        <main className="min-h-dvh bg-background">
             <div className="mx-auto flex min-h-dvh w-full max-w-6xl items-center px-4 py-10 sm:px-6 lg:px-8">
-                <section className="grid w-full overflow-hidden rounded-3xl border border-gray-200/70 dark:border-dark-700/70 bg-white/95 dark:bg-dark-900/90 shadow-2xl md:grid-cols-5">
+                <section className="grid w-full overflow-hidden rounded-3xl border border-border bg-popover text-popover-foreground shadow-2xl md:grid-cols-5">
                     <aside className="relative flex flex-col gap-8 overflow-hidden bg-linear-to-br from-primary-700 via-primary-600 to-primary-500 p-6 text-white sm:p-8 md:col-span-2 md:justify-between">
                         <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent" />
                         <div className="pointer-events-none absolute -right-8 -bottom-8 md:-right-10 md:-bottom-10">
@@ -121,7 +121,7 @@ export function LoginRoute({
 
                     <div className="md:col-span-3 p-6 pb-8 sm:p-8 sm:pb-10 md:p-10 md:pb-12">
                         <header className="mb-6 space-y-3">
-                            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white leading-tight">
+                            <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
                                 {translation.get('login')}
                             </h1>
                         </header>

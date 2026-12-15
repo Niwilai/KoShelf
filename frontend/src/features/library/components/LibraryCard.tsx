@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
-import { FaHighlighter, FaPause, FaStar } from 'react-icons/fa';
+import { FaHighlighter, FaStar } from 'react-icons/fa';
 import { HiSparkles } from 'react-icons/hi';
 import { HiOutlineBookOpen } from 'react-icons/hi2';
 
@@ -80,7 +80,7 @@ export function LibraryCard({
                 className="block"
                 aria-label={detailsAriaLabel}
             >
-                <div className="aspect-book bg-gray-200 dark:bg-dark-700 relative overflow-hidden">
+                <div className="aspect-book bg-muted relative overflow-hidden">
                     {!hasError && (
                         <img
                             ref={imageRef}
@@ -98,7 +98,7 @@ export function LibraryCard({
                     )}
 
                     <div
-                        className={`absolute inset-0 flex items-center justify-center text-4xl text-gray-400 dark:text-dark-500 bg-gray-300 dark:bg-gray-600 ${
+                        className={`absolute inset-0 flex items-center justify-center text-4xl text-muted-foreground bg-gray-300 dark:bg-gray-600 ${
                             shouldAnimateReveal
                                 ? 'transition-opacity duration-300 '
                                 : ''
@@ -142,17 +142,6 @@ export function LibraryCard({
                     )}
 
                     <div className="absolute bottom-2 inset-x-2 flex flex-col items-center gap-1.5">
-                        {sectionKey === 'abandoned' && (
-                            <div className="bg-linear-to-br from-gray-500 to-gray-600 text-white text-xs px-3 py-1 rounded-full shadow-lg backdrop-blur-xs border border-gray-400/30 flex items-center space-x-1 whitespace-nowrap">
-                                <FaPause
-                                    className="w-3 h-3"
-                                    aria-hidden="true"
-                                />
-                                <span className="font-medium">
-                                    {translation.get('status.on-hold')}
-                                </span>
-                            </div>
-                        )}
                         {(item.availability === 'archived' ||
                             item.availability === 'metadata') && (
                             <AvailabilityBadge

@@ -19,7 +19,6 @@ it('toggles from anywhere on the header row except its controls', async () => {
         root.render(
             <CollapsibleSection
                 sectionKey="reading"
-                accentClass="bg-primary-500"
                 title="Reading"
                 visible
                 onToggle={onToggle}

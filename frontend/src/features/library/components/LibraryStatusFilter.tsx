@@ -81,7 +81,7 @@ export function LibraryStatusFilter({
                 aria-label={ariaLabel}
                 title={ariaLabel}
                 onClick={() => setOpen((current) => !current)}
-                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-gray-900 dark:text-white sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-6`}
+                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-foreground sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-6`}
             >
                 <LuFilter
                     className={`sm:hidden w-5 h-5 ${active ? 'text-primary-500' : 'text-gray-600 dark:text-gray-300'}`}
@@ -108,7 +108,7 @@ export function LibraryStatusFilter({
                     aria-label={translation.get('library-reading-status')}
                     className="py-1"
                 >
-                    <p className="px-4 pt-2 pb-1 text-xs font-medium text-gray-500 dark:text-dark-400">
+                    <p className="px-4 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                         {translation.get('library-reading-status')}
                     </p>
                     {options.map((option) => (
@@ -136,9 +136,9 @@ export function LibraryStatusFilter({
                     <div
                         role="group"
                         aria-label={translation.get('library-availability')}
-                        className="border-t border-gray-200/50 dark:border-dark-700/50 py-1"
+                        className="border-t border-border py-1"
                     >
-                        <p className="px-4 pt-2 pb-1 text-xs font-medium text-gray-500 dark:text-dark-400">
+                        <p className="px-4 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                             {translation.get('library-availability')}
                         </p>
                         {AVAILABILITY_OPTIONS.map((option) => (

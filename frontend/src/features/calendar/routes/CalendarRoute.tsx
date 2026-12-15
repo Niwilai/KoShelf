@@ -260,7 +260,7 @@ export function CalendarRoute() {
                         hasData={!initialLoading}
                         srLabel="Loading calendar"
                         blockingSpinnerClassName="flex-1 flex items-center justify-center"
-                        overlayClassName="absolute inset-0 z-20 flex items-center justify-center bg-white/70 dark:bg-dark-900/70 backdrop-blur-[1px]"
+                        overlayClassName="absolute inset-0 z-20 flex items-center justify-center bg-background/70 backdrop-blur-[1px]"
                         wrapperClassName="flex-1 flex flex-col space-y-4"
                         renderContent={() => (
                             <>
