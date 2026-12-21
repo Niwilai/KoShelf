@@ -26,6 +26,20 @@ export interface UpdateAnnotationPayload {
     note?: string | null;
     color?: string;
     drawer?: string;
+    text?: string;
+    pos0?: string;
+    pos1?: string;
+    chapter?: string;
+}
+
+export interface CreateAnnotationPayload {
+    text: string;
+    pos0: string;
+    pos1: string;
+    chapter?: string;
+    note?: string;
+    color?: string;
+    drawer?: string;
 }
 
 export interface CompletionsParams {
@@ -100,6 +114,11 @@ export interface ApiClient {
     updateItem(
         id: string,
         payload: UpdateItemPayload,
+        revision: string,
+    ): Promise<void>;
+    createAnnotation(
+        itemId: string,
+        payload: CreateAnnotationPayload,
         revision: string,
     ): Promise<void>;
     updateAnnotation(

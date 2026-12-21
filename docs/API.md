@@ -345,7 +345,7 @@ Each identifier:
 
 Item details include `metadata_revision` (an opaque string, or null without a captured source) and `metadata_source` (`"primary"`, `"backup"`, or null). `has_metadata` indicates whether the accepted reading state has a valid source available for editing, including a recoverable backup. Cached reading data can remain visible while this is false.
 
-All three writeback endpoints require the `X-Metadata-Revision` header with the revision from the item details used to prepare the edit. Missing headers return 400. Stale revisions, source changes, and unavailable current sources return 409. Refetch the item and let the user review it before another edit; do not automatically retry the mutation. This also applies to annotation deletion. Older clients must be updated to send the header.
+Writeback endpoints require the `X-Metadata-Revision` header with the revision from the item details used to prepare the edit. Missing headers return 400. Stale revisions, source changes, and unavailable current sources return 409. Refetch the item and let the user review it before another edit; do not automatically retry the mutation. This also applies to annotation creation and deletion. Older clients must be updated to send the header.
 
 When `metadata_source` is `"backup"`, a successful explicit edit writes the edited backup contents to the corresponding primary path. It never modifies the selected `.old` file. The revision includes the primary's observed state: a newly appearing or changed primary requires a new review. Clients must pin the revision when an edit or confirmation opens, preserve drafts across background refreshes, and prevent stale submissions. They must not substitute a newer revision onto an existing draft.
 
@@ -387,9 +387,49 @@ All fields use three-state patch semantics: omit the field to leave it unchanged
 
 ---
 
+### `POST /api/items/{id}/annotations`
+
+Create a highlight in a reflowable book. Only available when writeback is enabled (`--enable-writeback`). The new sidecar record uses KOReader xpointers, the default yellow color and lighten style unless those fields are sent, and the current local time.
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string | Yes | Library item ID |
+
+**Request Body:**
+
+```json
+{
+  "text": "Highlighted passage",
+  "pos0": "/body/DocFragment[1]/body/p[1]/text().0",
+  "pos1": "/body/DocFragment[1]/body/p[1]/text().18",
+  "chapter": "One",
+  "note": "Optional note"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `text` | string | Highlighted passage |
+| `pos0` | string | Start xpointer of the highlighted passage |
+| `pos1` | string | End xpointer of the highlighted passage |
+| `chapter` | string? | Chapter label stored with the highlight |
+| `note` | string? | Optional note. A non-empty note stores the highlight as a KOReader note |
+| `color` | string? | One of: `red`, `orange`, `yellow`, `green`, `olive`, `cyan`, `blue`, `purple`, `gray`. Defaults to `yellow` |
+| `drawer` | string? | One of: `lighten`, `underscore`, `strikeout`, `invert`. Defaults to `lighten` |
+
+`pos0` and `pos1` must be KOReader xpointers in the same chapter. Paged documents are rejected and left unchanged.
+
+**Response:** 204 No Content
+
+**Status Codes:** 204, 400 (invalid color, drawer, passage, or paged document), 404 (item not found, or writeback not enabled — empty body), 409 (metadata file modified externally — re-fetch and retry)
+
+---
+
 ### `PATCH /api/items/{id}/annotations/{annotation_id}`
 
-Update an annotation's note, color, or highlight style. Only available when writeback is enabled (`--enable-writeback`).
+Update an annotation's note, color, highlight style, or EPUB highlight passage. Only available when writeback is enabled (`--enable-writeback`).
 
 **Path Parameters:**
 
@@ -400,7 +440,7 @@ Update an annotation's note, color, or highlight style. Only available when writ
 
 **Request Body:**
 
-The `note` field uses three-state patch semantics (omit / value / `null` to clear). `color` and `drawer` are plain optional fields (omit to leave unchanged).
+The `note` field uses three-state patch semantics (omit / value / `null` to clear). `color` and `drawer` are plain optional fields (omit to leave unchanged). A passage change sends `text`, `pos0`, and `pos1` together. `pos0` and `pos1` are KOReader xpointers in the same chapter. `chapter` may be sent with that passage.
 
 ```json
 {
@@ -415,10 +455,14 @@ The `note` field uses three-state patch semantics (omit / value / `null` to clea
 | `note` | string? | Note text. `null` clears the note |
 | `color` | string? | One of: `red`, `orange`, `yellow`, `green`, `olive`, `cyan`, `blue`, `purple`, `gray` |
 | `drawer` | string? | One of: `lighten`, `underscore`, `strikeout`, `invert` |
+| `text` | string? | Highlighted passage. Required together with `pos0` and `pos1` |
+| `pos0` | string? | Start xpointer of the highlighted passage |
+| `pos1` | string? | End xpointer of the highlighted passage |
+| `chapter` | string? | Chapter label stored with a passage change |
 
 **Response:** 204 No Content
 
-**Status Codes:** 204, 400 (invalid color or drawer), 404 (annotation or item not found, or writeback not enabled — empty body), 409 (metadata file modified externally — re-fetch and retry)
+**Status Codes:** 204, 400 (invalid color, drawer, or passage), 404 (annotation or item not found, or writeback not enabled — empty body), 409 (metadata file modified externally — re-fetch and retry)
 
 ---
 
@@ -1026,7 +1070,6 @@ most recently opened first, then unread books, each with `id`, `title`,
 remaining time for a started book follows the bookmark and the time already spent, the same way BookOrbit estimates it. The
 first request of a day persists the selected highlight reference in the
 application DB.
-
 
 `GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
 `range` accepts `30`, `90` (default), `365`, or `all`; other values return HTTP 400.

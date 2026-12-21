@@ -32,6 +32,14 @@ pub(crate) fn write_item_metadata(
     })
 }
 
+/// A replacement highlight range. `pos0` and `pos1` are KOReader xpointers.
+pub(crate) struct AnnotationRange<'a> {
+    pub text: &'a str,
+    pub pos0: &'a str,
+    pub pos1: &'a str,
+    pub chapter: Option<&'a str>,
+}
+
 /// Write annotation-level field changes to a KoReader metadata sidecar file.
 ///
 /// `lua_index` is the 0-based position from the database; this function
@@ -45,6 +53,7 @@ pub(crate) fn write_annotation_metadata(
     note: Option<Option<&str>>,
     color: Option<&str>,
     drawer: Option<&str>,
+    range: Option<AnnotationRange<'_>>,
     datetime_updated: Option<&str>,
 ) -> Result<()> {
     let lua_array_index = (lua_index + 1) as i64;
@@ -56,8 +65,35 @@ pub(crate) fn write_annotation_metadata(
             note,
             color,
             drawer,
+            range,
             datetime_updated,
         )
+    })
+}
+
+/// A new rolling-document highlight. `pos0` and `pos1` are KOReader xpointers.
+pub(crate) struct NewHighlight<'a> {
+    pub text: &'a str,
+    pub pos0: &'a str,
+    pub pos1: &'a str,
+    pub chapter: Option<&'a str>,
+    pub note: Option<&'a str>,
+    pub color: &'a str,
+    pub drawer: &'a str,
+    pub datetime: &'a str,
+}
+
+/// Append a highlight to a KoReader metadata sidecar file.
+///
+/// `datetime` is pre-computed by the caller so the Lua file matches the
+/// device's local time format (`YYYY-MM-DD HH:MM:SS`).
+pub(crate) fn create_highlight(
+    captured: &CapturedMetadata,
+    highlight: NewHighlight<'_>,
+) -> Result<()> {
+    let writer = LuaWriter::new();
+    writer.write_captured(captured, |lua, table| {
+        apply_highlight_creation(lua, table, highlight)
     })
 }
 
@@ -137,6 +173,7 @@ fn apply_annotation_mutations(
     note: Option<Option<&str>>,
     color: Option<&str>,
     drawer: Option<&str>,
+    range: Option<AnnotationRange<'_>>,
     datetime_updated: Option<&str>,
 ) -> mlua::Result<()> {
     let annotations: Table = table.get("annotations")?;
@@ -171,6 +208,26 @@ fn apply_annotation_mutations(
         annotation.set("drawer", drawer)?;
     }
 
+    if let Some(range) = range {
+        let has_drawer = !matches!(annotation.get::<Value>("drawer")?, Value::Nil);
+        if !has_drawer {
+            return Err(mlua::Error::external(
+                "only highlights have a passage that can be rewritten",
+            ));
+        }
+        if !matches!(annotation.get::<Value>("pos0")?, Value::String(_)) {
+            return Err(mlua::Error::external(
+                "highlight positions are not KOReader xpointers",
+            ));
+        }
+        annotation.set("text", range.text)?;
+        annotation.set("pos0", range.pos0)?;
+        annotation.set("pos1", range.pos1)?;
+        if let Some(chapter) = range.chapter {
+            annotation.set("chapter", chapter)?;
+        }
+    }
+
     if let Some(dt) = datetime_updated {
         annotation.set("datetime_updated", dt)?;
     }
@@ -189,6 +246,81 @@ fn apply_annotation_mutations(
             stats.set(new_key, c + 1)?;
         }
     }
+
+    Ok(())
+}
+
+fn apply_highlight_creation(
+    lua: &Lua,
+    table: &Table,
+    highlight: NewHighlight<'_>,
+) -> mlua::Result<()> {
+    let annotations: Table = match table.get("annotations")? {
+        Value::Table(existing) => existing,
+        Value::Nil => {
+            let created = lua.create_table()?;
+            table.set("annotations", created.clone())?;
+            created
+        }
+        _ => {
+            return Err(mlua::Error::external(
+                "annotations are not a KOReader annotation list",
+            ));
+        }
+    };
+
+    let mut index = 1;
+    loop {
+        match annotations.get::<Value>(index)? {
+            Value::Table(existing) => {
+                if !matches!(existing.get::<Value>("pos0")?, Value::Nil)
+                    && !matches!(existing.get::<Value>("pos0")?, Value::String(_))
+                {
+                    return Err(mlua::Error::external(
+                        "highlight positions are not KOReader xpointers",
+                    ));
+                }
+                index += 1;
+            }
+            _ => break,
+        }
+    }
+
+    let entry = lua.create_table()?;
+    entry.set("text", highlight.text)?;
+    entry.set("pos0", highlight.pos0)?;
+    entry.set("pos1", highlight.pos1)?;
+    entry.set("page", highlight.pos0)?;
+    entry.set("color", highlight.color)?;
+    entry.set("drawer", highlight.drawer)?;
+    entry.set("datetime", highlight.datetime)?;
+    if let Some(chapter) = highlight.chapter {
+        entry.set("chapter", chapter)?;
+    }
+    if let Some(note) = highlight.note {
+        entry.set("note", note)?;
+    }
+    annotations.set(index, entry)?;
+
+    let stats: Table = match table.get("stats")? {
+        Value::Table(existing) => existing,
+        _ => {
+            let created = lua.create_table()?;
+            table.set("stats", created.clone())?;
+            created
+        }
+    };
+    let stats_key = if highlight.note.is_some() {
+        "notes"
+    } else {
+        "highlights"
+    };
+    let current = match stats.get::<Value>(stats_key)? {
+        Value::Integer(count) => count,
+        Value::Number(count) => count as i64,
+        _ => 0,
+    };
+    stats.set(stats_key, current + 1)?;
 
     Ok(())
 }

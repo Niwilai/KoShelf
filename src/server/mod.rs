@@ -192,6 +192,10 @@ impl WebServer {
                 )
                 .route("/api/items/{id}", patch(api::handlers::update_item))
                 .route(
+                    "/api/items/{id}/annotations",
+                    post(api::handlers::create_annotation),
+                )
+                .route(
                     "/api/items/{id}/annotations/{annotation_id}",
                     patch(api::handlers::update_annotation),
                 )

@@ -10,7 +10,10 @@ import {
     sortedAnnotationEntries,
     type AnnotationSortOrder,
 } from '../lib/annotation-sort';
-import { annotationReaderHref } from '../lib/library-reader-links';
+import {
+    annotationPassageEditHref,
+    annotationReaderHref,
+} from '../lib/library-reader-links';
 import { useEditSnapshot } from '../hooks/useEditSnapshot';
 import { useEditToggle } from '../hooks/useEditToggle';
 
@@ -126,6 +129,17 @@ export function LibraryHighlightsSection({
                             'highlight',
                             annotation.id,
                         )}
+                        passageEditHref={
+                            editing
+                                ? annotationPassageEditHref(
+                                      annotationReaderHref(
+                                          readerBaseHref,
+                                          'highlight',
+                                          annotation.id,
+                                      ),
+                                  )
+                                : null
+                        }
                         showEditingControls={editing}
                         onSaveNote={
                             session.value.onSaveNote

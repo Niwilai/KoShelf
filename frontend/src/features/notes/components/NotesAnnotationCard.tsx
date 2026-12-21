@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import {
     LuBookOpen,
@@ -18,17 +19,28 @@ import {
 import { buildRoutePath } from '../../../app/routes/route-registry';
 import { createDetailReturnState } from '../../../shared/lib/navigation/detail-return-state';
 import { isReaderFormatSupported } from '../../reader/lib/reader-format-support';
-import { annotationReaderHref } from '../../library/lib/library-reader-links';
+import {
+    annotationPassageEditHref,
+    annotationReaderHref,
+} from '../../library/lib/library-reader-links';
+import { Button } from '../../../shared/ui/button/Button';
 
 type NotesAnnotationCardProps = {
     annotation: AllAnnotationsEntry;
     hasFiles?: boolean;
+    canWrite?: boolean;
+    onSaveNote?: (note: string | null) => void | Promise<void>;
 };
 
 export function NotesAnnotationCard({
     annotation,
     hasFiles,
+    canWrite = false,
+    onSaveNote,
 }: NotesAnnotationCardProps) {
+    const [editingNote, setEditingNote] = useState(false);
+    const [draftNote, setDraftNote] = useState(annotation.note ?? '');
+    const [saving, setSaving] = useState(false);
     const isHighlight = annotation.drawer != null;
     const hasText = annotation.text != null;
     const hasNote = annotation.note != null;
@@ -65,6 +77,9 @@ export function NotesAnnotationCard({
         isHighlight ? 'highlight' : 'bookmark',
         annotation.id,
     );
+    const passageHref = isHighlight
+        ? annotationPassageEditHref(readerHref)
+        : undefined;
 
     return (
         <article className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
@@ -153,7 +168,7 @@ export function NotesAnnotationCard({
             </div>
 
             {/* Content body */}
-            {(hasText || hasNote) && (
+            {(hasText || hasNote || editingNote) && (
                 <div className="p-5">
                     {hasText && (
                         <div className="relative">
@@ -178,7 +193,7 @@ export function NotesAnnotationCard({
                         </div>
                     )}
 
-                    {hasNote && (
+                    {(hasNote || editingNote) && (
                         <div className={hasText ? 'mt-5' : ''}>
                             {isHighlight && hasText && (
                                 <div className="flex items-center mb-3">
@@ -197,12 +212,78 @@ export function NotesAnnotationCard({
                                     <div className="h-px bg-border grow ml-3" />
                                 </div>
                             )}
-                            <div className="bg-muted p-3.5 rounded-lg border border-border">
-                                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-                                    {annotation.note}
-                                </p>
-                            </div>
+                            {editingNote ? (
+                                <textarea
+                                    value={draftNote}
+                                    onChange={(event) =>
+                                        setDraftNote(event.target.value)
+                                    }
+                                    rows={4}
+                                    className="w-full resize-y rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground"
+                                />
+                            ) : (
+                                <div className="bg-muted p-3.5 rounded-lg border border-border">
+                                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+                                        {annotation.note}
+                                    </p>
+                                </div>
+                            )}
                         </div>
+                    )}
+                </div>
+            )}
+
+            {canWrite && onSaveNote && (
+                <div className="flex flex-wrap justify-end gap-2 px-5 pb-4">
+                    {isHighlight && passageHref && (
+                        <Link
+                            to={passageHref}
+                            className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-muted-foreground hover:text-primary-600"
+                        >
+                            {translation.get('change-passage')}
+                        </Link>
+                    )}
+                    {editingNote ? (
+                        <>
+                            <Button
+                                variant="ghost"
+                                size="xs"
+                                disabled={saving}
+                                onClick={() => {
+                                    setEditingNote(false);
+                                    setDraftNote(annotation.note ?? '');
+                                }}
+                            >
+                                {translation.get('cancel')}
+                            </Button>
+                            <Button
+                                size="xs"
+                                disabled={saving}
+                                onClick={() => {
+                                    setSaving(true);
+                                    void Promise.resolve(
+                                        onSaveNote(draftNote.trim() || null),
+                                    )
+                                        .then(() => setEditingNote(false))
+                                        .finally(() => setSaving(false));
+                                }}
+                            >
+                                {translation.get('save')}
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            variant="ghost"
+                            size="xs"
+                            onClick={() => {
+                                setDraftNote(annotation.note ?? '');
+                                setEditingNote(true);
+                            }}
+                        >
+                            {translation.get(
+                                hasNote ? 'edit-note' : 'add-note',
+                            )}
+                        </Button>
                     )}
                 </div>
             )}

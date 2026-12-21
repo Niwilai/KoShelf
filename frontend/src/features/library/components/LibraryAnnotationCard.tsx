@@ -38,6 +38,7 @@ type LibraryAnnotationCardProps = {
     annotation: LibraryAnnotation;
     variant: LibraryAnnotationCardVariant;
     readerHref?: string | null;
+    passageEditHref?: string | null;
     showEditingControls?: boolean;
     onSaveNote?: (note: string | null) => void | Promise<void>;
     onColorChange?: (color: string) => void | Promise<void>;
@@ -326,6 +327,7 @@ export function LibraryAnnotationCard({
     annotation,
     variant,
     readerHref,
+    passageEditHref,
     showEditingControls = false,
     onSaveNote,
     onColorChange,
@@ -636,6 +638,15 @@ export function LibraryAnnotationCard({
                                     />
                                 )}
                             </>
+                        )}
+
+                        {isHighlight && passageEditHref && (
+                            <Link
+                                to={passageEditHref}
+                                className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-muted-foreground hover:text-primary-600"
+                            >
+                                {translation.get('change-passage')}
+                            </Link>
                         )}
 
                         {onSaveNote && (

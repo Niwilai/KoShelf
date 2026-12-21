@@ -46,7 +46,7 @@ function updateInList(
     return list?.map((a) => (a.id === annotationId ? { ...a, ...payload } : a));
 }
 
-/** Patch a single annotation's note / color / drawer in the cache. */
+/** Patch a single annotation's note, color, drawer, or passage in the cache. */
 export function applyAnnotationUpdate(
     data: LibraryDetailData,
     annotationId: string,

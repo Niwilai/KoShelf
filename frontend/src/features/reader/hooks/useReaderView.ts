@@ -54,10 +54,6 @@ import type {
 
 const READER_POSITION_KEY_PREFIX = 'reader_position_';
 
-type ReaderActiveNote = {
-    note: string;
-};
-
 type UseReaderViewResult = {
     containerRef: RefObject<HTMLDivElement | null>;
     loading: boolean;
@@ -70,8 +66,9 @@ type UseReaderViewResult = {
     toc: TocEntry[];
     highlights: LibraryAnnotation[];
     bookmarks: LibraryAnnotation[];
-    activeNote: ReaderActiveNote | null;
-    dismissNote: () => void;
+    activeAnnotation: LibraryAnnotation | null;
+    dismissAnnotation: () => void;
+    showAnnotation: (annotation: LibraryAnnotation) => void;
     goTo: (target: string | number) => void;
     pulseHighlight: (annotationId: string) => Promise<void>;
     handleBackClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -133,14 +130,27 @@ export function useReaderView(
     const containerRef = useRef<HTMLDivElement>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<unknown | null>(null);
-    const [activeNote, setActiveNote] = useState<ReaderActiveNote | null>(null);
+    const [activeAnnotation, setActiveAnnotation] =
+        useState<LibraryAnnotation | null>(null);
     const [toc, setToc] = useState<TocEntry[]>([]);
-    const noteMapRef = useRef(new Map<string, ReaderActiveNote>());
+    const annotationByValueRef = useRef(new Map<string, string>());
+    const highlightsRef = useRef(highlights);
+    const bookmarksRef = useRef(bookmarks);
+    useLayoutEffect(() => {
+        highlightsRef.current = highlights;
+        bookmarksRef.current = bookmarks;
+    });
+    const refreshAnnotationsRef = useRef<(() => Promise<void>) | null>(null);
+    const [annotationDrawEpoch, setAnnotationDrawEpoch] = useState(0);
     const pulseHighlightRef = useRef<
         ((annotationId: string) => Promise<void>) | null
     >(null);
 
-    const dismissNote = useCallback(() => setActiveNote(null), []);
+    const dismissAnnotation = useCallback(() => setActiveAnnotation(null), []);
+    const showAnnotation = useCallback(
+        (annotation: LibraryAnnotation) => setActiveAnnotation(annotation),
+        [],
+    );
 
     const supportsReader = isReaderFormatSupported(item?.format);
     const normalizedFormat = supportsReader
@@ -256,9 +266,9 @@ export function useReaderView(
 
             setLoading(true);
             setError(null);
-            setActiveNote(null);
+            setActiveAnnotation(null);
             setToc([]);
-            noteMapRef.current.clear();
+            annotationByValueRef.current.clear();
 
             try {
                 const [{ View }, { Overlayer }] = await Promise.all([
@@ -426,10 +436,11 @@ export function useReaderView(
                     sectionHighlights: ReaderHighlightValue[],
                 ) => {
                     for (const h of sectionHighlights) {
-                        if (h.note) {
-                            noteMapRef.current.set(h.value, {
-                                note: h.note,
-                            });
+                        if (h.annotationId) {
+                            annotationByValueRef.current.set(
+                                h.value,
+                                h.annotationId,
+                            );
                         }
                     }
                 };
@@ -499,7 +510,6 @@ export function useReaderView(
                         section: detail.section ?? null,
                     };
                     setLocation(loc);
-                    setActiveNote(null);
                     if (scrubSettlingRef.current) {
                         scrubSettlingRef.current = false;
                         setDragFraction(null);
@@ -546,11 +556,18 @@ export function useReaderView(
                 showAnnotationListener = ((e: CustomEvent) => {
                     const detail = e.detail as { value?: string } | undefined;
                     if (!detail?.value) {
-                        setActiveNote(null);
+                        setActiveAnnotation(null);
                         return;
                     }
 
-                    setActiveNote(noteMapRef.current.get(detail.value) ?? null);
+                    const annotationId = annotationByValueRef.current.get(
+                        detail.value,
+                    );
+                    const annotation = [
+                        ...highlightsRef.current,
+                        ...bookmarksRef.current,
+                    ].find((item) => item.id === annotationId);
+                    setActiveAnnotation(annotation ?? null);
                 }) as EventListener;
                 view.addEventListener(
                     'show-annotation',
@@ -628,9 +645,11 @@ export function useReaderView(
                     return;
                 }
 
+                const openHighlights = highlightsRef.current;
+                const openBookmarks = bookmarksRef.current;
                 const prioritySectionIndexes = buildPrioritySectionIndexes(
-                    highlights,
-                    bookmarks,
+                    openHighlights,
+                    openBookmarks,
                     highlightId,
                     bookmarkId,
                     loadedOverlaySections,
@@ -638,12 +657,11 @@ export function useReaderView(
 
                 const isDark =
                     document.documentElement.classList.contains('dark');
-
                 const targetAnnotation =
                     highlightId !== null
                         ? resolveTargetAnnotation(
-                              highlights,
-                              bookmarks,
+                              openHighlights,
+                              openBookmarks,
                               highlightId,
                               null,
                           )
@@ -651,7 +669,7 @@ export function useReaderView(
 
                 const resolvedHighlightsPromise = resolveHighlightsBySection(
                     view,
-                    highlights,
+                    openHighlights,
                     isDark,
                     {
                         prioritizeSectionIndexes: prioritySectionIndexes,
@@ -678,8 +696,8 @@ export function useReaderView(
 
                 await navigateToAnnotation(
                     view,
-                    highlights,
-                    bookmarks,
+                    openHighlights,
+                    openBookmarks,
                     highlightId,
                     bookmarkId,
                 );
@@ -714,6 +732,67 @@ export function useReaderView(
                         addHighlightsForSection(sectionIndex),
                     ),
                 );
+
+                setAnnotationDrawEpoch((epoch) => epoch + 1);
+                refreshAnnotationsRef.current = async () => {
+                    if (cancelled) {
+                        return;
+                    }
+
+                    for (const [
+                        sectionIndex,
+                        sectionHighlights,
+                    ] of highlightsBySection) {
+                        for (const highlight of sectionHighlights) {
+                            if (highlight.value === positionMark?.cfi) {
+                                continue;
+                            }
+                            try {
+                                await view.deleteAnnotation(highlight);
+                            } catch {
+                                // The section may have been unloaded.
+                            }
+                        }
+                        highlightsBySection.set(
+                            sectionIndex,
+                            sectionHighlights.filter(
+                                (highlight) =>
+                                    highlight.value === positionMark?.cfi,
+                            ),
+                        );
+                    }
+
+                    addedHighlightValuesBySection.clear();
+                    annotationByValueRef.current.clear();
+
+                    const nextHighlights = await resolveHighlightsBySection(
+                        view,
+                        highlightsRef.current,
+                        document.documentElement.classList.contains('dark'),
+                    );
+                    if (cancelled) {
+                        return;
+                    }
+
+                    for (const [
+                        sectionIndex,
+                        sectionHighlights,
+                    ] of nextHighlights) {
+                        registerNotes(sectionHighlights);
+                        const existing =
+                            highlightsBySection.get(sectionIndex) ?? [];
+                        highlightsBySection.set(sectionIndex, [
+                            ...existing,
+                            ...sectionHighlights,
+                        ]);
+                    }
+
+                    await Promise.all(
+                        Array.from(loadedOverlaySections, (sectionIndex) =>
+                            addHighlightsForSection(sectionIndex),
+                        ),
+                    );
+                };
             } catch (err) {
                 if (!cancelled) {
                     setError(
@@ -731,6 +810,7 @@ export function useReaderView(
         return () => {
             cancelled = true;
             pulseHighlightRef.current = null;
+            refreshAnnotationsRef.current = null;
             highlightDrawHandle?.detach();
             for (const observer of invertObservers) observer.disconnect();
             invertObservers.length = 0;
@@ -753,13 +833,11 @@ export function useReaderView(
     }, [
         closeReaderView,
         detailError,
-        bookmarks,
         bookmarkId,
         detailIsError,
         fileHref,
         hasItem,
         highlightId,
-        highlights,
         id,
         lastXpointer,
         normalizedFormat,
@@ -770,6 +848,13 @@ export function useReaderView(
         supportsReader,
         viewRef,
     ]);
+
+    useEffect(() => {
+        if (loading) {
+            return;
+        }
+        void refreshAnnotationsRef.current?.();
+    }, [annotationDrawEpoch, highlights, loading]);
 
     const title = item?.title ?? translation.get('reader.title');
     const chapterLabel = location?.tocItem?.label ?? '';
@@ -791,8 +876,9 @@ export function useReaderView(
         toc,
         highlights,
         bookmarks,
-        activeNote,
-        dismissNote,
+        activeAnnotation,
+        dismissAnnotation,
+        showAnnotation,
         goTo,
         pulseHighlight,
         handleBackClick,
@@ -811,6 +897,7 @@ function stripAnnotationParams(): void {
     const params = new URLSearchParams(hash.slice(qIndex));
     params.delete('highlight');
     params.delete('bookmark');
+    params.delete('edit');
 
     const path = hash.slice(0, qIndex);
     const remaining = params.toString();

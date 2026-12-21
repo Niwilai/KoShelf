@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { LuHighlighter, LuBookmark, LuNotebookPen } from 'react-icons/lu';
 
 import { useDocumentTitle } from '../../../shared/hooks/useDocumentTitle';
@@ -12,6 +13,8 @@ import {
     SearchableMultiSelect,
     type SelectOption,
 } from '../../../shared/ui/selectors/SearchableMultiSelect';
+import { api } from '../../../shared/api';
+import { addToast } from '../../../shared/ui/toast/toast-store';
 import { useAllAnnotationsQuery } from '../hooks/useAllAnnotationsQuery';
 import { NotesAnnotationCard } from '../components/NotesAnnotationCard';
 import type { AllAnnotationsEntry } from '../../../shared/contracts';
@@ -47,7 +50,9 @@ const FILTER_OPTIONS: {
 
 export function NotesRoute() {
     const { siteQuery } = useSiteQuery();
+    const queryClient = useQueryClient();
     const annotationsQuery = useAllAnnotationsQuery();
+    const canWrite = siteQuery.data?.capabilities.has_writeback === true;
     const transition = useQueryTransitionState({
         data: annotationsQuery.data,
         isLoading: annotationsQuery.isLoading,
@@ -139,7 +144,7 @@ export function NotesRoute() {
                     renderContent={() => (
                         <>
                             {/* Filter bar */}
-                            <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <div className="flex items-center gap-1.5 bg-muted rounded-lg p-1 flex-shrink-0">
                                     {FILTER_OPTIONS.map((opt) => {
                                         const active = filter === opt.value;
@@ -178,23 +183,7 @@ export function NotesRoute() {
                                     })}
                                 </div>
 
-                                <SearchableMultiSelect
-                                    options={bookOptions}
-                                    selected={selectedBooks}
-                                    onChange={setSelectedBooks}
-                                    allLabel={translation.get(
-                                        'notes-book-filter',
-                                    )}
-                                    ariaLabel={translation.get(
-                                        'notes-book-filter',
-                                    )}
-                                    searchPlaceholder={translation.get(
-                                        'notes-book-search-placeholder',
-                                    )}
-                                    triggerClassName="sm:max-w-48 md:max-w-64"
-                                />
-
-                                <div className="flex-1">
+                                <div className="flex min-w-0 flex-1 items-center gap-3">
                                     <input
                                         type="text"
                                         value={searchTerm}
@@ -204,7 +193,22 @@ export function NotesRoute() {
                                         placeholder={translation.get(
                                             'notes-search-placeholder',
                                         )}
-                                        className="w-full rounded-lg border border-border bg-card text-foreground px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 placeholder:text-muted-foreground"
+                                        className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30"
+                                    />
+                                    <SearchableMultiSelect
+                                        options={bookOptions}
+                                        selected={selectedBooks}
+                                        onChange={setSelectedBooks}
+                                        allLabel={translation.get(
+                                            'notes-book-filter',
+                                        )}
+                                        ariaLabel={translation.get(
+                                            'notes-book-filter',
+                                        )}
+                                        searchPlaceholder={translation.get(
+                                            'notes-book-search-placeholder',
+                                        )}
+                                        triggerClassName="h-10! shrink-0 sm:max-w-48 md:max-w-64"
                                     />
                                 </div>
                             </div>
@@ -229,6 +233,49 @@ export function NotesRoute() {
                                             hasFiles={
                                                 siteQuery.data?.capabilities
                                                     .has_files
+                                            }
+                                            canWrite={canWrite}
+                                            onSaveNote={
+                                                canWrite
+                                                    ? async (note) => {
+                                                          try {
+                                                              const detail =
+                                                                  await api.getItem(
+                                                                      annotation.item_id,
+                                                                  );
+                                                              const revision =
+                                                                  detail.item
+                                                                      .metadata_revision;
+                                                              if (!revision) {
+                                                                  throw new Error(
+                                                                      'missing revision',
+                                                                  );
+                                                              }
+                                                              await api.updateAnnotation(
+                                                                  annotation.item_id,
+                                                                  annotation.id,
+                                                                  { note },
+                                                                  revision,
+                                                              );
+                                                              await queryClient.invalidateQueries(
+                                                                  {
+                                                                      queryKey:
+                                                                          [
+                                                                              'all-annotations',
+                                                                          ],
+                                                                  },
+                                                              );
+                                                          } catch (error) {
+                                                              addToast(
+                                                                  'error',
+                                                                  translation.get(
+                                                                      'toast-update-annotation-error',
+                                                                  ),
+                                                              );
+                                                              throw error;
+                                                          }
+                                                      }
+                                                    : undefined
                                             }
                                         />
                                     ))}

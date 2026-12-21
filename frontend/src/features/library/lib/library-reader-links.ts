@@ -14,3 +14,13 @@ export function annotationReaderHref(
     });
     return `${readerBaseHref}?${searchParams.toString()}`;
 }
+
+export function annotationPassageEditHref(
+    readerHref: string | null | undefined,
+): string | undefined {
+    if (!readerHref) {
+        return undefined;
+    }
+
+    return `${readerHref}&edit=passage`;
+}

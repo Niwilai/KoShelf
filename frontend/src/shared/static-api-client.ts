@@ -4,6 +4,7 @@ import type {
     MetadataPatch,
     CompletionsParams,
     ScopeValue,
+    CreateAnnotationPayload,
     UpdateAnnotationPayload,
     UpdateItemPayload,
 } from './api-client';
@@ -144,7 +145,6 @@ export class StaticApiClient implements ApiClient {
     async getItem(id: string): Promise<LibraryDetailData> {
         return (await fetchJson(`/data/items/${id}.json`)) as LibraryDetailData;
     }
-
 
     async getGenreLinks(scope?: ScopeValue): Promise<GenreLinksData> {
         const selectedScope = normalizeScope(scope);
@@ -344,6 +344,15 @@ export class StaticApiClient implements ApiClient {
 
     async updateItem(id: string, payload: UpdateItemPayload): Promise<void> {
         void id;
+        void payload;
+        throw writeUnavailableError();
+    }
+
+    async createAnnotation(
+        itemId: string,
+        payload: CreateAnnotationPayload,
+    ): Promise<void> {
+        void itemId;
         void payload;
         throw writeUnavailableError();
     }

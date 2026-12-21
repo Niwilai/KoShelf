@@ -6,6 +6,7 @@ import type {
     MetadataPatch,
     CompletionsParams,
     ScopeValue,
+    CreateAnnotationPayload,
     UpdateAnnotationPayload,
     UpdateItemPayload,
 } from './api-client';
@@ -121,7 +122,6 @@ export class HttpApiClient implements ApiClient {
         )) as ApiResponse<LibraryListData>;
         return response.data;
     }
-
 
     async getGenreLinks(scope?: ScopeValue): Promise<GenreLinksData> {
         const selectedScope = normalizeScope(scope);
@@ -303,6 +303,24 @@ export class HttpApiClient implements ApiClient {
             },
             body: JSON.stringify(payload),
         });
+    }
+
+    async createAnnotation(
+        itemId: string,
+        payload: CreateAnnotationPayload,
+        revision: string,
+    ): Promise<void> {
+        await captureAwareMutation(
+            `/api/items/${encodeURIComponent(itemId)}/annotations`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Metadata-Revision': revision,
+                },
+                body: JSON.stringify(payload),
+            },
+        );
     }
 
     async updateAnnotation(

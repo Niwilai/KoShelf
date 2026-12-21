@@ -207,6 +207,127 @@ pub(crate) struct UpdateAnnotationRequest {
     note: Patch<String>,
     color: Option<String>,
     drawer: Option<String>,
+    text: Option<String>,
+    pos0: Option<String>,
+    pos1: Option<String>,
+    chapter: Option<String>,
+}
+
+fn rolling_xpointer_fragment(value: &str) -> Option<u32> {
+    let rest = value
+        .strip_prefix("/body/DocFragment[")
+        .or_else(|| value.strip_prefix("/body/section["))?;
+    let (index, tail) = rest.split_once(']')?;
+    let fragment = index.parse::<u32>().ok()?;
+    if fragment == 0 || !tail.starts_with('/') {
+        return None;
+    }
+    let (_, offset) = tail.rsplit_once('.')?;
+    if offset.is_empty() || !offset.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some(fragment)
+}
+
+struct OwnedHighlightRange {
+    text: String,
+    pos0: String,
+    pos1: String,
+    chapter: Option<String>,
+}
+
+fn highlight_range(
+    body: &UpdateAnnotationRequest,
+) -> Result<Option<OwnedHighlightRange>, ApiResponseError> {
+    match (&body.text, &body.pos0, &body.pos1) {
+        (None, None, None) => {
+            if body.chapter.is_some() {
+                return Err(ApiResponseError::bad_request_with_message(
+                    ApiErrorCode::InvalidQuery,
+                    "chapter can only be changed together with the highlight passage",
+                ));
+            }
+            Ok(None)
+        }
+        (Some(text), Some(pos0), Some(pos1)) => Ok(Some(owned_highlight_range(
+            text,
+            pos0,
+            pos1,
+            body.chapter.as_deref(),
+        )?)),
+        _ => Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "text, pos0, and pos1 must be sent together",
+        )),
+    }
+}
+
+fn owned_highlight_range(
+    text: &str,
+    pos0: &str,
+    pos1: &str,
+    chapter: Option<&str>,
+) -> Result<OwnedHighlightRange, ApiResponseError> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "highlight text must not be empty",
+        ));
+    }
+    let start = rolling_xpointer_fragment(pos0);
+    let end = rolling_xpointer_fragment(pos1);
+    if start.is_none() || start != end {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "pos0 and pos1 must be KOReader xpointers in the same chapter",
+        ));
+    }
+    Ok(OwnedHighlightRange {
+        text: text.to_string(),
+        pos0: pos0.to_string(),
+        pos1: pos1.to_string(),
+        chapter: chapter
+            .map(str::trim)
+            .filter(|chapter| !chapter.is_empty())
+            .map(str::to_string),
+    })
+}
+
+#[derive(Deserialize)]
+pub(crate) struct CreateAnnotationRequest {
+    text: String,
+    pos0: String,
+    pos1: String,
+    chapter: Option<String>,
+    note: Option<String>,
+    color: Option<String>,
+    drawer: Option<String>,
+}
+
+fn rolling_highlight_format(format: &str) -> bool {
+    matches!(
+        format
+            .trim()
+            .trim_start_matches('.')
+            .to_ascii_lowercase()
+            .as_str(),
+        "epub"
+            | "fb2"
+            | "fb2.zip"
+            | "mobi"
+            | "azw"
+            | "azw3"
+            | "txt"
+            | "html"
+            | "htm"
+            | "rtf"
+            | "doc"
+            | "docx"
+            | "md"
+            | "chm"
+            | "fb3"
+    )
 }
 
 // ── Write context ─────────────────────────────────────────────────────────
@@ -445,6 +566,8 @@ pub(crate) async fn update_annotation(
         ));
     }
 
+    let range = highlight_range(&body)?;
+
     let ctx = WriteContext::prepare(&state, &id, &headers).await?;
 
     let (lua_index, had_note) = state
@@ -457,6 +580,37 @@ pub(crate) async fn update_annotation(
         })?
         .ok_or_else(ApiResponseError::not_found)?;
 
+    if range.is_some() {
+        if had_note.is_none() {
+            return Err(ApiResponseError::bad_request_with_message(
+                ApiErrorCode::InvalidQuery,
+                "only highlights have a passage that can be rewritten",
+            ));
+        }
+        let stored = state
+            .library_repo
+            .get_annotations(&id, None)
+            .await
+            .map_err(|e| {
+                warn!("Failed to load annotation {}: {}", annotation_id, e);
+                ApiResponseError::internal_server_error()
+            })?
+            .into_iter()
+            .find(|annotation| annotation.id == annotation_id)
+            .ok_or_else(ApiResponseError::not_found)?;
+        if stored
+            .pos0
+            .as_deref()
+            .and_then(rolling_xpointer_fragment)
+            .is_none()
+        {
+            return Err(ApiResponseError::bad_request_with_message(
+                ApiErrorCode::InvalidQuery,
+                "highlight positions are not KOReader xpointers",
+            ));
+        }
+    }
+
     let note = body.note.into_nullable();
 
     // KOReader sets datetime_updated on color/drawer changes and on note type
@@ -466,12 +620,13 @@ pub(crate) async fn update_annotation(
         (Some(false), Some(Some(_))) | (Some(true), Some(None))
     );
 
-    let datetime_updated = if body.color.is_some() || body.drawer.is_some() || note_type_transition
-    {
-        Some(now_in_tz(state.timezone.as_ref(), "%Y-%m-%d %H:%M:%S"))
-    } else {
-        None
-    };
+    let datetime_updated =
+        if body.color.is_some() || body.drawer.is_some() || note_type_transition || range.is_some()
+        {
+            Some(now_in_tz(state.timezone.as_ref(), "%Y-%m-%d %H:%M:%S"))
+        } else {
+            None
+        };
 
     mutations::write_annotation_metadata(
         &ctx.captured,
@@ -479,6 +634,12 @@ pub(crate) async fn update_annotation(
         note.as_ref().map(|o| o.as_deref()),
         body.color.as_deref(),
         body.drawer.as_deref(),
+        range.as_ref().map(|range| mutations::AnnotationRange {
+            text: &range.text,
+            pos0: &range.pos0,
+            pos1: &range.pos1,
+            chapter: range.chapter.as_deref(),
+        }),
         datetime_updated.as_deref(),
     )
     .map_err(|e| {
@@ -486,6 +647,88 @@ pub(crate) async fn update_annotation(
             "Failed to write annotation {} for item {}: {}",
             annotation_id, id, e
         );
+        internal_metadata_error(e)
+    })?;
+
+    ctx.finish(&state).await
+}
+
+pub(crate) async fn create_annotation(
+    State(state): State<ServerState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<CreateAnnotationRequest>,
+) -> ApiResult<impl IntoResponse> {
+    let color = body.color.as_deref().unwrap_or("yellow");
+    if !VALID_COLORS.contains(&color) {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            format!("color must be one of: {}", VALID_COLORS.join(", ")),
+        ));
+    }
+    let drawer = body.drawer.as_deref().unwrap_or("lighten");
+    if !VALID_DRAWERS.contains(&drawer) {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            format!("drawer must be one of: {}", VALID_DRAWERS.join(", ")),
+        ));
+    }
+
+    let range = owned_highlight_range(&body.text, &body.pos0, &body.pos1, body.chapter.as_deref())?;
+    let note = body
+        .note
+        .as_deref()
+        .map(str::trim)
+        .filter(|note| !note.is_empty());
+
+    let item = state
+        .library_repo
+        .get_item(&id)
+        .await
+        .map_err(internal_metadata_error)?
+        .ok_or_else(ApiResponseError::not_found)?;
+    if !rolling_highlight_format(&item.format) {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "new highlights can only be created in reflowable books",
+        ));
+    }
+    let stored = state
+        .library_repo
+        .get_annotations(&id, None)
+        .await
+        .map_err(internal_metadata_error)?;
+    if stored.iter().any(|annotation| {
+        annotation.drawer.is_some()
+            && annotation
+                .pos0
+                .as_deref()
+                .and_then(rolling_xpointer_fragment)
+                .is_none()
+    }) {
+        return Err(ApiResponseError::bad_request_with_message(
+            ApiErrorCode::InvalidQuery,
+            "highlight positions are not KOReader xpointers",
+        ));
+    }
+
+    let ctx = WriteContext::prepare(&state, &id, &headers).await?;
+    let datetime = now_in_tz(state.timezone.as_ref(), "%Y-%m-%d %H:%M:%S");
+    mutations::create_highlight(
+        &ctx.captured,
+        mutations::NewHighlight {
+            text: &range.text,
+            pos0: &range.pos0,
+            pos1: &range.pos1,
+            chapter: range.chapter.as_deref(),
+            note,
+            color,
+            drawer,
+            datetime: &datetime,
+        },
+    )
+    .map_err(|e| {
+        warn!("Failed to create highlight for item {}: {}", id, e);
         internal_metadata_error(e)
     })?;
 
@@ -657,6 +900,10 @@ mod metadata_tests {
                 note: Patch::Value("edited".into()),
                 color: None,
                 drawer: None,
+                text: None,
+                pos0: None,
+                pos1: None,
+                chapter: None,
             }),
         )
         .await
@@ -712,6 +959,193 @@ mod metadata_tests {
     }
 
     #[tokio::test]
+    async fn highlight_passage_rewrite_updates_quote_and_xpointers() {
+        let (_dir, state, path, _) = fixture().await;
+        std::fs::write(
+            &path,
+            format!(
+                "return {{partial_md5_checksum='{ID}',stats={{highlights=1,notes=0}},annotations={{{{text='old quote',drawer='lighten',color='yellow',chapter='One',pos0='/body/DocFragment[1]/body/p[1]/text().0',pos1='/body/DocFragment[1]/body/p[1]/text().9'}}}}}}"
+            ),
+        )
+        .unwrap();
+        let captured = CapturedMetadata::capture(&path, SourceKind::Adjacent).unwrap();
+        refresh_capture_for_test(&state, &captured).await;
+        let annotation = state
+            .library_repo
+            .get_annotations(ID, None)
+            .await
+            .unwrap()
+            .remove(0);
+        let mut headers = HeaderMap::new();
+        headers.insert("X-Metadata-Revision", captured.revision.parse().unwrap());
+        update_annotation(
+            State(state.clone()),
+            Path((ID.into(), annotation.id)),
+            headers,
+            Json(UpdateAnnotationRequest {
+                note: Patch::Absent,
+                color: None,
+                drawer: None,
+                text: Some("new quote".into()),
+                pos0: Some("/body/DocFragment[1]/body/p[1]/text().2".into()),
+                pos1: Some("/body/DocFragment[1]/body/p[2]/text().4".into()),
+                chapter: Some("Two".into()),
+            }),
+        )
+        .await
+        .unwrap();
+        let parsed = crate::source::koreader::LuaParser::new()
+            .parse(&path)
+            .unwrap();
+        assert_eq!(parsed.annotations[0].text.as_deref(), Some("new quote"));
+        assert_eq!(
+            parsed.annotations[0].pos0.as_deref(),
+            Some("/body/DocFragment[1]/body/p[1]/text().2")
+        );
+        assert_eq!(
+            parsed.annotations[0].pos1.as_deref(),
+            Some("/body/DocFragment[1]/body/p[2]/text().4")
+        );
+        assert_eq!(parsed.annotations[0].chapter.as_deref(), Some("Two"));
+        assert_eq!(parsed.annotations[0].color.as_deref(), Some("yellow"));
+    }
+
+    #[tokio::test]
+    async fn highlight_create_appends_koreader_fields() {
+        let (_dir, state, path, headers) = fixture().await;
+        create_annotation(
+            State(state.clone()),
+            Path(ID.into()),
+            headers,
+            Json(CreateAnnotationRequest {
+                text: "new highlight".into(),
+                pos0: "/body/DocFragment[1]/body/p[1]/text().0".into(),
+                pos1: "/body/DocFragment[1]/body/p[1]/text().13".into(),
+                chapter: Some("One".into()),
+                note: Some("remember this".into()),
+                color: None,
+                drawer: None,
+            }),
+        )
+        .await
+        .unwrap();
+        let parsed = crate::source::koreader::LuaParser::new()
+            .parse(&path)
+            .unwrap();
+        assert_eq!(parsed.annotations.len(), 1);
+        assert_eq!(parsed.annotations[0].text.as_deref(), Some("new highlight"));
+        assert_eq!(
+            parsed.annotations[0].pos0.as_deref(),
+            Some("/body/DocFragment[1]/body/p[1]/text().0")
+        );
+        assert_eq!(
+            parsed.annotations[0].pos1.as_deref(),
+            Some("/body/DocFragment[1]/body/p[1]/text().13")
+        );
+        assert_eq!(parsed.annotations[0].chapter.as_deref(), Some("One"));
+        assert_eq!(parsed.annotations[0].note.as_deref(), Some("remember this"));
+        assert_eq!(parsed.annotations[0].color.as_deref(), Some("yellow"));
+        assert_eq!(parsed.annotations[0].drawer.as_deref(), Some("lighten"));
+        assert!(parsed.annotations[0].datetime.is_some());
+        let lua = mlua::Lua::new();
+        let root: mlua::Table = lua.load(std::fs::read(&path).unwrap()).eval().unwrap();
+        let annotation: mlua::Table = root
+            .get::<mlua::Table>("annotations")
+            .unwrap()
+            .get(1)
+            .unwrap();
+        assert_eq!(
+            annotation.get::<String>("page").unwrap(),
+            "/body/DocFragment[1]/body/p[1]/text().0"
+        );
+        assert_eq!(
+            root.get::<mlua::Table>("stats")
+                .unwrap()
+                .get::<i64>("notes")
+                .unwrap(),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn highlight_create_leaves_paged_geometry_untouched() {
+        let (dir, state, path, _) = fixture().await;
+        std::fs::remove_file(dir.path().join("Book.fb2")).unwrap();
+        sqlx::query("UPDATE library_items SET document_state = 'never' WHERE id = ?")
+            .bind(ID)
+            .execute(state.library_repo.pool())
+            .await
+            .unwrap();
+        std::fs::write(&path, format!("return {{partial_md5_checksum='{ID}',doc_props={{title='Paged'}},unknown={{keep=true}},annotations={{{{text='quote',drawer='lighten',page=4,pos0={{page=4,x=0.25}},pos1={{page=5,x=0.75}},pboxes={{{{1,2,3,4}}}}}}}}}}" )).unwrap();
+        let captured = CapturedMetadata::capture(&path, SourceKind::Adjacent).unwrap();
+        refresh_capture_for_test(&state, &captured).await;
+        let mut headers = HeaderMap::new();
+        headers.insert("X-Metadata-Revision", captured.revision.parse().unwrap());
+        let before = std::fs::read(&path).unwrap();
+        let error = create_annotation(
+            State(state.clone()),
+            Path(ID.into()),
+            headers,
+            Json(CreateAnnotationRequest {
+                text: "moved".into(),
+                pos0: "/body/DocFragment[1]/body/p[1]/text().0".into(),
+                pos1: "/body/DocFragment[1]/body/p[1]/text().5".into(),
+                chapter: None,
+                note: None,
+                color: None,
+                drawer: None,
+            }),
+        )
+        .await
+        .err()
+        .unwrap();
+        assert_eq!(error.into_response().status(), StatusCode::BAD_REQUEST);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[tokio::test]
+    async fn highlight_passage_rewrite_leaves_paged_geometry_untouched() {
+        let (dir, state, path, _) = fixture().await;
+        std::fs::remove_file(dir.path().join("Book.fb2")).unwrap();
+        sqlx::query("UPDATE library_items SET document_state = 'never' WHERE id = ?")
+            .bind(ID)
+            .execute(state.library_repo.pool())
+            .await
+            .unwrap();
+        std::fs::write(&path, format!("return {{partial_md5_checksum='{ID}',doc_props={{title='Paged'}},unknown={{keep=true}},annotations={{{{text='quote',drawer='lighten',page=4,pos0={{page=4,x=0.25}},pos1={{page=5,x=0.75}},pboxes={{{{1,2,3,4}}}}}}}}}}" )).unwrap();
+        let captured = CapturedMetadata::capture(&path, SourceKind::Adjacent).unwrap();
+        refresh_capture_for_test(&state, &captured).await;
+        let annotation = state
+            .library_repo
+            .get_annotations(ID, None)
+            .await
+            .unwrap()
+            .remove(0);
+        let mut headers = HeaderMap::new();
+        headers.insert("X-Metadata-Revision", captured.revision.parse().unwrap());
+        let before = std::fs::read(&path).unwrap();
+        let error = update_annotation(
+            State(state.clone()),
+            Path((ID.into(), annotation.id)),
+            headers,
+            Json(UpdateAnnotationRequest {
+                note: Patch::Absent,
+                color: None,
+                drawer: None,
+                text: Some("moved".into()),
+                pos0: Some("/body/DocFragment[1]/body/p[1]/text().0".into()),
+                pos1: Some("/body/DocFragment[1]/body/p[1]/text().5".into()),
+                chapter: None,
+            }),
+        )
+        .await
+        .err()
+        .unwrap();
+        assert_eq!(error.into_response().status(), StatusCode::BAD_REQUEST);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[tokio::test]
     async fn annotation_edits_refresh_cache_and_stale_deletes_leave_files_untouched() {
         let (_dir, state, path, _) = fixture().await;
         std::fs::write(&path, format!("return {{partial_md5_checksum='{ID}',summary={{rating=2}},stats={{highlights=1,notes=0}},annotations={{{{text='quote',drawer='lighten',color='yellow',pageno=1}}}}}}" )).unwrap();
@@ -743,6 +1177,10 @@ mod metadata_tests {
                 note: Patch::Value("new note".into()),
                 color: None,
                 drawer: None,
+                text: None,
+                pos0: None,
+                pos1: None,
+                chapter: None,
             }),
         )
         .await

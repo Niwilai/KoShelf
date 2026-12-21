@@ -13,17 +13,27 @@ describe('metadata write revisions', () => {
             .mockResolvedValue(new Response(null, { status: 204 }));
         const client = new HttpApiClient();
         await client.updateItem('book', { rating: 4 }, 'revision-a');
+        await client.createAnnotation(
+            'book',
+            {
+                text: 'quote',
+                pos0: '/body/DocFragment[1]/body/p/text().0',
+                pos1: '/body/DocFragment[1]/body/p/text().5',
+            },
+            'revision-b',
+        );
         await client.updateAnnotation(
             'book',
             'note',
             { note: 'edited' },
-            'revision-b',
+            'revision-c',
         );
-        await client.deleteAnnotation('book', 'note', 'revision-c');
+        await client.deleteAnnotation('book', 'note', 'revision-d');
         for (const [index, revision] of [
             'revision-a',
             'revision-b',
             'revision-c',
+            'revision-d',
         ].entries()) {
             expect(fetchMock.mock.calls[index]?.[1]?.headers).toMatchObject({
                 'X-Metadata-Revision': revision,

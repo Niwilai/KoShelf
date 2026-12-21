@@ -6,6 +6,7 @@ export type {
     ApiClient,
     CompletionsParams,
     ScopeValue,
+    CreateAnnotationPayload,
     UpdateAnnotationPayload,
     UpdateItemPayload,
 } from './api-client';

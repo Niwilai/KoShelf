@@ -30,7 +30,9 @@ export type FoliateAnnotationResult =
 export type FoliateView = HTMLElement &
     ReaderTargetingView & {
         isFixedLayout?: boolean;
-        renderer?: FoliateRenderer;
+        renderer?: FoliateRenderer & {
+            getContents?: () => Array<{ doc: Document; index: number }>;
+        };
         lastLocation?: { cfi?: string; range?: Range };
         open: (book: File | Blob | string) => Promise<void>;
         init: (opts: {
