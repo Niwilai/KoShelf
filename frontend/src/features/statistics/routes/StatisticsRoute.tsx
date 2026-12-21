@@ -258,7 +258,8 @@ export function StatisticsRoute() {
                 }
             />
 
-            <PageContent className="space-y-6 md:space-y-8">
+            <PageContent>
+                <div className="mx-auto w-full max-w-7xl space-y-6 md:space-y-8">
                     <QueryStateLayout
                         isError={statsIndexQuery.isError}
                         error={statsIndexQuery.error}
@@ -343,6 +344,7 @@ export function StatisticsRoute() {
                             )
                         }
                     />
+                </div>
             </PageContent>
         </>
     );
