@@ -8,9 +8,17 @@ export function CollectionGroupHeading({
     description,
 }: CollectionGroupHeadingProps) {
     return (
-        <div>
-            <h2 className="text-xl font-semibold">{title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        </div>
+        <header className="max-w-2xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                {title}
+            </h2>
+            <div
+                aria-hidden="true"
+                className="mt-3 h-1 w-10 rounded-full bg-primary"
+            />
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                {description}
+            </p>
+        </header>
     );
 }

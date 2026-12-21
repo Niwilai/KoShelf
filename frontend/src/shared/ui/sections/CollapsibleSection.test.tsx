@@ -31,6 +31,11 @@ it('toggles from anywhere on the header row except its controls', async () => {
 
     const header = container.querySelector('[data-section-toggle-button]');
     expect(header?.className).toContain('inset-0');
+    expect(header?.parentElement?.className).not.toContain('bg-card');
+    expect(header?.parentElement?.querySelector('.h-px')).toBeTruthy();
+    expect(header?.nextElementSibling?.className).toContain(
+        'pointer-events-none',
+    );
     expect(header?.getAttribute('aria-expanded')).toBe('true');
     expect(container.querySelector('h2')?.textContent).toBe('Reading');
     await act(async () => {

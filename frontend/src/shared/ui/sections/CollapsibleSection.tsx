@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
 
 import { translation } from '../../i18n';
-import { buttonVariants } from '../button/button-variants';
 
 type CollapsibleSectionProps = {
     sectionKey: string;
@@ -39,17 +38,17 @@ export function CollapsibleSection({
             data-name={sectionKey}
             data-default-visible={defaultVisible ? 'true' : 'false'}
         >
-            <div className="relative mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 shadow-xs md:mb-6">
+            <div className="group relative mb-4 md:mb-6">
                 <button
                     type="button"
-                    className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                    className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
                     aria-expanded={visible}
                     aria-label={`${title}. ${action}`}
                     data-section-toggle-button
                     onClick={onToggle}
                 />
-                <div className="pointer-events-none relative z-10 flex min-w-0 items-center gap-3">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <div className="pointer-events-none relative z-10 flex items-center gap-3 py-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                         <h2
                             id={`${sectionKey}-heading`}
                             className="text-base font-semibold text-foreground md:text-lg"
@@ -57,31 +56,29 @@ export function CollapsibleSection({
                             {title}
                         </h2>
                         {titleBadge}
+                        <span
+                            aria-hidden="true"
+                            className="h-px min-w-4 flex-1 bg-border transition-colors group-hover:bg-foreground/30"
+                        />
                     </div>
-                </div>
-                <div
-                    className={`pointer-events-none relative z-10 flex shrink-0 items-center ${controlsClassName}`}
-                >
-                    {controls && (
-                        <div
-                            className={`pointer-events-auto flex items-center ${controlsClassName}`}
-                        >
-                            {controls}
-                        </div>
-                    )}
-                    <span
-                        aria-hidden="true"
-                        className={buttonVariants({
-                            variant: 'neutral',
-                            size: 'xs',
-                            className: `text-2xs! [&>svg]:transition-transform [&>svg]:duration-200 ${visible ? '' : '[&>svg]:-rotate-90'}`,
-                        })}
+                    <div
+                        className={`pointer-events-none flex shrink-0 items-center ${controlsClassName}`}
                     >
-                        <span className="hidden text-2xs sm:inline">
-                            {action}
+                        {controls && (
+                            <div
+                                className={`pointer-events-auto flex items-center ${controlsClassName}`}
+                            >
+                                {controls}
+                            </div>
+                        )}
+                        <span
+                            aria-hidden="true"
+                            className={`inline-flex items-center gap-1 text-2xs font-medium text-muted-foreground transition-colors group-hover:text-foreground ${visible ? '' : '[&>svg]:-rotate-90'}`}
+                        >
+                            <span className="hidden sm:inline">{action}</span>
+                            <LuChevronDown className="h-3 w-3 shrink-0 transition-transform duration-200" />
                         </span>
-                        <LuChevronDown className="h-3 w-3 shrink-0" />
-                    </span>
+                    </div>
                 </div>
             </div>
 
