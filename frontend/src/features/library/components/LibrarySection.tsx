@@ -54,7 +54,7 @@ export function LibrarySection({
             visible={visible}
             onToggle={onToggle}
         >
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-4 md:gap-6 mb-6 md:mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-9 gap-4 md:gap-6 mb-6 md:mb-8">
                 {items.map((item) => (
                     <LibraryCard
                         key={item.id}

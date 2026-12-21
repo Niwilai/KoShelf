@@ -80,7 +80,7 @@ function StatusCard({
 }) {
     return (
         <div
-            className={`@container ${bgClass} dark:bg-dark-850/50 border ${borderClass} dark:border-dark-700/70 rounded-lg p-4 mx-auto max-w-[280px] md:max-w-xs`}
+            className={`@container ${bgClass} dark:bg-dark-850/50 border ${borderClass} dark:border-dark-700/70 rounded-lg p-4 mx-auto max-w-[240px] md:max-w-[272px]`}
         >
             <div className="flex flex-col @[180px]:flex-row items-center justify-center gap-3">
                 <div
@@ -197,7 +197,7 @@ export function LibraryOverviewSection({
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 md:gap-8">
                     <div className="lg:col-span-1 space-y-4 md:space-y-6 mb-4 md:mb-0">
                         <div className="space-y-4">
-                            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg dark:shadow-none mx-auto max-w-[280px] md:max-w-xs mb-4 relative">
+                            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-lg dark:shadow-none mx-auto max-w-[240px] md:max-w-[272px] mb-4 relative">
                                 {!coverFailed ? (
                                     <img
                                         src={item.cover_url}
