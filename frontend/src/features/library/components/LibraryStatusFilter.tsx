@@ -81,7 +81,7 @@ export function LibraryStatusFilter({
                 aria-label={ariaLabel}
                 title={ariaLabel}
                 onClick={() => setOpen((current) => !current)}
-                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} text-foreground sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-6`}
+                className={`${DROPDOWN_TRIGGER_BASE_CLASSNAME} h-10! text-foreground sm:gap-2 sm:justify-start w-10 sm:w-auto sm:px-4 sm:pl-6`}
             >
                 <LuFilter
                     className={`sm:hidden w-5 h-5 ${active ? 'text-primary-500' : 'text-gray-600 dark:text-gray-300'}`}

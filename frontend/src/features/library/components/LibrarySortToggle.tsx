@@ -28,6 +28,7 @@ export function LibrarySortToggle({ value, onToggle }: LibrarySortToggleProps) {
             icon={Icon}
             label={translation.get(SORT_LABEL_KEYS[value])}
             aria-label={translation.get(SORT_LABEL_KEYS[value])}
+            className="h-10!"
             onClick={onToggle}
         />
     );

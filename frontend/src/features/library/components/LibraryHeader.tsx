@@ -71,7 +71,7 @@ export function LibraryHeader({
                             value={searchTerm}
                             placeholder={translation.get('search-placeholder')}
                             aria-label={translation.get('search.aria-label')}
-                            className="w-full bg-muted/50 border border-input rounded-lg px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary-500/50 shadow-xs text-sm backdrop-blur-xs"
+                            className="h-10 w-full rounded-lg border border-input bg-muted/50 px-4 text-sm text-foreground shadow-xs backdrop-blur-xs placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary-500/50"
                             onChange={(event) =>
                                 onSearchTermChange(event.target.value)
                             }
@@ -93,7 +93,7 @@ export function LibraryHeader({
                             value={searchTerm}
                             placeholder={translation.get('search-placeholder')}
                             aria-label={translation.get('search.aria-label')}
-                            className="bg-muted/50 border border-input rounded-lg px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500/50 transition-all duration-200 shadow-xs w-40 sm:w-48 md:w-64 text-sm md:text-base backdrop-blur-xs"
+                            className="h-10 w-40 rounded-lg border border-input bg-muted/50 px-4 text-sm text-foreground shadow-xs backdrop-blur-xs transition-all duration-200 placeholder:text-muted-foreground focus:border-primary-500/50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/50 sm:w-48 md:w-64 md:text-base"
                             onChange={(event) =>
                                 onSearchTermChange(event.target.value)
                             }
@@ -125,10 +125,6 @@ export function LibraryHeader({
                     <div
                         className={`${mobileSearchOpen ? 'hidden sm:flex' : 'flex'} items-center gap-2`}
                     >
-                        <LibrarySortToggle
-                            value={sortOrder}
-                            onToggle={onSortToggle}
-                        />
                         <LibraryStatusFilter
                             value={filterValue}
                             options={filterOptions}
@@ -136,6 +132,10 @@ export function LibraryHeader({
                             archiveEnabled={archiveEnabled}
                             availability={availability}
                             onAvailabilityChange={onAvailabilityChange}
+                        />
+                        <LibrarySortToggle
+                            value={sortOrder}
+                            onToggle={onSortToggle}
                         />
                     </div>
                 </div>
