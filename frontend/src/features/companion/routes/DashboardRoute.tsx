@@ -121,33 +121,7 @@ export function DashboardRoute() {
                                         />
                                     </Link>
                                 </div>
-                                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
-                                    <section
-                                        aria-labelledby="dashboard-read-today-tile"
-                                        className="flex h-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-card px-6 py-5 shadow-sm"
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-200">
-                                                <LuClock3
-                                                    className="w-5 h-5"
-                                                    aria-hidden="true"
-                                                />
-                                            </span>
-                                            <h3
-                                                id="dashboard-read-today-tile"
-                                                className="text-sm font-semibold"
-                                            >
-                                                {translation.get(
-                                                    'dashboard-read-today-label',
-                                                )}
-                                            </h3>
-                                        </div>
-                                        <p className="text-3xl font-semibold tracking-tight tabular-nums">
-                                            {formatReadToday(todaySeconds)}
-                                        </p>
-                                    </section>
-                                    <YearlyGoal day={data.day} />
-                                </div>
+                                <YearlyGoal day={data.day} />
                                 <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                                     <YourWeekCard data={data} />
                                     <TimeToReadCard
@@ -159,30 +133,64 @@ export function DashboardRoute() {
                                         aria-labelledby="dashboard-streak-heading"
                                         className="h-full rounded-2xl bg-linear-to-br from-slate-900 to-sky-950 text-white p-6 md:p-8 shadow-sm"
                                     >
-                                        <div className="flex items-center gap-2 text-sky-200">
-                                            <LuFlame
-                                                className="w-5 h-5"
-                                                aria-hidden="true"
-                                            />
-                                            <h3
-                                                id="dashboard-streak-heading"
-                                                className="font-medium"
+                                        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2 text-sky-200">
+                                                    <LuFlame
+                                                        className="w-5 h-5"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <h3
+                                                        id="dashboard-streak-heading"
+                                                        className="font-medium"
+                                                    >
+                                                        {translation.get(
+                                                            'reading-streak',
+                                                        )}
+                                                    </h3>
+                                                </div>
+                                                <div className="mt-5 flex items-baseline gap-3">
+                                                    <span className="text-7xl font-semibold tracking-tighter tabular-nums">
+                                                        {
+                                                            data.streaks.current
+                                                                .days
+                                                        }
+                                                    </span>
+                                                    <span className="text-lg text-sky-100">
+                                                        {translation.get(
+                                                            'days_label',
+                                                            data.streaks.current
+                                                                .days,
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <section
+                                                aria-labelledby="dashboard-read-today-tile"
+                                                className="flex min-w-0 items-center gap-3"
                                             >
-                                                {translation.get(
-                                                    'reading-streak',
-                                                )}
-                                            </h3>
-                                        </div>
-                                        <div className="mt-5 flex items-baseline gap-3">
-                                            <span className="text-7xl font-semibold tracking-tighter tabular-nums">
-                                                {data.streaks.current.days}
-                                            </span>
-                                            <span className="text-lg text-sky-100">
-                                                {translation.get(
-                                                    'days_label',
-                                                    data.streaks.current.days,
-                                                )}
-                                            </span>
+                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sky-200">
+                                                    <LuClock3
+                                                        className="w-5 h-5"
+                                                        aria-hidden="true"
+                                                    />
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <h3
+                                                        id="dashboard-read-today-tile"
+                                                        className="text-sm font-medium text-sky-200"
+                                                    >
+                                                        {translation.get(
+                                                            'dashboard-read-today-label',
+                                                        )}
+                                                    </h3>
+                                                    <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                                                        {formatReadToday(
+                                                            todaySeconds,
+                                                        )}
+                                                    </p>
+                                                </div>
+                                            </section>
                                         </div>
                                         <p className="mt-3 text-sm text-sky-100/90">
                                             {translation.get(

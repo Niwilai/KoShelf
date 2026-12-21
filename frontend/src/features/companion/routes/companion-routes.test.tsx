@@ -328,9 +328,12 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
     expect(container.textContent).toContain('Today’s saved passage');
     expect(container.textContent).toContain('An author');
     expect(container.textContent).toContain('dashboard-keep-streak');
-    expect(container.textContent).toContain('dashboard-read-today-label');
+    const streak = container.querySelector(
+        '[aria-labelledby="dashboard-streak-heading"]',
+    );
+    expect(streak?.textContent).toContain('dashboard-read-today-label');
     expect(
-        container.querySelector('[aria-labelledby="dashboard-read-today-tile"]')
+        streak?.querySelector('[aria-labelledby="dashboard-read-today-tile"]')
             ?.textContent,
     ).toContain('0 units.m');
     expect(container.querySelector('a[href="/books/book"]')).not.toBeNull();
