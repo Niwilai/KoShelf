@@ -11,7 +11,9 @@ const container = document.createElement('div');
 const root = createRoot(container);
 const button = (label: string) => {
     const found = Array.from(container.querySelectorAll('button')).find(
-        (element) => element.textContent === label,
+        (element) =>
+            element.textContent === label ||
+            element.getAttribute('aria-label') === label,
     );
     expect(found, label).toBeDefined();
     return found!;

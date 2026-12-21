@@ -6,6 +6,8 @@ import {
     LuFileText,
     LuHash,
     LuNotebookPen,
+    LuPencil,
+    LuTextSelect,
 } from 'react-icons/lu';
 
 import { translation } from '../../../shared/i18n';
@@ -234,13 +236,18 @@ export function NotesAnnotationCard({
             )}
 
             {canWrite && onSaveNote && (
-                <div className="flex flex-wrap justify-end gap-2 px-5 pb-4">
-                    {isHighlight && passageHref && (
+                <div className="flex flex-wrap justify-end gap-1 px-4 pb-3">
+                    {!editingNote && isHighlight && passageHref && (
                         <Link
                             to={passageHref}
-                            className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-muted-foreground hover:text-primary-600"
+                            title={translation.get('change-passage')}
+                            aria-label={translation.get('change-passage')}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                         >
-                            {translation.get('change-passage')}
+                            <LuTextSelect
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                            />
                         </Link>
                     )}
                     {editingNote ? (
@@ -274,16 +281,19 @@ export function NotesAnnotationCard({
                     ) : (
                         <Button
                             variant="ghost"
-                            size="xs"
+                            icon={hasNote ? LuPencil : LuNotebookPen}
+                            aria-label={translation.get(
+                                hasNote ? 'edit-note' : 'add-note',
+                            )}
+                            title={translation.get(
+                                hasNote ? 'edit-note' : 'add-note',
+                            )}
                             onClick={() => {
                                 setDraftNote(annotation.note ?? '');
                                 setEditingNote(true);
                             }}
-                        >
-                            {translation.get(
-                                hasNote ? 'edit-note' : 'add-note',
-                            )}
-                        </Button>
+                            className="h-8 w-8 text-muted-foreground"
+                        />
                     )}
                 </div>
             )}

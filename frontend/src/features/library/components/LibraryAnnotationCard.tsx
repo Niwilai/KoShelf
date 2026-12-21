@@ -13,6 +13,7 @@ import {
     LuHash,
     LuNotebookPen,
     LuPencil,
+    LuTextSelect,
     LuTrash2,
 } from 'react-icons/lu';
 import type { IconType } from 'react-icons';
@@ -643,16 +644,20 @@ export function LibraryAnnotationCard({
                         {isHighlight && passageEditHref && (
                             <Link
                                 to={passageEditHref}
-                                className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-muted-foreground hover:text-primary-600"
+                                aria-label={translation.get('change-passage')}
+                                title={translation.get('change-passage')}
+                                className={`${toolbarButtonClass} inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground`}
                             >
-                                {translation.get('change-passage')}
+                                <LuTextSelect
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
                             </Link>
                         )}
 
                         {onSaveNote && (
                             <Button
                                 variant="ghost"
-                                size="xs"
                                 icon={LuPencil}
                                 aria-label={noteButtonLabel}
                                 title={noteButtonLabel}
@@ -664,11 +669,7 @@ export function LibraryAnnotationCard({
                                     setEditingNote(!editingNote);
                                 }}
                                 className={toolbarButtonClass}
-                            >
-                                <span className="hidden sm:inline">
-                                    {noteButtonLabel}
-                                </span>
-                            </Button>
+                            />
                         )}
                     </div>
                 </AnimatedToolbar>
