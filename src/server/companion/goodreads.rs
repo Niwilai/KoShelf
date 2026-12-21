@@ -414,15 +414,46 @@ fn title_score(item: &AutoItem, book: &BookRef) -> Option<i64> {
 /// Same title, or the same title plus a subtitle. A shared word is not enough:
 /// "Forgiveness" is not "All the Forgivenesses".
 fn titles_match(book_title: &str, item_title: &str) -> bool {
-    let book_title = book_title.trim();
-    let item_title = item_title.trim();
+    let book_title = comparable_title(book_title);
+    let item_title = comparable_title(item_title);
     if book_title.is_empty() || item_title.is_empty() {
         return false;
     }
-    if book_title.eq_ignore_ascii_case(item_title) {
+    if book_title.eq_ignore_ascii_case(&item_title) {
         return true;
     }
-    title_extends(item_title, book_title) || title_extends(book_title, item_title)
+    if title_extends(&item_title, &book_title) || title_extends(&book_title, &item_title) {
+        return true;
+    }
+    // The shelf title can sit inside a longer Goodreads title, as with
+    // "Psalm 23" and "A Shepherd Looks at Psalm 23". A single word is not a
+    // phrase, so "Forgiveness" still does not match "All the Forgivenesses".
+    title_contains_phrase(&item_title, &book_title)
+}
+
+fn comparable_title(title: &str) -> String {
+    title
+        .trim()
+        .trim_start_matches(['.', '…'])
+        .trim_start()
+        .to_string()
+}
+
+fn title_tokens(title: &str) -> Vec<String> {
+    title
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(|token| token.to_lowercase())
+        .collect()
+}
+
+fn title_contains_phrase(longer: &str, shorter: &str) -> bool {
+    let needle = title_tokens(shorter);
+    let haystack = title_tokens(longer);
+    if needle.len() < 2 || haystack.len() < needle.len() {
+        return false;
+    }
+    haystack.windows(needle.len()).any(|window| window == needle.as_slice())
 }
 
 fn title_extends(longer: &str, shorter: &str) -> bool {
@@ -757,6 +788,39 @@ mod tests {
         assert_eq!(chosen.rating, 4.1);
         assert_eq!(chosen.rating_count, 1200);
         assert_eq!(chosen.url, "https://www.goodreads.com/book/show/3");
+    }
+
+    #[test]
+    fn an_ellipsis_and_a_subtitle_still_match_frankl() {
+        let items = parse_autocomplete(
+            r#"[{"bookId":"618108","bookTitleBare":"...trotzdem Ja zum Leben sagen: Ein Psychologe erlebt das Konzentrationslager","author":"Viktor E. Frankl","avgRating":4.36,"ratingsCount":960163}]"#,
+        );
+        let chosen = choose_autocomplete(
+            &items,
+            &book("... trotzdem Ja zum Leben sagen", &["Viktor E. Frankl"], &[]),
+            false,
+        )
+        .expect("Frankl");
+        assert_eq!(chosen.book_id, "618108");
+        assert_eq!(chosen.rating, 4.36);
+    }
+
+    #[test]
+    fn a_short_title_can_sit_inside_the_goodreads_title() {
+        let items = parse_autocomplete(
+            r#"[
+                {"bookId":"1","bookTitleBare":"The Lord of Psalm 23","author":"David Gibson","avgRating":4.72,"ratingsCount":3533},
+                {"bookId":"122981","bookTitleBare":"A Shepherd Looks at Psalm 23","author":"W. Phillip Keller","avgRating":4.53,"ratingsCount":18432}
+            ]"#,
+        );
+        let chosen = choose_autocomplete(
+            &items,
+            &book("Psalm 23", &["Keller, W. Phillip"], &[]),
+            false,
+        )
+        .expect("Keller");
+        assert_eq!(chosen.book_id, "122981");
+        assert_eq!(chosen.rating, 4.53);
     }
 
     #[test]
