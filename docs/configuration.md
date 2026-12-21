@@ -381,8 +381,8 @@ heatmap. Sessions crossing hours or reading days are split at the boundaries;
 future time and zero-duration events are excluded. Hours use the configured local
 clock, while weekdays follow `--day-start-time`. For example, with a 04:00 start,
 Tuesday at 02:00 belongs to Monday's reading day, in the 02:00 column. Repeated
-daylight-saving hours combine into the same cell. Hover, tap, or use arrow keys
-after focusing a cell to inspect its total.
+daylight-saving hours combine into the same cell. Hover or tap a cell to inspect
+its total.
 
 Reading taste ranks authors, genres, languages, or series by recorded reading
 time. Multiple authors and genre tags share a book's time equally, so every

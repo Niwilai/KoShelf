@@ -204,9 +204,11 @@ export function YearlyStatsSection({
                             >
                                 <DistributionBarChart
                                     items={monthlyBarItems}
-                                    columns={12}
                                     heightClassName="h-56 sm:h-64 lg:h-72"
-                                    barClassName="from-indigo-600 to-violet-500 shadow-[0_-2px_16px_rgba(99,102,241,0.35)]"
+                                    tone="yearly"
+                                    ariaLabel={translation.get(
+                                        'yearly-statistics',
+                                    )}
                                 />
                             </div>
                         </div>

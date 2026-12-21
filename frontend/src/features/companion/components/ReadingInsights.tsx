@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LuClock3, LuChartNoAxesCombined } from 'react-icons/lu';
 import {
@@ -13,6 +13,9 @@ import { formatPlainDate } from '../../../shared/lib/intl/formatDate';
 import { formatLanguageDisplayName } from '../../library/lib/library-detail-formatters';
 import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
 import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
+import { useChartTheme } from '../../../shared/ui/charts/chart-theme';
+import { EChart } from '../../../shared/ui/charts/EChart';
+import { readingHoursOption, tasteBarOption } from '../lib/insights-charts';
 
 const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const dimensions: TasteDimension[] = [
@@ -33,14 +36,6 @@ const rangeLabels: Record<InsightsRange, string> = {
     '365': 'insights-range-365',
     all: 'insights-range-all',
 };
-const colors = [
-    'bg-muted',
-    'bg-sky-100 dark:bg-sky-950',
-    'bg-sky-300 dark:bg-sky-800',
-    'bg-sky-500 dark:bg-sky-600',
-    'bg-sky-700 dark:bg-sky-400',
-];
-
 function duration(seconds: number): string {
     if (seconds > 0 && seconds < 60)
         return translation.get('insights-under-minute');
@@ -51,13 +46,24 @@ function duration(seconds: number): string {
 }
 
 function ReadingHours({ data }: { data: ReadingInsightsData }) {
-    const [active, setActive] = useState(0);
-    const maximum = Math.max(0, ...data.hours.flat());
+    const theme = useChartTheme();
+    const [active, setActive] = useState(20);
     const cellLabel = (index: number) => {
         const day = Math.floor(index / 24);
         const hour = index % 24;
         return `${translation.get(`weekday.${weekdays[day]}`)} · ${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00 · ${duration(data.hours[day]?.[hour] ?? 0)}`;
     };
+    const option = useMemo(
+        () =>
+            readingHoursOption(
+                data.hours,
+                weekdays.map((day) => translation.get(`weekday.${day}`)),
+                theme,
+                (day, hour, seconds) =>
+                    `${translation.get(`weekday.${weekdays[day]}`)} · ${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00 · ${duration(seconds)}`,
+            ),
+        [data.hours, theme],
+    );
     return (
         <section
             aria-labelledby="reading-hours-heading"
@@ -74,119 +80,34 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
                 {translation.get('insights-hours-description')}
             </p>
             <div className="relative mt-5 overflow-x-auto pb-2">
-                <table className="w-full min-w-[440px] table-fixed border-separate border-spacing-1 text-xs">
-                    <caption className="sr-only">
-                        {translation.get('insights-hours')} —{' '}
-                        {translation.get('insights-keyboard')}
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th className="w-9">
-                                <span className="sr-only">
-                                    {translation.get('insights-weekday')}
-                                </span>
-                            </th>
-                            {Array.from({ length: 24 }, (_, hour) => (
-                                <th
-                                    scope="col"
-                                    key={hour}
-                                    className="pb-2 font-normal text-muted-foreground"
-                                >
-                                    <span className={hour % 3 ? 'sr-only' : ''}>
-                                        {String(hour).padStart(2, '0')}
-                                    </span>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {data.hours.map((hours, day) => (
-                            <tr key={day}>
-                                <th
-                                    scope="row"
-                                    className="text-left font-medium text-muted-foreground"
-                                >
-                                    {translation.get(
-                                        `weekday.${weekdays[day]}`,
-                                    )}
-                                </th>
-                                {hours.map((seconds, hour) => {
-                                    const index = day * 24 + hour;
-                                    const level =
-                                        seconds === 0
-                                            ? 0
-                                            : Math.max(
-                                                  1,
-                                                  Math.ceil(
-                                                      (seconds / maximum) * 4,
-                                                  ),
-                                              );
-                                    return (
-                                        <td key={hour} className="p-0">
-                                            <button
-                                                type="button"
-                                                data-cell={index}
-                                                tabIndex={
-                                                    active === index ? 0 : -1
-                                                }
-                                                className={`block h-6 w-full rounded-sm ${colors[level]} hover:ring-2 hover:ring-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500`}
-                                                title={cellLabel(index)}
-                                                aria-label={cellLabel(index)}
-                                                onFocus={() => setActive(index)}
-                                                onClick={() => setActive(index)}
-                                                onMouseEnter={() =>
-                                                    setActive(index)
-                                                }
-                                                onKeyDown={(event) => {
-                                                    const delta = {
-                                                        ArrowLeft: -1,
-                                                        ArrowRight: 1,
-                                                        ArrowUp: -24,
-                                                        ArrowDown: 24,
-                                                    }[event.key];
-                                                    if (delta === undefined)
-                                                        return;
-                                                    event.preventDefault();
-                                                    const next = Math.max(
-                                                        0,
-                                                        Math.min(
-                                                            167,
-                                                            index + delta,
-                                                        ),
-                                                    );
-                                                    event.currentTarget
-                                                        .closest('table')
-                                                        ?.querySelector<HTMLButtonElement>(
-                                                            `[data-cell="${next}"]`,
-                                                        )
-                                                        ?.focus();
-                                                }}
-                                            />
-                                        </td>
-                                    );
-                                })}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <EChart
+                    option={option}
+                    ariaLabel={translation.get('insights-hours')}
+                    className="h-64 w-full min-w-[440px]"
+                    onEvents={{
+                        mouseover: (params) => {
+                            const cell = (
+                                params as { data?: [number, number, number] }
+                            ).data;
+                            if (cell) {
+                                setActive(cell[1] * 24 + cell[0]);
+                            }
+                        },
+                    }}
+                />
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
                 <p aria-live="polite" aria-atomic="true">
                     {cellLabel(active)}
                 </p>
-                <div className="flex items-center gap-1" aria-hidden="true">
-                    <span className="mr-1">
-                        {translation.get('insights-less')}
-                    </span>
-                    {colors.map((color) => (
-                        <span
-                            key={color}
-                            className={`h-3 w-3 rounded-sm ${color}`}
-                        />
-                    ))}
-                    <span className="ml-1">
-                        {translation.get('insights-more')}
-                    </span>
+                <div className="flex items-center gap-1.5 font-medium">
+                    <span>{translation.get('less')}</span>
+                    <span className="h-2.5 w-2.5 rounded-xs bg-muted" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-200 dark:bg-sky-950" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-400 dark:bg-sky-700" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-700 dark:bg-sky-300" />
+                    <span>{translation.get('more')}</span>
                 </div>
             </div>
             <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
@@ -201,29 +122,49 @@ function ReadingHours({ data }: { data: ReadingInsightsData }) {
 
 function ReadingTaste({ data }: { data: ReadingInsightsData }) {
     const [dimension, setDimension] = useState<TasteDimension>('authors');
-    const buckets = data[dimension];
-    const visible = buckets.slice(0, 7).map((bucket) => ({
-        ...bucket,
-        display:
-            bucket.label === null
-                ? translation.get(
-                      dimension === 'series'
-                          ? 'insights-no-series'
-                          : 'insights-unknown',
-                  )
-                : dimension === 'languages'
-                  ? formatLanguageDisplayName(bucket.label)
-                  : bucket.label,
-    }));
-    const rest = buckets
-        .slice(7)
-        .reduce((sum, bucket) => sum + bucket.reading_time_sec, 0);
-    if (rest > 0)
-        visible.push({
-            label: '__other',
-            display: translation.get('insights-other'),
-            reading_time_sec: rest,
-        });
+    const theme = useChartTheme();
+    const rows = useMemo(() => {
+        const buckets = data[dimension];
+        const visible = buckets.slice(0, 7).map((bucket) => ({
+            ...bucket,
+            display:
+                bucket.label === null
+                    ? translation.get(
+                          dimension === 'series'
+                              ? 'insights-no-series'
+                              : 'insights-unknown',
+                      )
+                    : dimension === 'languages'
+                      ? formatLanguageDisplayName(bucket.label)
+                      : bucket.label,
+        }));
+        const rest = buckets
+            .slice(7)
+            .reduce((sum, bucket) => sum + bucket.reading_time_sec, 0);
+        if (rest > 0) {
+            visible.push({
+                label: '__other',
+                display: translation.get('insights-other'),
+                reading_time_sec: rest,
+            });
+        }
+        return visible.map((bucket) => ({
+            label: bucket.display,
+            seconds: bucket.reading_time_sec,
+            percent:
+                data.total_reading_time_sec > 0
+                    ? (bucket.reading_time_sec / data.total_reading_time_sec) *
+                      100
+                    : 0,
+        }));
+    }, [data, dimension]);
+    const option = useMemo(
+        () =>
+            tasteBarOption(rows, theme, (row) => {
+                return `${row.label}: ${duration(row.seconds)} · ${formatNumber(row.percent, { maximumFractionDigits: 1 })}%`;
+            }),
+        [rows, theme],
+    );
     return (
         <section
             aria-labelledby="reading-taste-heading"
@@ -259,43 +200,29 @@ function ReadingTaste({ data }: { data: ReadingInsightsData }) {
                     </button>
                 ))}
             </div>
+            <div
+                className="mt-5 w-full"
+                style={{ height: Math.max(180, rows.length * 36) }}
+            >
+                <EChart
+                    option={option}
+                    ariaLabel={translation.get(dimensionLabels[dimension])}
+                    className="h-full w-full"
+                />
+            </div>
             <ol
-                className="mt-5 space-y-4"
+                className="sr-only"
                 aria-label={translation.get(dimensionLabels[dimension])}
             >
-                {visible.map((bucket, index) => {
-                    const percent =
-                        data.total_reading_time_sec > 0
-                            ? (bucket.reading_time_sec /
-                                  data.total_reading_time_sec) *
-                              100
-                            : 0;
-                    return (
-                        <li key={`${dimension}-${index}`}>
-                            <div className="mb-1.5 flex items-baseline justify-between gap-4 text-sm">
-                                <span className="min-w-0 break-words font-medium">
-                                    {bucket.display}
-                                </span>
-                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                                    {duration(bucket.reading_time_sec)} ·{' '}
-                                    {formatNumber(percent, {
-                                        maximumFractionDigits: 1,
-                                    })}
-                                    %
-                                </span>
-                            </div>
-                            <div
-                                aria-hidden="true"
-                                className="h-1.5 overflow-hidden rounded-full bg-muted"
-                            >
-                                <div
-                                    className={`h-full rounded-full ${bucket.label === null ? 'bg-slate-400' : 'bg-primary-500 dark:bg-primary-400'}`}
-                                    style={{ width: `${percent}%` }}
-                                />
-                            </div>
-                        </li>
-                    );
-                })}
+                {rows.map((row, index) => (
+                    <li key={`${dimension}-${index}`}>
+                        {row.label} {duration(row.seconds)}{' '}
+                        {formatNumber(row.percent, {
+                            maximumFractionDigits: 1,
+                        })}
+                        %
+                    </li>
+                ))}
             </ol>
             <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
                 {translation.get('insights-taste-note')}
@@ -362,7 +289,7 @@ export function ReadingInsights() {
             )}
             {data &&
                 (data.total_reading_time_sec > 0 ? (
-                    <div className="grid xl:grid-cols-2 gap-6 items-start">
+                    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
                         <ReadingHours data={data} />
                         <ReadingTaste data={data} />
                     </div>

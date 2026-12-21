@@ -23,20 +23,3 @@ export function buildAnnotationMap(
     }
     return map;
 }
-
-/**
- * Compute a percentile value from page durations.
- * Reduces the impact of outlier pages on the color scale.
- */
-export function percentileDuration(
-    pageData: Map<number, AggregatedPage>,
-    percentile: number,
-): number {
-    const durations = [...pageData.values()]
-        .map((p) => p.totalDuration)
-        .filter((d) => d > 0)
-        .sort((a, b) => a - b);
-    if (durations.length === 0) return 0;
-    const index = Math.ceil((percentile / 100) * durations.length) - 1;
-    return durations[Math.max(0, index)];
-}

@@ -74,26 +74,15 @@ afterEach(async () => {
 
 it('shows a complete hours grid, timezone and time-weighted author shares', async () => {
     await render();
-    expect(container.querySelectorAll('button[data-cell]')).toHaveLength(168);
     expect(
-        container.querySelector('[data-cell="20"]')?.getAttribute('aria-label'),
-    ).toContain('20:00–21:00');
+        container.querySelector('[aria-label="insights-hours"]'),
+    ).not.toBeNull();
+    expect(container.textContent).toContain('20:00–21:00');
     expect(container.textContent).toContain('Europe/Berlin');
     expect(container.textContent).toContain('04:00');
     expect(container.textContent).toContain('Ursula Le Guin');
     expect(container.textContent).toContain('75%');
     expect(container.textContent).toContain('25%');
-    const cell = container.querySelector<HTMLButtonElement>('[data-cell="0"]')!;
-    await act(async () => cell.focus());
-    await act(async () =>
-        cell.dispatchEvent(
-            new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
-        ),
-    );
-    expect(document.activeElement?.getAttribute('data-cell')).toBe('24');
-    expect(
-        container.querySelectorAll('[data-cell][tabindex="0"]'),
-    ).toHaveLength(1);
 });
 
 it('switches taste dimensions and keeps unknown metadata visible', async () => {
@@ -125,7 +114,7 @@ it('requests the selected range and shows an empty state without old charts', as
     });
     expect(companionApi.insights).toHaveBeenCalledWith('30');
     expect(container.textContent).toContain('insights-empty');
-    expect(container.querySelector('table')).toBeNull();
+    expect(container.querySelector('[aria-label="insights-hours"]')).toBeNull();
     expect(container.textContent).not.toContain('Ursula Le Guin');
 });
 

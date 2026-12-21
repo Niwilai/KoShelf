@@ -244,9 +244,9 @@ export function WeeklyStatsSection({
                 <div className="mt-4 sm:mt-5 bg-card rounded-lg p-3 sm:p-4 md:p-5 border border-gray-200/30 dark:border-dark-700/70">
                     <DistributionBarChart
                         items={weekdayBarItems}
-                        columns={7}
                         heightClassName="h-44 sm:h-52 lg:h-56"
-                        barClassName="from-blue-600 to-sky-400 shadow-[0_-2px_16px_rgba(56,189,248,0.3)]"
+                        tone="weekly"
+                        ariaLabel={translation.get('weekly-statistics')}
                     />
                 </div>
             </div>

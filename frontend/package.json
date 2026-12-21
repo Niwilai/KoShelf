@@ -33,6 +33,7 @@
         "class-variance-authority": "^0.7.1",
         "cldr-core": "^48.2.0",
         "cn": "^0.5.2",
+        "echarts": "^6.1.0",
         "i18n-iso-countries": "^7.14.0",
         "lucide-react": "^0.562.0",
         "react": "^19.3.0",
