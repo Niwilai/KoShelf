@@ -120,8 +120,13 @@ async function flush() {
 }
 function button(text: string) {
     return Array.from(container.querySelectorAll('button')).find(
-        (b) => b.textContent === text,
+        (b) => b.textContent === text && b.getAttribute('role') !== 'tab',
     )!;
+}
+function tab(text: string) {
+    return Array.from(
+        container.querySelectorAll<HTMLElement>('[role="tab"]'),
+    ).find((b) => b.textContent === text)!;
 }
 
 it('saves a review, advances the queue and keeps the card on a failed save', async () => {
@@ -201,8 +206,13 @@ it('starts sync and prevents repeat submissions while transfer is running', asyn
     expect(button('sync-now').disabled).toBe(true);
     expect(container.textContent).toContain('sync-not-configured');
     expect(button('sync-send').disabled).toBe(true);
+    expect(container.textContent).not.toContain(
+        'sync-bookorbit-not-configured',
+    );
+    await act(async () => tab('sync-bookorbit').click());
     expect(button('sync-bookorbit').disabled).toBe(true);
     expect(container.textContent).toContain('sync-bookorbit-not-configured');
+    expect(container.textContent).not.toContain('sync-now');
 });
 
 it('keeps pull off while sidecar edits are waiting to be sent', async () => {
@@ -224,8 +234,10 @@ it('keeps pull off while sidecar edits are waiting to be sent', async () => {
     await render(<SyncRoute />);
     expect(button('sync-send').disabled).toBe(false);
     expect(button('sync-now').disabled).toBe(true);
-    expect(button('sync-bookorbit').disabled).toBe(true);
     expect(container.textContent).toContain('sync-pending');
+    expect(container.textContent).not.toContain('sync-bookorbit-choose');
+    await act(async () => tab('sync-bookorbit').click());
+    expect(button('sync-bookorbit').disabled).toBe(true);
     expect(container.textContent).not.toContain(
         'sync-bookorbit-not-configured',
     );
@@ -248,6 +260,7 @@ it('keeps pull off while sidecar edits are waiting to be sent', async () => {
         }),
     );
     await flush();
+    await act(async () => tab('sync-ready').click());
     expect(button('sync-send').disabled).toBe(true);
     expect(button('sync-now').disabled).toBe(false);
 });

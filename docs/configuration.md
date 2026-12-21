@@ -323,7 +323,7 @@ koshelf serve --library-path ./library/books --data-path ./_data \
   --enable-writeback
 ```
 
-**BookOrbit progress** is a separate button on that page. Choose one or more books in the dropdown; only those are compared with BookOrbit. Leaving the dropdown empty does not sync the library. Highlights are not synced. Pull from the Kindle first, so KoShelf is looking at the current Mac copies. A newer BookOrbit position is written into the sidecar and queued for Send to Kindle; you still press Send yourself. Leave the BookOrbit KOReader plugin and KOReader's built-in Progress sync off, so they are not writing progress at the same time.
+**BookOrbit progress** has its own tab on that page. Choose one or more books in the dropdown; only those are compared with BookOrbit. Leaving the dropdown empty does not sync the library. Highlights are not synced. Pull from the Kindle first, so KoShelf is looking at the current Mac copies. A newer BookOrbit position is written into the sidecar and queued for Send to Kindle; you still press Send yourself. Leave the BookOrbit KOReader plugin and KOReader's built-in Progress sync off, so they are not writing progress at the same time.
 
 Put the address and the KOReader sync login in `bookorbit.toml` inside the KoShelf data folder (`--data-path`):
 

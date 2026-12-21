@@ -11,7 +11,13 @@ import { Button } from '../../../shared/ui/button/Button';
 import { LoadingSpinner } from '../../../shared/ui/feedback/LoadingSpinner';
 import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { SearchableMultiSelect } from '../../../shared/ui/selectors/SearchableMultiSelect';
-import { companionApi, type BookOrbitBook } from '../api';
+import {
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+} from '../../../components/ui/tabs';
+import { companionApi, type BookOrbitBook, type SyncOverview } from '../api';
 
 function date(value: string | null) {
     return value
@@ -44,6 +50,99 @@ const statusLabels = {
     succeeded: 'sync-status-succeeded',
     failed: 'sync-status-failed',
 } as const;
+
+function LiveStatus({ data }: { data: SyncOverview }) {
+    if (!data.live.running) return null;
+    return (
+        <div role="status" className="space-y-2">
+            <LoadingSpinner />
+            <p className="text-sm">
+                {translation.get(
+                    data.live.phase === 'indexing'
+                        ? 'sync-indexing-description'
+                        : data.live.phase === 'bookorbit'
+                          ? 'sync-bookorbit-description'
+                          : 'sync-transferring-description',
+                )}
+            </p>
+            <TransferLog output={data.live.output} />
+        </div>
+    );
+}
+
+function SyncHistory({ runs }: { runs: SyncOverview['history'] }) {
+    return (
+        <section className="space-y-3">
+            <h2 className="text-lg font-semibold">
+                {translation.get('sync-history')}
+            </h2>
+            {runs.length === 0 && (
+                <p className="text-muted-foreground">
+                    {translation.get('sync-no-history')}
+                </p>
+            )}
+            {runs.map((run) => (
+                <article
+                    key={run.id}
+                    className="rounded-xl border border-border p-4 space-y-2"
+                >
+                    <div className="flex flex-wrap justify-between gap-2">
+                        <span
+                            className={
+                                run.status === 'failed'
+                                    ? 'font-medium text-red-600 dark:text-red-400'
+                                    : 'font-medium'
+                            }
+                        >
+                            {translation.get(statusLabels[run.status])}
+                        </span>
+                        <time
+                            dateTime={run.started_at}
+                            className="text-sm text-muted-foreground"
+                        >
+                            {date(run.started_at)}
+                        </time>
+                    </div>
+                    {run.status === 'succeeded' && run.direction === 'send' && (
+                        <p className="text-sm">
+                            {translation.get('sync-sent')}
+                        </p>
+                    )}
+                    {run.status === 'succeeded' &&
+                        run.direction === 'bookorbit' && (
+                            <p className="text-sm">
+                                {translation.get('sync-bookorbit-result', {
+                                    sent: run.added,
+                                    written: run.updated,
+                                    skipped: run.removed,
+                                })}
+                            </p>
+                        )}
+                    {run.status === 'succeeded' &&
+                        run.direction !== 'send' &&
+                        run.direction !== 'bookorbit' && (
+                            <p className="text-sm">
+                                {translation.get('sync-changes', {
+                                    added: run.added,
+                                    updated: run.updated,
+                                    removed: run.removed,
+                                    highlights: run.new_highlights,
+                                })}
+                            </p>
+                        )}
+                    {run.error && (
+                        <p className="text-sm text-red-600 dark:text-red-400 break-words">
+                            {run.error}
+                        </p>
+                    )}
+                    {run.status !== 'running' && (
+                        <TransferLog output={run.output} />
+                    )}
+                </article>
+            ))}
+        </section>
+    );
+}
 
 export function SyncRoute() {
     const { siteQuery } = useSiteQuery();
@@ -86,6 +185,10 @@ export function SyncRoute() {
         data?.statistics_modified_at &&
         query.dataUpdatedAt - Date.parse(data.statistics_modified_at) >
             24 * 60 * 60 * 1000;
+    const kindleHistory =
+        data?.history.filter((run) => run.direction !== 'bookorbit') ?? [];
+    const bookorbitHistory =
+        data?.history.filter((run) => run.direction === 'bookorbit') ?? [];
     return (
         <>
             <PageHeader title={translation.get('sync-overview')} />
@@ -102,75 +205,194 @@ export function SyncRoute() {
                         )}
                         {query.isLoading && <LoadingSpinner />}
                         {data && (
-                            <>
-                                <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-5">
-                                    <div className="flex flex-wrap justify-between items-center gap-4">
-                                        <div>
-                                            <h2 className="font-semibold text-lg">
-                                                {translation.get(
-                                                    !data.live.running
-                                                        ? 'sync-ready'
-                                                        : data.live.phase ===
-                                                            'indexing'
-                                                          ? 'sync-indexing'
-                                                          : data.live.phase ===
-                                                              'sending'
-                                                            ? 'sync-send-running'
+                            <Tabs defaultValue="kindle" className="gap-4">
+                                <TabsList className="h-auto min-h-8 w-full max-w-full flex-wrap justify-start sm:w-fit">
+                                    <TabsTrigger
+                                        value="kindle"
+                                        className="px-3"
+                                    >
+                                        {translation.get('sync-ready')}
+                                    </TabsTrigger>
+                                    <TabsTrigger
+                                        value="bookorbit"
+                                        className="px-3"
+                                    >
+                                        {translation.get('sync-bookorbit')}
+                                    </TabsTrigger>
+                                </TabsList>
+                                <TabsContent
+                                    value="kindle"
+                                    className="space-y-6"
+                                >
+                                    <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="min-w-0 flex-1">
+                                                <h2 className="font-semibold text-lg">
+                                                    {translation.get(
+                                                        !data.live.running ||
+                                                            data.live.phase ===
+                                                                'bookorbit'
+                                                            ? 'sync-ready'
                                                             : data.live
                                                                     .phase ===
+                                                                'indexing'
+                                                              ? 'sync-indexing'
+                                                              : data.live
+                                                                      .phase ===
+                                                                  'sending'
+                                                                ? 'sync-send-running'
+                                                                : 'sync-transferring',
+                                                    )}
+                                                </h2>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {translation.get(
+                                                        'sync-description',
+                                                    )}
+                                                </p>
+                                            </div>
+                                            <div className="flex flex-wrap gap-2">
+                                                <Button
+                                                    variant="neutral"
+                                                    icon={LuArrowUp}
+                                                    disabled={
+                                                        !data.send_configured ||
+                                                        data.pending_sends ===
+                                                            0 ||
+                                                        data.live.running ||
+                                                        send.isPending
+                                                    }
+                                                    onClick={() =>
+                                                        send.mutate()
+                                                    }
+                                                >
+                                                    {translation.get(
+                                                        data.live.phase ===
+                                                            'sending'
+                                                            ? 'sync-send-running'
+                                                            : 'sync-send',
+                                                    )}
+                                                </Button>
+                                                <Button
+                                                    variant="gradient"
+                                                    icon={LuRefreshCw}
+                                                    disabled={
+                                                        !data.configured ||
+                                                        data.pending_sends >
+                                                            0 ||
+                                                        data.live.running ||
+                                                        mutation.isPending
+                                                    }
+                                                    onClick={() =>
+                                                        mutation.mutate()
+                                                    }
+                                                >
+                                                    {translation.get(
+                                                        data.live.running &&
+                                                            data.live.phase !==
+                                                                'sending' &&
+                                                            data.live.phase !==
                                                                 'bookorbit'
-                                                              ? 'sync-bookorbit-running'
-                                                              : 'sync-transferring',
-                                                )}
-                                            </h2>
-                                            <p className="text-sm text-muted-foreground">
+                                                            ? 'sync-running'
+                                                            : 'sync-now',
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                        <dl className="grid sm:grid-cols-2 gap-4 text-sm">
+                                            <div>
+                                                <dt className="text-muted-foreground">
+                                                    {translation.get(
+                                                        'sync-last-success',
+                                                    )}
+                                                </dt>
+                                                <dd className="mt-1 font-medium">
+                                                    {date(data.last_success_at)}
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-muted-foreground">
+                                                    {translation.get(
+                                                        'sync-local-statistics',
+                                                    )}
+                                                </dt>
+                                                <dd className="mt-1 font-medium">
+                                                    {date(
+                                                        data.statistics_modified_at,
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                        {data.pending_sends > 0 && (
+                                            <p className="text-sm">
                                                 {translation.get(
-                                                    'sync-description',
+                                                    'sync-pending',
+                                                    {
+                                                        count: data.pending_sends,
+                                                    },
                                                 )}
                                             </p>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            <Button
-                                                variant="neutral"
-                                                icon={LuArrowUp}
-                                                disabled={
-                                                    !data.send_configured ||
-                                                    data.pending_sends === 0 ||
-                                                    data.live.running ||
-                                                    send.isPending
-                                                }
-                                                onClick={() => send.mutate()}
-                                            >
+                                        )}
+                                        {!data.configured && (
+                                            <p className="text-sm">
                                                 {translation.get(
-                                                    data.live.phase ===
-                                                        'sending'
-                                                        ? 'sync-send-running'
-                                                        : 'sync-send',
+                                                    'sync-not-configured',
                                                 )}
-                                            </Button>
-                                            <Button
-                                                variant="gradient"
-                                                icon={LuRefreshCw}
-                                                disabled={
-                                                    !data.configured ||
-                                                    data.pending_sends > 0 ||
-                                                    data.live.running ||
-                                                    mutation.isPending
-                                                }
-                                                onClick={() =>
-                                                    mutation.mutate()
-                                                }
+                                            </p>
+                                        )}
+                                        {data.pending_sends > 0 &&
+                                            !data.send_configured && (
+                                                <p className="text-sm">
+                                                    {translation.get(
+                                                        'sync-send-not-configured',
+                                                    )}
+                                                </p>
+                                            )}
+                                        {stale && (
+                                            <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
+                                                {translation.get('sync-stale')}
+                                            </p>
+                                        )}
+                                        {(mutation.isError || send.isError) && (
+                                            <p
+                                                role="alert"
+                                                className="text-red-600 dark:text-red-400"
                                             >
                                                 {translation.get(
-                                                    data.live.running &&
-                                                        data.live.phase !==
-                                                            'sending' &&
-                                                        data.live.phase !==
+                                                    'companion-action-failed',
+                                                )}{' '}
+                                                {
+                                                    (
+                                                        mutation.error ??
+                                                        send.error
+                                                    )?.message
+                                                }
+                                            </p>
+                                        )}
+                                        <LiveStatus data={data} />
+                                    </section>
+                                    <SyncHistory runs={kindleHistory} />
+                                </TabsContent>
+                                <TabsContent
+                                    value="bookorbit"
+                                    className="space-y-6"
+                                >
+                                    <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="min-w-0 flex-1">
+                                                <h2 className="font-semibold text-lg">
+                                                    {translation.get(
+                                                        data.live.phase ===
                                                             'bookorbit'
-                                                        ? 'sync-running'
-                                                        : 'sync-now',
-                                                )}
-                                            </Button>
+                                                            ? 'sync-bookorbit-running'
+                                                            : 'sync-bookorbit',
+                                                    )}
+                                                </h2>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {translation.get(
+                                                        'sync-bookorbit-description',
+                                                    )}
+                                                </p>
+                                            </div>
                                             <Button
                                                 variant="neutral"
                                                 icon={LuArrowLeftRight}
@@ -194,223 +416,53 @@ export function SyncRoute() {
                                                 )}
                                             </Button>
                                         </div>
-                                    </div>
-                                    {data.bookorbit_configured && (
-                                        <SearchableMultiSelect
-                                            options={bookOptions}
-                                            selected={activeChoice}
-                                            onChange={setChosenBooks}
-                                            requireSelection
-                                            fullWidth
-                                            allLabel={translation.get(
-                                                'sync-bookorbit-choose',
-                                            )}
-                                            ariaLabel={translation.get(
-                                                'sync-bookorbit-choose',
-                                            )}
-                                            searchPlaceholder={translation.get(
-                                                'sync-bookorbit-search',
-                                            )}
-                                            selectedCountLabel={(count) =>
-                                                translation.get(
-                                                    'sync-bookorbit-selected',
-                                                    { count },
-                                                )
-                                            }
-                                        />
-                                    )}
-                                    <dl className="grid sm:grid-cols-2 gap-4 text-sm">
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                {translation.get(
-                                                    'sync-last-success',
+                                        {data.bookorbit_configured && (
+                                            <SearchableMultiSelect
+                                                options={bookOptions}
+                                                selected={activeChoice}
+                                                onChange={setChosenBooks}
+                                                requireSelection
+                                                fullWidth
+                                                allLabel={translation.get(
+                                                    'sync-bookorbit-choose',
                                                 )}
-                                            </dt>
-                                            <dd className="mt-1 font-medium">
-                                                {date(data.last_success_at)}
-                                            </dd>
-                                        </div>
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                {translation.get(
-                                                    'sync-local-statistics',
+                                                ariaLabel={translation.get(
+                                                    'sync-bookorbit-choose',
                                                 )}
-                                            </dt>
-                                            <dd className="mt-1 font-medium">
-                                                {date(
-                                                    data.statistics_modified_at,
+                                                searchPlaceholder={translation.get(
+                                                    'sync-bookorbit-search',
                                                 )}
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                    {data.pending_sends > 0 && (
-                                        <p className="text-sm">
-                                            {translation.get('sync-pending', {
-                                                count: data.pending_sends,
-                                            })}
-                                        </p>
-                                    )}
-                                    {!data.configured && (
-                                        <p className="text-sm">
-                                            {translation.get(
-                                                'sync-not-configured',
-                                            )}
-                                        </p>
-                                    )}
-                                    {data.pending_sends > 0 &&
-                                        !data.send_configured && (
+                                                selectedCountLabel={(count) =>
+                                                    translation.get(
+                                                        'sync-bookorbit-selected',
+                                                        { count },
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                        {!data.bookorbit_configured && (
                                             <p className="text-sm">
                                                 {translation.get(
-                                                    'sync-send-not-configured',
+                                                    'sync-bookorbit-not-configured',
                                                 )}
                                             </p>
                                         )}
-                                    {!data.bookorbit_configured && (
-                                        <p className="text-sm">
-                                            {translation.get(
-                                                'sync-bookorbit-not-configured',
-                                            )}
-                                        </p>
-                                    )}
-                                    {stale && (
-                                        <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-800 dark:text-amber-200">
-                                            {translation.get('sync-stale')}
-                                        </p>
-                                    )}
-                                    {(mutation.isError ||
-                                        send.isError ||
-                                        bookorbit.isError) && (
-                                        <p
-                                            role="alert"
-                                            className="text-red-600 dark:text-red-400"
-                                        >
-                                            {translation.get(
-                                                'companion-action-failed',
-                                            )}{' '}
-                                            {
-                                                (
-                                                    mutation.error ??
-                                                    send.error ??
-                                                    bookorbit.error
-                                                )?.message
-                                            }
-                                        </p>
-                                    )}
-                                    {data.live.running && (
-                                        <div
-                                            role="status"
-                                            className="space-y-2"
-                                        >
-                                            <LoadingSpinner />
-                                            <p className="text-sm">
+                                        {bookorbit.isError && (
+                                            <p
+                                                role="alert"
+                                                className="text-red-600 dark:text-red-400"
+                                            >
                                                 {translation.get(
-                                                    data.live.phase ===
-                                                        'indexing'
-                                                        ? 'sync-indexing-description'
-                                                        : data.live.phase ===
-                                                            'bookorbit'
-                                                          ? 'sync-bookorbit-description'
-                                                          : 'sync-transferring-description',
-                                                )}
+                                                    'companion-action-failed',
+                                                )}{' '}
+                                                {bookorbit.error?.message}
                                             </p>
-                                            <TransferLog
-                                                output={data.live.output}
-                                            />
-                                        </div>
-                                    )}
-                                </section>
-                                <section className="space-y-3">
-                                    <h2 className="text-lg font-semibold">
-                                        {translation.get('sync-history')}
-                                    </h2>
-                                    {data.history.length === 0 && (
-                                        <p className="text-muted-foreground">
-                                            {translation.get('sync-no-history')}
-                                        </p>
-                                    )}
-                                    {data.history.map((run) => (
-                                        <article
-                                            key={run.id}
-                                            className="rounded-xl border border-border p-4 space-y-2"
-                                        >
-                                            <div className="flex flex-wrap justify-between gap-2">
-                                                <span
-                                                    className={
-                                                        run.status === 'failed'
-                                                            ? 'font-medium text-red-600 dark:text-red-400'
-                                                            : 'font-medium'
-                                                    }
-                                                >
-                                                    {translation.get(
-                                                        statusLabels[
-                                                            run.status
-                                                        ],
-                                                    )}
-                                                </span>
-                                                <time
-                                                    dateTime={run.started_at}
-                                                    className="text-sm text-muted-foreground"
-                                                >
-                                                    {date(run.started_at)}
-                                                </time>
-                                            </div>
-                                            {run.status === 'succeeded' &&
-                                                run.direction === 'send' && (
-                                                    <p className="text-sm">
-                                                        {translation.get(
-                                                            'sync-sent',
-                                                        )}
-                                                    </p>
-                                                )}
-                                            {run.status === 'succeeded' &&
-                                                run.direction ===
-                                                    'bookorbit' && (
-                                                    <p className="text-sm">
-                                                        {translation.get(
-                                                            'sync-bookorbit-result',
-                                                            {
-                                                                sent: run.added,
-                                                                written:
-                                                                    run.updated,
-                                                                skipped:
-                                                                    run.removed,
-                                                            },
-                                                        )}
-                                                    </p>
-                                                )}
-                                            {run.status === 'succeeded' &&
-                                                run.direction !== 'send' &&
-                                                run.direction !==
-                                                    'bookorbit' && (
-                                                    <p className="text-sm">
-                                                        {translation.get(
-                                                            'sync-changes',
-                                                            {
-                                                                added: run.added,
-                                                                updated:
-                                                                    run.updated,
-                                                                removed:
-                                                                    run.removed,
-                                                                highlights:
-                                                                    run.new_highlights,
-                                                            },
-                                                        )}
-                                                    </p>
-                                                )}
-                                            {run.error && (
-                                                <p className="text-sm text-red-600 dark:text-red-400 break-words">
-                                                    {run.error}
-                                                </p>
-                                            )}
-                                            {run.status !== 'running' && (
-                                                <TransferLog
-                                                    output={run.output}
-                                                />
-                                            )}
-                                        </article>
-                                    ))}
-                                </section>
-                            </>
+                                        )}
+                                        <LiveStatus data={data} />
+                                    </section>
+                                    <SyncHistory runs={bookorbitHistory} />
+                                </TabsContent>
+                            </Tabs>
                         )}
                     </div>
                 )}
