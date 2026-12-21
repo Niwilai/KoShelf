@@ -27,6 +27,7 @@ import {
     type YearlySummaryStats,
     type SectionName,
 } from '../model/statistics-model';
+import { GenreLinksSection } from '../sections/GenreLinksSection';
 import { OverallStatsSection } from '../sections/OverallStatsSection';
 import { ReadingStreakSection } from '../sections/ReadingStreakSection';
 import { StatisticsEmptyState } from '../sections/StatisticsEmptyState';
@@ -258,67 +259,90 @@ export function StatisticsRoute() {
             />
 
             <PageContent className="space-y-6 md:space-y-8">
-                <QueryStateLayout
-                    isError={statsIndexQuery.isError}
-                    error={statsIndexQuery.error}
-                    onRetry={() => statsIndexQuery.refetch()}
-                    showBlockingSpinner={
-                        statsIndexTransition.showBlockingSpinner
-                    }
-                    showOverlaySpinner={statsIndexTransition.showOverlaySpinner}
-                    hasData={Boolean(statsIndex)}
-                    srLabel="Loading statistics"
-                    renderContent={() =>
-                        showPageEmptyState ? (
-                            <StatisticsEmptyState />
-                        ) : (
-                            <>
-                                <OverallStatsSection
-                                    visible={sectionState['overall-stats']}
-                                    onToggle={toggleSection}
-                                    overview={statsIndex!.overview}
-                                />
+                    <QueryStateLayout
+                        isError={statsIndexQuery.isError}
+                        error={statsIndexQuery.error}
+                        onRetry={() => statsIndexQuery.refetch()}
+                        showBlockingSpinner={
+                            statsIndexTransition.showBlockingSpinner
+                        }
+                        showOverlaySpinner={
+                            statsIndexTransition.showOverlaySpinner
+                        }
+                        hasData={Boolean(statsIndex)}
+                        srLabel="Loading statistics"
+                        renderContent={() =>
+                            showPageEmptyState ? (
+                                <>
+                                    <StatisticsEmptyState />
+                                    <GenreLinksSection
+                                        visible={sectionState['genre-links']}
+                                        onToggle={toggleSection}
+                                        scope={scope}
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <OverallStatsSection
+                                        visible={sectionState['overall-stats']}
+                                        onToggle={toggleSection}
+                                        overview={statsIndex!.overview}
+                                    />
 
-                                <ReadingStreakSection
-                                    visible={sectionState['reading-streak']}
-                                    onToggle={toggleSection}
-                                    availableYears={availableYears}
-                                    selectedYear={effectiveSelectedHeatmapYear}
-                                    onSelectYear={setSelectedHeatmapYear}
-                                    yearData={
-                                        heatmapYearTransition.displayData ??
-                                        undefined
-                                    }
-                                    loading={heatmapLoading}
-                                    animationSeed={location.key}
-                                    currentStreak={validatedCurrentStreak}
-                                    longestStreak={statsIndex!.streaks.longest}
-                                />
+                                    <ReadingStreakSection
+                                        visible={sectionState['reading-streak']}
+                                        onToggle={toggleSection}
+                                        availableYears={availableYears}
+                                        selectedYear={
+                                            effectiveSelectedHeatmapYear
+                                        }
+                                        onSelectYear={setSelectedHeatmapYear}
+                                        yearData={
+                                            heatmapYearTransition.displayData ??
+                                            undefined
+                                        }
+                                        loading={heatmapLoading}
+                                        animationSeed={location.key}
+                                        currentStreak={validatedCurrentStreak}
+                                        longestStreak={
+                                            statsIndex!.streaks.longest
+                                        }
+                                    />
 
-                                <YearlyStatsSection
-                                    visible={sectionState['yearly-stats']}
-                                    onToggle={toggleSection}
-                                    availableYears={availableYears}
-                                    selectedYear={effectiveSelectedYearlyYear}
-                                    onSelectYear={setSelectedYearlyYear}
-                                    yearlySummary={yearlySummary}
-                                    yearlyMonthlyStats={yearlyMonthlyStats}
-                                    isFetching={yearlyLoading}
-                                />
+                                    <YearlyStatsSection
+                                        visible={sectionState['yearly-stats']}
+                                        onToggle={toggleSection}
+                                        availableYears={availableYears}
+                                        selectedYear={
+                                            effectiveSelectedYearlyYear
+                                        }
+                                        onSelectYear={setSelectedYearlyYear}
+                                        yearlySummary={yearlySummary}
+                                        yearlyMonthlyStats={yearlyMonthlyStats}
+                                        isFetching={yearlyLoading}
+                                    />
 
-                                <WeeklyStatsSection
-                                    visible={sectionState['weekly-stats']}
-                                    onToggle={toggleSection}
-                                    availableWeeks={availableWeeks}
-                                    selectedWeekKey={effectiveSelectedWeekKey}
-                                    onSelectWeek={setSelectedWeekKey}
-                                    weeklyStats={weeklyStats}
-                                    loading={weeklyLoading}
-                                />
-                            </>
-                        )
-                    }
-                />
+                                    <WeeklyStatsSection
+                                        visible={sectionState['weekly-stats']}
+                                        onToggle={toggleSection}
+                                        availableWeeks={availableWeeks}
+                                        selectedWeekKey={
+                                            effectiveSelectedWeekKey
+                                        }
+                                        onSelectWeek={setSelectedWeekKey}
+                                        weeklyStats={weeklyStats}
+                                        loading={weeklyLoading}
+                                    />
+
+                                    <GenreLinksSection
+                                        visible={sectionState['genre-links']}
+                                        onToggle={toggleSection}
+                                        scope={scope}
+                                    />
+                                </>
+                            )
+                        }
+                    />
             </PageContent>
         </>
     );

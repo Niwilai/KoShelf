@@ -2,6 +2,7 @@ import type {
     AllAnnotationsData,
     CollectionsData,
     PageActivityData,
+    GenreLinksData,
     LibraryDetailData,
     LibraryListData,
     ReadingAvailablePeriodsData,
@@ -63,6 +64,7 @@ export interface ApiClient {
     getAllAnnotations(): Promise<AllAnnotationsData>;
     getCollections(): Promise<CollectionsData>;
     getItems(scope?: ScopeValue): Promise<LibraryListData>;
+    getGenreLinks(scope?: ScopeValue): Promise<GenreLinksData>;
     getItem(id: string): Promise<LibraryDetailData>;
     getReadingSummary(
         scope: ScopeValue,

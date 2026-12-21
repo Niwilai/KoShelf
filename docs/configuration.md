@@ -392,3 +392,7 @@ Statistics-only books can use their recorded author field as a fallback; other
 missing metadata stays unknown. The top seven categories are shown individually,
 with the remainder grouped as Other. These insights refresh after library updates
 and every minute, and are available only in serve mode.
+
+The statistics page draws the library’s main genres around a circle. A ribbon
+joins two genres that appear on the same books. Static exports include the same
+genre counts.

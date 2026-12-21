@@ -16,6 +16,7 @@ import type {
     ApiResponse,
     CollectionsData,
     PageActivityData,
+    GenreLinksData,
     LibraryDetailData,
     LibraryListData,
     ReadingAvailablePeriodsData,
@@ -118,6 +119,15 @@ export class HttpApiClient implements ApiClient {
         const response = (await fetchJson(
             appendParams('/api/items', { scope: selectedScope }),
         )) as ApiResponse<LibraryListData>;
+        return response.data;
+    }
+
+
+    async getGenreLinks(scope?: ScopeValue): Promise<GenreLinksData> {
+        const selectedScope = normalizeScope(scope);
+        const response = (await fetchJson(
+            appendParams('/api/genre-links', { scope: selectedScope }),
+        )) as ApiResponse<GenreLinksData>;
         return response.data;
     }
 

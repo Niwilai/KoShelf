@@ -160,6 +160,9 @@ pub async fn export_data_files(
     // collections.json — user collections with ordered books
     export_collections(data_dir, library_repo).await?;
 
+    // genre-links/{scope}.json — genre counts and shared-book links
+    export_genre_links(data_dir, library_repo).await?;
+
     info!(
         "Exported {} library items ({} detail files)",
         items.len(),
@@ -306,6 +309,15 @@ async fn export_collections(data_dir: &Path, library_repo: &LibraryRepository) -
     let count = data.collections.len();
     write_json(&data_dir.join("collections.json"), &data)?;
     info!("Exported {} collections", count);
+    Ok(())
+}
+
+async fn export_genre_links(data_dir: &Path, library_repo: &LibraryRepository) -> Result<()> {
+    let genre_dir = data_dir.join("genre-links");
+    for scope in SCOPES {
+        let data = library::genre_links(library_repo, scope).await?;
+        write_json(&genre_dir.join(format!("{}.json", scope.as_str())), &data)?;
+    }
     Ok(())
 }
 
@@ -811,6 +823,7 @@ mod tests {
     const EXPORTED: &[&str] = &[
         "/api/site",
         "/api/items",
+        "/api/genre-links",
         "/api/collections",
         "/api/annotations",
         "/api/items/{id}",

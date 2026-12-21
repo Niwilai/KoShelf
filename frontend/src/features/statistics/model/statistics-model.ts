@@ -19,6 +19,7 @@ export const SECTION_NAMES = [
     'reading-streak',
     'yearly-stats',
     'weekly-stats',
+    'genre-links',
 ] as const;
 
 export type SectionName = (typeof SECTION_NAMES)[number];
@@ -100,6 +101,7 @@ export function defaultSectionState(): SectionVisibilityState {
         'reading-streak': true,
         'yearly-stats': true,
         'weekly-stats': true,
+        'genre-links': true,
     };
 }
 

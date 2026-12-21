@@ -4,11 +4,13 @@ use std::path::Path;
 
 use anyhow::Result;
 
+use crate::server::api::responses::common::ContentTypeFilter;
 use crate::server::api::responses::library::{
     CollectionsData, LibraryCompletionEntry, LibraryCompletions, LibraryDetailData,
     LibraryDetailStatistics, LibraryItemStats, LibraryListData, LibrarySessionStats,
     UserCollection,
 };
+use crate::shelf::library::genre_links::{GenreLinksData, build_genre_links};
 use crate::shelf::library::lookup_stat_book;
 use crate::shelf::library::queries::{IncludeToken, LibraryDetailQuery, LibraryListQuery};
 use crate::shelf::statistics::BookStatistics;
@@ -22,6 +24,15 @@ use crate::store::sqlite::repo::LibraryRepository;
 pub async fn list(repo: &LibraryRepository, query: LibraryListQuery) -> Result<LibraryListData> {
     let items = repo.list_items(&query).await?;
     Ok(LibraryListData { items })
+}
+
+/// Genre counts and shared-book links for the statistics chord chart.
+pub async fn genre_links(
+    repo: &LibraryRepository,
+    scope: ContentTypeFilter,
+) -> Result<GenreLinksData> {
+    let subjects = repo.genre_subjects(scope).await?;
+    Ok(build_genre_links(&subjects))
 }
 
 /// Fetch all user collections with their books in KOReader's manual order.

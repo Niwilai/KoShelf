@@ -184,6 +184,20 @@ pages-label = { $count ->
 reading-statistics = Lesestatistiken
 overall-statistics = Gesamtstatistiken
 weekly-statistics = Wochenstatistiken
+genre-links = Genres
+genre-links-description = Ein Band verbindet zwei Genres, die auf denselben Büchern stehen. Zeige auf ein Genre, um seine Partner zu sehen.
+genre-links-chart = Genreverbindungen
+genre-links-empty = In dieser Bibliothek gibt es noch keine Genres. Genres kommen aus den Buchmetadaten.
+genre-links-loading = Genres werden geladen
+genre-links-error = Genres konnten nicht geladen werden.
+genre-links-books = { $count ->
+    [one] { $count } Buch
+   *[other] { $count } Bücher
+}
+genre-links-pair = { $count ->
+    [one] { $count } Buch trägt beide
+   *[other] { $count } Bücher tragen beide
+}
 yearly-statistics = Jährliche Statistiken
 total-read-time = Gesamte Lesezeit
 total-pages-read = Gesamte gelesene Seiten

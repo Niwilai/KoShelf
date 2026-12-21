@@ -36,6 +36,10 @@ site/
     │   ├── comics.json         # Comics only (filtered subset)
     │   ├── <item-id>.json      # Per-item detail (all includes expanded)
     │   └── ...
+    ├── genre-links/
+    │   ├── all.json            # Genre counts and shared-book links
+    │   ├── books.json
+    │   └── comics.json
     └── reading/
         ├── summary.json        # Per-scope reading summaries
         ├── periods.json        # All available time periods

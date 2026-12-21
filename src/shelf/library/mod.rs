@@ -1,6 +1,7 @@
 //! Library-domain boundaries for list/detail queries and item persistence.
 
 pub mod build;
+pub mod genre_links;
 pub mod item_mapping;
 pub mod page_activity;
 pub mod queries;
@@ -9,7 +10,7 @@ pub mod service;
 pub(crate) use build::upsert_captured_item;
 pub use page_activity::page_activity;
 pub use queries::{LibraryDetailQuery, LibraryListQuery};
-pub use service::{collections, detail, list};
+pub use service::{collections, detail, genre_links, list};
 
 /// Case-insensitive lookup into `stats_by_md5`.
 pub(crate) fn lookup_stat_book<'a>(

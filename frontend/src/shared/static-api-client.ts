@@ -16,6 +16,7 @@ import type {
     ExportPageActivityData,
     ExportReadingPeriods,
     ExportSite,
+    GenreLinksData,
     LibraryDetailData,
     LibraryListData,
     LibraryListItem,
@@ -142,6 +143,14 @@ export class StaticApiClient implements ApiClient {
 
     async getItem(id: string): Promise<LibraryDetailData> {
         return (await fetchJson(`/data/items/${id}.json`)) as LibraryDetailData;
+    }
+
+
+    async getGenreLinks(scope?: ScopeValue): Promise<GenreLinksData> {
+        const selectedScope = normalizeScope(scope);
+        return this.fetchCached<GenreLinksData>(
+            `/data/genre-links/${selectedScope}.json`,
+        );
     }
 
     async getReadingSummary(

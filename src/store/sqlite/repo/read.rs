@@ -44,6 +44,21 @@ impl LibraryRepository {
             .context("Failed to load reading taste metadata")
     }
 
+    /// Subject tags for the genre chord chart, filtered by content type.
+    pub async fn genre_subjects(
+        &self,
+        scope: crate::server::api::responses::common::ContentTypeFilter,
+    ) -> Result<Vec<Vec<String>>> {
+        let rows: Vec<(sqlx::types::Json<Vec<String>>,)> = sqlx::query_as(
+            "SELECT subjects_json FROM library_items WHERE (?1 IS NULL OR content_type = ?1) ORDER BY id",
+        )
+        .bind(scope.sql_value())
+        .fetch_all(&self.pool)
+        .await
+        .context("Failed to load genre subjects")?;
+        Ok(rows.into_iter().map(|(subjects,)| subjects.0).collect())
+    }
+
     /// List items matching the given query, sorted with a deterministic
     /// `id` tiebreaker.
     pub async fn list_items(&self, query: &LibraryListQuery) -> Result<Vec<LibraryListItem>> {

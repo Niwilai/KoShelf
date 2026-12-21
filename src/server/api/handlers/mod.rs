@@ -6,8 +6,8 @@ mod reading;
 mod site;
 pub(crate) use events::events_stream;
 pub(crate) use library::{
-    all_annotations, collections, delete_annotation, item_detail, item_page_activity, items,
-    update_annotation, update_item,
+    all_annotations, collections, delete_annotation, genre_links, item_detail,
+    item_page_activity, items, update_annotation, update_item,
 };
 pub(crate) use reading::{
     reading_available_periods, reading_calendar, reading_completions, reading_metrics,

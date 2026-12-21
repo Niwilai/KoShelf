@@ -66,6 +66,21 @@ pub(crate) async fn collections(State(state): State<ServerState>) -> ApiResult<i
     Ok(Json(ApiResponse::new(payload)))
 }
 
+pub(crate) async fn genre_links(
+    State(state): State<ServerState>,
+    Query(query): Query<ScopeQuery>,
+) -> ApiResult<impl IntoResponse> {
+    let scope = parse_scope(query.scope.as_deref())?;
+    let payload = library::genre_links(&state.library_repo, scope)
+        .await
+        .map_err(|e| {
+            warn!("Failed to load genre links: {}", e);
+            ApiResponseError::internal_server_error()
+        })?;
+
+    Ok(Json(ApiResponse::new(payload)))
+}
+
 pub(crate) async fn items(
     State(state): State<ServerState>,
     Query(query): Query<ScopeQuery>,

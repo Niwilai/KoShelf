@@ -122,6 +122,33 @@ Capability flags:
 
 ---
 
+### `GET /api/genre-links`
+
+Returns the most common genres in the library and the books that carry two of those genres together. The statistics page draws this as a circle of genres with a ribbon for each shared pair.
+
+**Parameters:**
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `scope` | string | No | `all` | Content type filter: `all`, `books`, `comics` |
+
+**Response:**
+
+```json
+{
+  "genres": [{ "name": "Fiction", "books": 3 }],
+  "links": [{ "source": "Fiction", "target": "Classics", "books": 2 }],
+  "book_count": 36,
+  "books_with_genres": 23,
+  "books_without_genres": 13,
+  "genre_total": 56
+}
+```
+
+`genres` keeps the ten genres with the most books. `links` keeps the strongest shared pairs among those genres.
+
+---
+
 ### `GET /api/items`
 
 Returns all library items with optional filtering and sorting.

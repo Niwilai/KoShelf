@@ -184,6 +184,20 @@ pages-label = { $count ->
 reading-statistics = Reading Statistics
 overall-statistics = Overall Statistics
 weekly-statistics = Weekly Statistics
+genre-links = Genres
+genre-links-description = A ribbon joins two genres found on the same books. Hover a genre to see its partners.
+genre-links-chart = Genre connections
+genre-links-empty = No genres in this library yet. Genres come from book metadata.
+genre-links-loading = Loading genres
+genre-links-error = Couldn't load genres.
+genre-links-books = { $count ->
+    [one] { $count } book
+   *[other] { $count } books
+}
+genre-links-pair = { $count ->
+    [one] { $count } book carries both
+   *[other] { $count } books carry both
+}
 yearly-statistics = Yearly Statistics
 total-read-time = Total Read Time
 total-pages-read = Total Pages Read

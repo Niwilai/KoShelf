@@ -253,6 +253,26 @@ export interface CustomEdit {
     has_custom_cover: boolean;
     issues: string[];
 }
+export interface GenreCount {
+    name: string;
+    books: number;
+}
+
+export interface GenreLink {
+    source: string;
+    target: string;
+    books: number;
+}
+
+export interface GenreLinksData {
+    genres: GenreCount[];
+    links: GenreLink[];
+    book_count: number;
+    books_with_genres: number;
+    books_without_genres: number;
+    genre_total: number;
+}
+
 export interface LibraryDetailItem {
     custom_edit?: CustomEdit | null;
     /** Retired-record retention in days (0 = immediate) or `'forever'`. */
