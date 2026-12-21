@@ -4,6 +4,31 @@
 //! These types are used for the write path only, except `FingerprintRow`
 //! which is also read back for incremental build reconciliation.
 
+/// A library book the Time to Read card may offer for a sitting.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct TimeToReadSource {
+    pub id: String,
+    pub title: String,
+    pub cover_url: String,
+    pub content_type: String,
+    pub status: String,
+    pub progress_percentage: Option<f64>,
+    pub last_open_at: Option<String>,
+    pub partial_md5_checksum: Option<String>,
+    pub pages: Option<i64>,
+    pub total_reading_time_sec: Option<i64>,
+}
+
+/// Cover and title for a book that may appear in the dashboard week.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct WeekCoverBook {
+    pub id: String,
+    pub title: String,
+    pub cover_url: String,
+    pub content_type: String,
+    pub partial_md5_checksum: Option<String>,
+}
+
 /// Metadata used to attribute reading time without loading book details individually.
 #[derive(Debug, sqlx::FromRow)]
 pub struct ReadingTasteMetadata {

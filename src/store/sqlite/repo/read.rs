@@ -37,6 +37,33 @@ impl LibraryRepository {
         .context("Failed to list sidecar positions")
     }
 
+    /// Books the Time to Read card can time: marked reading, or not yet started.
+    pub async fn time_to_read_sources(&self) -> Result<Vec<super::rows::TimeToReadSource>> {
+        sqlx::query_as(
+            "SELECT id, title, cover_url, content_type, status, progress_percentage,
+                    last_open_at, partial_md5_checksum,
+                    COALESCE(pagemap_doc_pages, doc_pages, parser_pages) AS pages,
+                    total_reading_time_sec
+             FROM library_items
+             WHERE is_archived = 0 AND content_type = 'book'
+             ORDER BY id",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .context("Failed to load time-to-read books")
+    }
+
+    /// Titles and covers used to stack the books read on each dashboard day.
+    pub async fn week_cover_books(&self) -> Result<Vec<super::rows::WeekCoverBook>> {
+        sqlx::query_as(
+            "SELECT id, title, cover_url, content_type, partial_md5_checksum
+             FROM library_items ORDER BY id",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .context("Failed to load week cover books")
+    }
+
     pub async fn reading_taste_metadata(&self) -> Result<Vec<super::rows::ReadingTasteMetadata>> {
         sqlx::query_as("SELECT id, partial_md5_checksum, authors_json, subjects_json, language, series_json FROM library_items ORDER BY id")
             .fetch_all(&self.pool)

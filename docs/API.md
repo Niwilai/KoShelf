@@ -1015,9 +1015,18 @@ Library list and collection items additionally expose `highlight_count` and
 nullable `estimated_remaining_seconds` for automatic collections.
 
 `GET /api/dashboard` (serve mode) returns the logical `day`, `has_reading_data`,
-`streaks` (current/longest), seven `week` entries (`day`, `reading_time_sec`), and a
-nullable `quote` using the all-annotations item shape. The first request of a day
-persists the selected highlight reference in the application DB.
+`streaks` (current/longest), seven `week` entries, `previous_week_reading_time_sec`,
+and a nullable `quote` using the all-annotations item shape. Each week entry has
+`day`, `reading_time_sec`, and `books`: the library books read that day, most read
+first, at most three, each with `id`, `title`, `cover_url`, and `content_type`.
+`previous_week_reading_time_sec` is the reading time in the seven days before that
+week. `time_to_read` lists books a sitting can move: books marked reading,
+most recently opened first, then unread books, each with `id`, `title`,
+`cover_url`, `content_type`, `progress` from 0 to 100, and `seconds_left`. The
+remaining time for a started book follows the bookmark and the time already spent, the same way BookOrbit estimates it. The
+first request of a day persists the selected highlight reference in the
+application DB.
+
 
 `GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
 `range` accepts `30`, `90` (default), `365`, or `all`; other values return HTTP 400.

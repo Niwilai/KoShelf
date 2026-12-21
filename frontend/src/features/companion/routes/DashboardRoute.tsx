@@ -27,6 +27,8 @@ import { buildRoutePath } from '../../../app/routes/route-registry';
 import { companionApi } from '../api';
 import { ReadingInsights } from '../components/ReadingInsights';
 import { YearlyGoal } from '../components/YearlyGoal';
+import { TimeToReadCard } from '../components/TimeToReadCard';
+import { YourWeekCard } from '../components/YourWeekCard';
 
 function QuoteBookCover({ src }: { src: string }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -146,6 +148,12 @@ export function DashboardRoute() {
                                     </section>
                                     <YearlyGoal day={data.day} />
                                 </div>
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                    <YourWeekCard data={data} />
+                                    <TimeToReadCard
+                                        books={data.time_to_read ?? []}
+                                    />
+                                </div>
                                 <div className="grid lg:grid-cols-5 gap-6 items-start">
                                     <section
                                         aria-labelledby="dashboard-streak-heading"
@@ -190,6 +198,7 @@ export function DashboardRoute() {
                                         </p>
                                         <ul
                                             className="grid grid-cols-7 gap-2 mt-7"
+                                            data-dashboard-streak-week=""
                                             aria-label={translation.get(
                                                 'dashboard-week',
                                             )}

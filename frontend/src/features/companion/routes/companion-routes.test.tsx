@@ -261,7 +261,37 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
         week: Array.from({ length: 7 }, (_, index) => ({
             day: `2026-12-${String(index + 3).padStart(2, '0')}`,
             reading_time_sec: index > 2 && index < 6 ? 600 : 0,
+            books:
+                index === 5
+                    ? [
+                          {
+                              id: 'emma',
+                              title: 'Emma',
+                              cover_url: '/covers/emma.webp',
+                              content_type: 'book' as const,
+                          },
+                      ]
+                    : [],
         })),
+        previous_week_reading_time_sec: 600,
+        time_to_read: [
+            {
+                id: 'dune',
+                title: 'Dune',
+                cover_url: '/covers/dune.webp',
+                content_type: 'book',
+                progress: 40,
+                seconds_left: 7200,
+            },
+            {
+                id: 'emma',
+                title: 'Emma',
+                cover_url: '/covers/emma.webp',
+                content_type: 'book',
+                progress: 0,
+                seconds_left: 1200,
+            },
+        ],
         quote: {
             id: 'quote',
             item_id: 'book',
@@ -296,7 +326,28 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
             .querySelector('a[href="/books/book"] img')
             ?.getAttribute('src'),
     ).toBe('/covers/a-book.webp');
-    expect(container.querySelectorAll('li')).toHaveLength(7);
+    expect(container.textContent).toContain('dashboard-your-week');
+    expect(container.textContent).toContain('dashboard-your-week-more');
+    expect(container.textContent).toContain('dashboard-time-to-read');
+    expect(container.textContent).toContain('dashboard-time-to-read-finish');
+    expect(container.textContent).toContain('+15%');
+    expect(container.querySelector('a[href="/books/emma"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/books/dune"]')).not.toBeNull();
+    expect(
+        container
+            .querySelector(
+                '[aria-labelledby="dashboard-your-week-heading"] img',
+            )
+            ?.getAttribute('src'),
+    ).toBe('/covers/emma.webp');
+    expect(
+        container.querySelectorAll('[data-dashboard-streak-week] li'),
+    ).toHaveLength(7);
+    expect(
+        container.querySelectorAll(
+            '[aria-labelledby="dashboard-your-week-heading"] li',
+        ),
+    ).toHaveLength(7);
     await act(async () => vi.advanceTimersByTimeAsync(60_050));
     expect(container.textContent).toContain('Tomorrow’s passage');
     expect(container.textContent).not.toContain('Today’s saved passage');
@@ -309,11 +360,15 @@ it('shows helpful dashboard states without statistics or annotations', async () 
         has_reading_data: false,
         streaks: { current: { days: 0 }, longest: { days: 0 } },
         week: [],
+        previous_week_reading_time_sec: 0,
+        time_to_read: [],
         quote: null,
     });
     await render(<DashboardRoute />);
     await flush();
     expect(container.textContent).toContain('dashboard-no-history');
+    expect(container.textContent).toContain('dashboard-your-week');
+    expect(container.textContent).toContain('dashboard-time-to-read-empty');
     expect(container.textContent).toContain('dashboard-no-quotes-help');
     expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
     expect(api.getReadingSummary).not.toHaveBeenCalled();
@@ -343,6 +398,8 @@ function dashboard(day = '2026-12-09'): DashboardData {
         has_reading_data: true,
         streaks: { current: { days: 0 }, longest: { days: 0 } },
         week: [],
+        previous_week_reading_time_sec: 0,
+        time_to_read: [],
         quote: null,
     };
 }

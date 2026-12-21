@@ -41,11 +41,32 @@ export interface SyncOverview {
     statistics_modified_at: string | null;
     history: SyncRun[];
 }
+export interface DashboardWeekBook {
+    id: string;
+    title: string;
+    cover_url: string;
+    content_type: 'book' | 'comic';
+}
+export interface DashboardWeekDay {
+    day: string;
+    reading_time_sec: number;
+    books?: DashboardWeekBook[];
+}
+export interface DashboardTimeToReadBook {
+    id: string;
+    title: string;
+    cover_url: string;
+    content_type: 'book' | 'comic';
+    progress: number;
+    seconds_left: number;
+}
 export interface DashboardData {
     day: string;
     has_reading_data: boolean;
     streaks: ReadingStreaks;
-    week: { day: string; reading_time_sec: number }[];
+    week: DashboardWeekDay[];
+    previous_week_reading_time_sec?: number;
+    time_to_read?: DashboardTimeToReadBook[];
     quote: AllAnnotationsEntry | null;
 }
 export type InsightsRange = '30' | '90' | '365' | 'all';

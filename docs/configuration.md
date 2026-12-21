@@ -357,7 +357,12 @@ when it fails; it is not an atomic rollback of the library.
 ### Dashboard
 
 Serve mode opens on Dashboard, with the current and longest reading streak, the
-last seven reading days, and a quote of the day. Streaks count days with positive
+last seven reading days, and a quote of the day. Your Week stacks the covers of
+the books read on each of those days, most read on top, and compares that week's
+reading time with the seven days before it. Time to Read shows how far a sitting
+of 15 minutes, 30 minutes, an hour, or two hours would take the books marked
+reading, most recently opened first, and then unread books, and remembers the
+sitting you chose. Streaks count days with positive
 recorded reading time; a streak ending yesterday remains active until today ends.
 The configured timezone and day-start setting define the reading day. New activity
 appears after syncing the device.
