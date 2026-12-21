@@ -302,6 +302,7 @@ error-state =
 library-sort =
     .last-opened = Sort: Last Opened
     .alphabetical = Sort: A–Z
+    .goodreads = Sort: Goodreads
 sort-order =
     .aria-label-toggle = Toggle sort order
     .newest-first = { sort-order.aria-label-toggle } - Current: Newest First

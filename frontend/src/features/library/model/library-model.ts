@@ -25,9 +25,15 @@ export const LIBRARY_FILTER_VALUES = [
 
 export type LibraryFilterValue = (typeof LIBRARY_FILTER_VALUES)[number];
 
-export const LIBRARY_SORT_VALUES = ['last-opened', 'alphabetical'] as const;
+export const LIBRARY_SORT_VALUES = [
+    'last-opened',
+    'alphabetical',
+    'goodreads',
+] as const;
 
 export type LibrarySortOrder = (typeof LIBRARY_SORT_VALUES)[number];
+
+export type GoodreadsRatingById = ReadonlyMap<string, number | null>;
 
 const DEFAULT_SECTION_STATE: LibrarySectionVisibilityState = {
     reading: true,
@@ -96,6 +102,18 @@ export function normalizeLibrarySortOrder(
     return 'last-opened';
 }
 
+export function nextLibrarySortOrder(
+    current: LibrarySortOrder,
+    collection: LibraryCollection,
+): LibrarySortOrder {
+    const choices: readonly LibrarySortOrder[] =
+        collection === 'books'
+            ? LIBRARY_SORT_VALUES
+            : ['last-opened', 'alphabetical'];
+    const index = choices.indexOf(current);
+    return choices[(index + 1) % choices.length] ?? 'last-opened';
+}
+
 function compareAlphabetical(
     left: LibraryListItem,
     right: LibraryListItem,
@@ -117,9 +135,28 @@ function compareLastOpened(
     return compareAlphabetical(left, right);
 }
 
+function compareGoodreads(
+    ratings: GoodreadsRatingById,
+    left: LibraryListItem,
+    right: LibraryListItem,
+): number {
+    const leftRating = ratings.get(left.id);
+    const rightRating = ratings.get(right.id);
+    const leftKnown = typeof leftRating === 'number';
+    const rightKnown = typeof rightRating === 'number';
+    if (leftKnown && rightKnown && leftRating !== rightRating) {
+        return rightRating - leftRating;
+    }
+    if (leftKnown !== rightKnown) {
+        return leftKnown ? -1 : 1;
+    }
+    return compareAlphabetical(left, right);
+}
+
 export function bucketLibraryItems(
     items: LibraryListItem[],
     sortOrder: LibrarySortOrder = 'last-opened',
+    goodreadsRatings?: GoodreadsRatingById,
 ): LibrarySectionBuckets {
     const buckets: LibrarySectionBuckets = {
         reading: [],
@@ -133,7 +170,12 @@ export function bucketLibraryItems(
     });
 
     const compareFn =
-        sortOrder === 'alphabetical' ? compareAlphabetical : compareLastOpened;
+        sortOrder === 'alphabetical'
+            ? compareAlphabetical
+            : sortOrder === 'goodreads'
+              ? (left: LibraryListItem, right: LibraryListItem) =>
+                    compareGoodreads(goodreadsRatings ?? new Map(), left, right)
+              : compareLastOpened;
 
     LIBRARY_SECTION_KEYS.forEach((sectionKey) => {
         buckets[sectionKey].sort(compareFn);

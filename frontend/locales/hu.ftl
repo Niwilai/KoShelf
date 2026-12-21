@@ -280,6 +280,7 @@ error-state =
 library-sort =
     .last-opened = Rendezés: Utoljára megnyitott
     .alphabetical = Rendezés: A–Z
+    .goodreads = Rendezés: Goodreads
 sort-order =
     .aria-label-toggle = Rendezési sorrend megváltoztatása
     .newest-first = { sort-order.aria-label-toggle } - Jelenleg: Legújabb elöl

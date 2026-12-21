@@ -330,6 +330,7 @@ error-state =
 library-sort =
     .last-opened = Сортировка: Последнее открытие
     .alphabetical = Сортировка: А–Я
+    .goodreads = Сортировка: Goodreads
 sort-order =
     .aria-label-toggle = Переключить порядок сортировки
     .newest-first = { sort-order.aria-label-toggle } - Текущий: Сначала новые

@@ -9,7 +9,9 @@ import {
     detailRouteIdForCollection,
 } from '../../../app/routes/route-registry';
 import { translation } from '../../../shared/i18n';
+import { isServeMode } from '../../../shared/api';
 import { useLazyImageSource } from '../../../shared/lib/dom/useLazyImageSource';
+import { useGoodreadsRatingQuery } from '../hooks/useLibraryQueries';
 import { createDetailReturnState } from '../../../shared/lib/navigation/detail-return-state';
 import { AvailabilityBadge } from './AvailabilityBadge';
 import type { LibraryListItem } from '../api/library-data';
@@ -26,12 +28,14 @@ type LibraryCardProps = {
     item: LibraryListItem;
     collection: LibraryCollection;
     sectionKey: LibrarySectionKey;
+    showGoodreadsRating?: boolean;
 };
 
 export function LibraryCard({
     item,
     collection,
     sectionKey,
+    showGoodreadsRating = false,
 }: LibraryCardProps) {
     const location = useLocation();
     const detailPath = buildRoutePath(detailRouteIdForCollection(collection), {
@@ -39,6 +43,19 @@ export function LibraryCard({
     });
     const primaryAuthor = item.authors[0];
     const annotationCount = item.annotation_count ?? 0;
+    const goodreadsQuery = useGoodreadsRatingQuery(
+        item.id,
+        showGoodreadsRating && collection === 'books' && isServeMode(),
+    );
+    const goodreadsRating =
+        typeof goodreadsQuery.data?.rating === 'number'
+            ? goodreadsQuery.data.rating
+            : null;
+    const goodreadsText =
+        showGoodreadsRating && goodreadsRating !== null
+            ? (Math.round(goodreadsRating * 100) / 100).toFixed(2)
+            : null;
+    const goodreadsCount = goodreadsQuery.data?.rating_count ?? 0;
     const progressPercentage = toProgressPercentage(item.progress_percentage);
     const seriesDisplay = formatSeriesDisplay(item.series);
 
@@ -55,11 +72,18 @@ export function LibraryCard({
     });
 
     const detailsAriaLabel = useMemo(() => {
-        if (primaryAuthor) {
-            return `${item.title} ${translation.get('by')} ${primaryAuthor}`;
+        const title = primaryAuthor
+            ? `${item.title} ${translation.get('by')} ${primaryAuthor}`
+            : item.title;
+        if (goodreadsText === null) {
+            return title;
         }
-        return item.title;
-    }, [item.title, primaryAuthor]);
+        const ratingLabel = `${translation.get('goodreads-rating')} ${goodreadsText}`;
+        if (goodreadsCount > 0) {
+            return `${title}, ${ratingLabel}, ${translation.get('goodreads-ratings-count', goodreadsCount)}`;
+        }
+        return `${title}, ${ratingLabel}`;
+    }, [goodreadsCount, goodreadsText, item.title, primaryAuthor]);
     const detailReturnState = createDetailReturnState(
         location.pathname,
         location.search,
@@ -137,6 +161,25 @@ export function LibraryCard({
                             />
                             <span className="font-medium">
                                 {annotationCount}
+                            </span>
+                        </div>
+                    )}
+
+                    {goodreadsText !== null && (
+                        <div
+                            className={`absolute left-2 ${item.availability === 'archived' || item.availability === 'metadata' ? 'bottom-8' : 'bottom-2'} bg-black/75 text-white text-xs px-1.5 py-0.5 rounded-md shadow-lg flex items-center gap-1`}
+                            title={
+                                goodreadsCount > 0
+                                    ? `${translation.get('goodreads-rating')} ${goodreadsText}, ${translation.get('goodreads-ratings-count', goodreadsCount)}`
+                                    : `${translation.get('goodreads-rating')} ${goodreadsText}`
+                            }
+                        >
+                            <FaStar
+                                className="w-3 h-3 text-yellow-300"
+                                aria-hidden="true"
+                            />
+                            <span className="font-medium tabular-nums">
+                                {goodreadsText}
                             </span>
                         </div>
                     )}

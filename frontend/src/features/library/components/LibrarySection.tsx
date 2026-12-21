@@ -13,6 +13,7 @@ type LibrarySectionProps = {
     collection: LibraryCollection;
     visible: boolean;
     onToggle: () => void;
+    showGoodreadsRating?: boolean;
 };
 
 const SECTION_BADGES: Record<LibrarySectionKey, string> = {
@@ -36,6 +37,7 @@ export function LibrarySection({
     collection,
     visible,
     onToggle,
+    showGoodreadsRating = false,
 }: LibrarySectionProps) {
     const badgeClass = SECTION_BADGES[sectionKey];
 
@@ -61,6 +63,7 @@ export function LibrarySection({
                         item={item}
                         collection={collection}
                         sectionKey={sectionKey}
+                        showGoodreadsRating={showGoodreadsRating}
                     />
                 ))}
             </div>

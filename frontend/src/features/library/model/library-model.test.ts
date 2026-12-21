@@ -4,6 +4,7 @@ import {
     bucketLibraryItems,
     itemMatchesAvailability,
     itemMatchesSearch,
+    nextLibrarySortOrder,
     sectionMatchesFilter,
 } from './library-model';
 
@@ -42,6 +43,37 @@ describe('archive availability filtering', () => {
         const item: LibraryListItem = { ...base, availability: 'metadata' };
         expect(itemMatchesAvailability(item, 'available')).toBe(true);
         expect(itemMatchesAvailability(item, 'archived')).toBe(false);
+    });
+    it('sorts a section by Goodreads rating and leaves unknown ratings last', () => {
+        const items = [
+            { ...base, id: 'low', title: 'Low' },
+            { ...base, id: 'missing', title: 'Missing' },
+            { ...base, id: 'high', title: 'High' },
+            { ...base, id: 'none', title: 'None' },
+            { ...base, id: 'tied', title: 'Tied' },
+        ];
+        const ratings = new Map<string, number | null>([
+            ['low', 3.2],
+            ['high', 4.8],
+            ['none', null],
+            ['tied', 4.8],
+        ]);
+        expect(
+            bucketLibraryItems(items, 'goodreads', ratings).reading.map(
+                (item) => item.id,
+            ),
+        ).toEqual(['high', 'tied', 'low', 'missing', 'none']);
+    });
+    it('cycles books through Goodreads and keeps comics on the two shelf sorts', () => {
+        expect(nextLibrarySortOrder('last-opened', 'books')).toBe(
+            'alphabetical',
+        );
+        expect(nextLibrarySortOrder('alphabetical', 'books')).toBe('goodreads');
+        expect(nextLibrarySortOrder('goodreads', 'books')).toBe('last-opened');
+        expect(nextLibrarySortOrder('alphabetical', 'comics')).toBe(
+            'last-opened',
+        );
+        expect(nextLibrarySortOrder('goodreads', 'comics')).toBe('last-opened');
     });
     it('combines archive selection with search and reading status', () => {
         const buckets = bucketLibraryItems(items);

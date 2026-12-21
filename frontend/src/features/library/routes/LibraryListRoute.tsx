@@ -18,7 +18,10 @@ import { LibraryEmptyState } from '../components/LibraryEmptyState';
 import { LibraryHeader } from '../components/LibraryHeader';
 import { LibrarySection } from '../components/LibrarySection';
 import { useLibraryHoverPreviewEffect } from '../hooks/useLibraryHoverPreviewEffect';
-import { useLibraryListQuery } from '../hooks/useLibraryQueries';
+import {
+    useGoodreadsShelfRatings,
+    useLibraryListQuery,
+} from '../hooks/useLibraryQueries';
 import {
     LIBRARY_FILTER_VALUES,
     LIBRARY_SECTION_KEYS,
@@ -27,6 +30,7 @@ import {
     itemMatchesSearch,
     itemMatchesAvailability,
     libraryTitleTranslationKey,
+    nextLibrarySortOrder,
     normalizeLibraryFilterValue,
     normalizeLibrarySortOrder,
     normalizeSearchTerm,
@@ -126,10 +130,37 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
         isPlaceholderData: listQuery.isPlaceholderData,
     });
     const listData = listTransition.displayData;
+    const goodreadsSort = collection === 'books' && sortOrder === 'goodreads';
+    const goodreadsItemIds = useMemo(
+        () =>
+            goodreadsSort ? (listData?.items ?? []).map((item) => item.id) : [],
+        [goodreadsSort, listData?.items],
+    );
+    const goodreadsQueries = useGoodreadsShelfRatings(
+        goodreadsSort,
+        goodreadsItemIds,
+    );
+    const goodreadsRatings = useMemo(() => {
+        const ratings = new Map<string, number | null>();
+        goodreadsItemIds.forEach((id, index) => {
+            const query = goodreadsQueries[index];
+            if (!query || query.isPending) {
+                return;
+            }
+            const rating = query.data?.rating;
+            ratings.set(id, typeof rating === 'number' ? rating : null);
+        });
+        return ratings;
+    }, [goodreadsItemIds, goodreadsQueries]);
 
     const sectionBuckets = useMemo(
-        () => bucketLibraryItems(listData?.items ?? [], sortOrder),
-        [listData?.items, sortOrder],
+        () =>
+            bucketLibraryItems(
+                listData?.items ?? [],
+                goodreadsSort ? 'goodreads' : sortOrder,
+                goodreadsRatings,
+            ),
+        [goodreadsRatings, goodreadsSort, listData?.items, sortOrder],
     );
 
     const hasUnreadItems = sectionBuckets.unread.length > 0;
@@ -161,12 +192,11 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
     }, []);
     const handleSortToggle = useCallback(() => {
         setSortOrder((prev) => {
-            const next =
-                prev === 'last-opened' ? 'alphabetical' : 'last-opened';
+            const next = nextLibrarySortOrder(prev, collection);
             patchRouteState(routeId, 'local', { sortOrder: next });
             return next;
         });
-    }, [routeId]);
+    }, [collection, routeId]);
 
     useEffect(() => {
         patchRouteState(routeId, 'session', {
@@ -414,6 +444,7 @@ export function LibraryListRoute({ collection }: LibraryListRouteProps) {
                                             )}
                                             items={section.items}
                                             collection={collection}
+                                            showGoodreadsRating={goodreadsSort}
                                             visible={visible}
                                             onToggle={() =>
                                                 toggleSection(
