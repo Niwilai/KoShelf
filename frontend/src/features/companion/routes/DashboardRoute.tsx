@@ -121,7 +121,7 @@ export function DashboardRoute() {
                                         />
                                     </Link>
                                 </div>
-                                <div className="grid grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                                     <section
                                         aria-labelledby="dashboard-read-today-tile"
                                         className="flex h-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-card px-6 py-5 shadow-sm"
@@ -148,16 +148,16 @@ export function DashboardRoute() {
                                     </section>
                                     <YearlyGoal day={data.day} />
                                 </div>
-                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                                     <YourWeekCard data={data} />
                                     <TimeToReadCard
                                         books={data.time_to_read ?? []}
                                     />
                                 </div>
-                                <div className="grid lg:grid-cols-5 gap-6 items-start">
+                                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                                     <section
                                         aria-labelledby="dashboard-streak-heading"
-                                        className="lg:col-span-2 rounded-2xl bg-linear-to-br from-slate-900 to-sky-950 text-white p-6 md:p-8 shadow-sm"
+                                        className="h-full rounded-2xl bg-linear-to-br from-slate-900 to-sky-950 text-white p-6 md:p-8 shadow-sm"
                                     >
                                         <div className="flex items-center gap-2 text-sky-200">
                                             <LuFlame
@@ -273,7 +273,7 @@ export function DashboardRoute() {
                                     </section>
                                     <section
                                         aria-labelledby="dashboard-quote-heading"
-                                        className="lg:col-span-3 min-w-0 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-linear-to-br from-amber-50/80 via-stone-50 to-white dark:from-stone-800 dark:via-dark-850 dark:to-dark-900 p-6 md:p-9 shadow-sm"
+                                        className="h-full min-w-0 rounded-2xl border border-stone-200/80 dark:border-stone-700/60 bg-linear-to-br from-amber-50/80 via-stone-50 to-white dark:from-stone-800 dark:via-dark-850 dark:to-dark-900 p-6 md:p-9 shadow-sm"
                                     >
                                         <div className="flex items-center justify-between gap-3">
                                             <h3
