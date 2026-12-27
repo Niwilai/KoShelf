@@ -28,6 +28,7 @@ import {
     type SectionName,
 } from '../model/statistics-model';
 import { GenreLinksSection } from '../sections/GenreLinksSection';
+import { WhereYouStopSection } from '../sections/WhereYouStopSection';
 import { OverallStatsSection } from '../sections/OverallStatsSection';
 import { ReadingStreakSection } from '../sections/ReadingStreakSection';
 import { StatisticsEmptyState } from '../sections/StatisticsEmptyState';
@@ -276,6 +277,11 @@ export function StatisticsRoute() {
                             showPageEmptyState ? (
                                 <>
                                     <StatisticsEmptyState />
+                                    <WhereYouStopSection
+                                        visible={sectionState['where-you-stop']}
+                                        onToggle={toggleSection}
+                                        scope={scope}
+                                    />
                                     <GenreLinksSection
                                         visible={sectionState['genre-links']}
                                         onToggle={toggleSection}
@@ -333,6 +339,12 @@ export function StatisticsRoute() {
                                         onSelectWeek={setSelectedWeekKey}
                                         weeklyStats={weeklyStats}
                                         loading={weeklyLoading}
+                                    />
+
+                                    <WhereYouStopSection
+                                        visible={sectionState['where-you-stop']}
+                                        onToggle={toggleSection}
+                                        scope={scope}
                                     />
 
                                     <GenreLinksSection

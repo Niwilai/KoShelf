@@ -198,6 +198,24 @@ genre-links-pair = { $count ->
     [one] { $count } Buch trägt beide
    *[other] { $count } Bücher tragen beide
 }
+where-you-stop = Wo du aufhörst
+where-you-stop-description = Wie weit die begonnenen Bücher gekommen sind, und wo die zur Seite gelegten Bücher stehen geblieben sind.
+where-you-stop-chart = Lesefortschritt
+where-you-stop-started = Begonnen
+where-you-stop-quarter = 25 % erreicht
+where-you-stop-half = 50 % erreicht
+where-you-stop-three-quarters = 75 % erreicht
+where-you-stop-finished = Beendet
+where-you-stop-stopped = Zur Seite gelegt
+where-you-stop-before-quarter = Vor 25 %
+where-you-stop-quarter-half = 25 % bis 50 %
+where-you-stop-half-three-quarters = 50 % bis 75 %
+where-you-stop-after-three-quarters = Nach 75 %
+where-you-stop-empty = In dieser Bibliothek gibt es noch keine begonnenen Bücher.
+where-you-stop-loading = Lesefortschritt wird geladen
+where-you-stop-error = Lesefortschritt konnte nicht geladen werden.
+where-you-stop-none-stopped = Kein Buch liegt auf Eis.
+where-you-stop-progress = { $percent } %
 yearly-statistics = Jährliche Statistiken
 total-read-time = Gesamte Lesezeit
 total-pages-read = Gesamte gelesene Seiten

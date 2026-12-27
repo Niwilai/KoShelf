@@ -19,6 +19,7 @@ export const SECTION_NAMES = [
     'reading-streak',
     'yearly-stats',
     'weekly-stats',
+    'where-you-stop',
     'genre-links',
 ] as const;
 
@@ -101,6 +102,7 @@ export function defaultSectionState(): SectionVisibilityState {
         'reading-streak': true,
         'yearly-stats': true,
         'weekly-stats': true,
+        'where-you-stop': true,
         'genre-links': true,
     };
 }
