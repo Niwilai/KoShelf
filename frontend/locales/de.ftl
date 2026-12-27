@@ -699,6 +699,22 @@ dashboard-yearly-goal-set = Ziel setzen
 dashboard-yearly-goal-edit = Ziel ändern
 dashboard-yearly-goal-progress = { $done } von { $goal }
 dashboard-yearly-goal-reached = Du hast das Jahresziel erreicht.
+dashboard-books-left = Bücher, die noch vor dir liegen
+dashboard-books-left-count = { $count ->
+    [one] { $count } Buch
+   *[other] { $count } Bücher
+}
+dashboard-books-left-pace = { $count ->
+    [one] { $count } Buch im letzten Jahr beendet
+   *[other] { $count } Bücher im letzten Jahr beendet
+}
+dashboard-books-left-years = Noch { $years } Jahre, von { $age } bis { $until }
+dashboard-books-left-empty = Beende in diesem Jahr ein Buch, um zu sehen, wie viele noch vor dir liegen.
+dashboard-books-left-help = In diesem Tempo passen so viele Bücher noch in die Jahre, die vor dir liegen.
+dashboard-books-left-edit = Alter ändern
+dashboard-books-left-age = Dein Alter
+dashboard-books-left-until = Lesen bis
+dashboard-books-left-save = Alter speichern
 
 # Reading hours and taste
 insights-heading = Deine Lesegewohnheiten

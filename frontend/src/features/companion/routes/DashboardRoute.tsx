@@ -26,6 +26,7 @@ import { PageErrorState } from '../../../shared/ui/feedback/PageErrorState';
 import { buildRoutePath } from '../../../app/routes/route-registry';
 import { companionApi } from '../api';
 import { ReadingInsights } from '../components/ReadingInsights';
+import { BooksLeft } from '../components/BooksLeft';
 import { YearlyGoal } from '../components/YearlyGoal';
 import { TimeToReadCard } from '../components/TimeToReadCard';
 import { YourWeekCard } from '../components/YourWeekCard';
@@ -121,7 +122,10 @@ export function DashboardRoute() {
                                         />
                                     </Link>
                                 </div>
-                                <YearlyGoal day={data.day} />
+                                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+                                    <YearlyGoal day={data.day} />
+                                    <BooksLeft day={data.day} />
+                                </div>
                                 <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
                                     <YourWeekCard data={data} />
                                     <TimeToReadCard

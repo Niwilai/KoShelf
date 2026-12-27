@@ -345,6 +345,7 @@ it('shows the saved daily quote and refreshes it when the next reading day arriv
     expect(container.textContent).toContain('dashboard-your-week');
     expect(container.textContent).toContain('dashboard-your-week-more');
     expect(container.textContent).toContain('dashboard-time-to-read');
+    expect(container.textContent).toContain('dashboard-books-left');
     expect(container.textContent).toContain('dashboard-time-to-read-finish');
     expect(container.textContent).toContain('+15%');
     expect(container.querySelector('a[href="/books/emma"]')).not.toBeNull();
@@ -387,7 +388,12 @@ it('shows helpful dashboard states without statistics or annotations', async () 
     expect(container.textContent).toContain('dashboard-time-to-read-empty');
     expect(container.textContent).toContain('dashboard-no-quotes-help');
     expect(container.textContent).toContain('dashboard-yearly-goal-prompt');
-    expect(api.getReadingSummary).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('dashboard-books-left');
+    expect(api.getReadingSummary).toHaveBeenCalledWith(
+        'all',
+        '2025-12-10',
+        '2026-12-09',
+    );
     expect(companionApi.setReadingGoal).not.toHaveBeenCalled();
 });
 

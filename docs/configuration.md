@@ -299,6 +299,8 @@ Stop any other KoShelf process that is using the same data path first. Leave `--
 
 **Yearly reading goal** is a dashboard tile. The number of books to finish is one row in `koshelf.sqlite`, shared by browsers using this server, and it carries into later years until edited. A goal saved by an older build in the browser is copied to the server on the next dashboard visit, then removed from the browser. Progress counts completions from 1 January of the dashboard's current day through that day.
 
+**Books left for your life** sits beside that goal. It multiplies the books finished in the last 365 days by the years from the saved age to the saved end age. The ages default to 40 and 80 and stay in the browser.
+
 **Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
 reschedules one day later; “Remembered” starts at seven days and doubles up to 90
 days; “Hide” removes the highlight from review until restored. Hiding does not
