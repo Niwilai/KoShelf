@@ -526,6 +526,13 @@ page-activity = Activité des pages
     .legend-bookmark = Signet
     .legend-chapter = Chapitre
     .info = Les numéros de page sont influencés par les options de formatage actuelles du document. Contrairement aux autres parties de KoShelf, cette vue ne prend pas en charge la mise à l'échelle synthétique des pages.
+    .curve = Reading curve
+    .curve-description = Daily minutes, and the furthest page reached by the end of each reading day.
+    .curve-minutes = Minutes
+    .curve-progress = Page
+    .sittings = Sittings
+    .sittings-description = The page range each recent sitting covered.
+    .sitting-range = Pages { $start }–{ $end }
 
 metadata-edit-stale = Les métadonnées ont changé pendant la modification. Votre brouillon est conservé. Fermez cet éditeur et vérifiez les données actuelles avant de modifier à nouveau.
 metadata-backup-edit = Ces données proviennent d’une sauvegarde KOReader. Enregistrer une modification restaurera le fichier principal de métadonnées.

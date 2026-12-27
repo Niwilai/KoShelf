@@ -531,6 +531,13 @@ page-activity = Page Activity
     .legend-bookmark = Bookmark
     .legend-chapter = Chapter
     .info = Page numbers are affected by the current formatting options of the document. Unlike other parts of KoShelf, this view does not support synthetic page scaling.
+    .curve = Reading curve
+    .curve-description = Daily minutes, and the furthest page reached by the end of each reading day.
+    .curve-minutes = Minutes
+    .curve-progress = Page
+    .sittings = Sittings
+    .sittings-description = The page range each recent sitting covered.
+    .sitting-range = Pages { $start }–{ $end }
 
 metadata-edit-stale = Metadata changed while editing. Your draft is preserved. Close this editor and review the latest data before editing again.
 metadata-backup-edit = This data was recovered from a KOReader backup. Saving an edit will restore the primary metadata file.

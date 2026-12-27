@@ -527,6 +527,16 @@ Returns page-level reading heatmap data for a single library item.
 | `annotations` | object[] | Annotations with page numbers |
 | `annotations[].page` | number | Page number |
 | `annotations[].kind` | string | One of: `highlight`, `bookmark`, `note` |
+| `days` | object[] | One entry per reading day with recorded time |
+| `days[].day` | string | Reading day (`YYYY-MM-DD`) |
+| `days[].reading_time_sec` | number | Seconds read that day |
+| `days[].page` | number | Furthest page reached by the end of that day |
+| `sittings` | object[] | Reading sessions split by a five-minute gap |
+| `sittings[].day` | string | Reading day the sitting started |
+| `sittings[].start_time` | number | Unix start time |
+| `sittings[].duration_sec` | number | Seconds recorded in the sitting |
+| `sittings[].start_page` | number | Lowest page in the sitting |
+| `sittings[].end_page` | number | Highest page in the sitting |
 
 **Status Codes:** 200, 400 (invalid completion param), 404 (item not found or no reading data)
 

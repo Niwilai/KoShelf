@@ -563,6 +563,13 @@ page-activity = Активность по страницам
     .legend-bookmark = Закладка
     .legend-chapter = Глава
     .info = Номера страниц зависят от текущих параметров форматирования документа. В отличие от других разделов KoShelf, это представление не поддерживает синтетическое масштабирование страниц.
+    .curve = Reading curve
+    .curve-description = Daily minutes, and the furthest page reached by the end of each reading day.
+    .curve-minutes = Minutes
+    .curve-progress = Page
+    .sittings = Sittings
+    .sittings-description = The page range each recent sitting covered.
+    .sitting-range = Pages { $start }–{ $end }
 
 metadata-edit-stale = Метаданные изменились во время редактирования. Черновик сохранён. Закройте редактор и проверьте актуальные данные перед повторным редактированием.
 metadata-backup-edit = Эти данные восстановлены из резервной копии KOReader. При сохранении изменений будет восстановлен основной файл метаданных.

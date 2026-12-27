@@ -6,12 +6,16 @@ use anyhow::Result;
 use chrono::NaiveDate;
 
 use crate::server::api::responses::library::{
-    PageActivityAnnotation, PageActivityAnnotationKind, PageActivityCompletion, PageActivityEvent,
-    PageActivityPage, PageActivityResponse,
+    PageActivityAnnotation, PageActivityAnnotationKind, PageActivityCompletion, PageActivityDay,
+    PageActivityEvent, PageActivityPage, PageActivityResponse, PageActivitySitting,
 };
 use crate::shelf::library::lookup_stat_book;
+use crate::shelf::time_config::TimeConfig;
 use crate::store::memory::ReadingData;
 use crate::store::sqlite::repo::LibraryRepository;
+
+/// Same gap KOReader statistics use to split one sitting from the next.
+const SESSION_GAP_SECONDS: i64 = 300;
 
 /// The full result of building page-activity data.
 ///
@@ -20,6 +24,66 @@ use crate::store::sqlite::repo::LibraryRepository;
 pub struct PageActivityData {
     pub response: PageActivityResponse,
     pub completions: Vec<PageActivityCompletion>,
+}
+
+/// Daily minutes, a furthest-page line, and the page range of each sitting.
+pub fn reading_curve(
+    events: &[PageActivityEvent],
+    time_config: &TimeConfig,
+) -> (Vec<PageActivityDay>, Vec<PageActivitySitting>) {
+    let mut ordered = events.to_vec();
+    ordered.sort_by_key(|event| event.start_time);
+
+    let mut days: Vec<PageActivityDay> = Vec::new();
+    let mut furthest = 0;
+    for event in &ordered {
+        furthest = furthest.max(event.page);
+        let day = time_config.format_date(event.start_time);
+        if let Some(last) = days.last_mut()
+            && last.day == day
+        {
+            last.reading_time_sec += event.duration;
+            last.page = furthest;
+            continue;
+        }
+        days.push(PageActivityDay {
+            day,
+            reading_time_sec: event.duration,
+            page: furthest,
+        });
+    }
+
+    let mut sittings = Vec::new();
+    let mut current: Option<PageActivitySitting> = None;
+    let mut last_end = 0;
+    for event in &ordered {
+        let end = event.start_time + event.duration;
+        match current.as_mut() {
+            Some(sitting) if event.start_time - last_end <= SESSION_GAP_SECONDS => {
+                sitting.duration_sec += event.duration;
+                sitting.start_page = sitting.start_page.min(event.page);
+                sitting.end_page = sitting.end_page.max(event.page);
+            }
+            _ => {
+                if let Some(sitting) = current.take() {
+                    sittings.push(sitting);
+                }
+                current = Some(PageActivitySitting {
+                    day: time_config.format_date(event.start_time),
+                    start_time: event.start_time,
+                    duration_sec: event.duration,
+                    start_page: event.page,
+                    end_page: event.page,
+                });
+            }
+        }
+        last_end = end;
+    }
+    if let Some(sitting) = current {
+        sittings.push(sitting);
+    }
+
+    (days, sittings)
 }
 
 /// Build the page-activity payload for a single library item.
@@ -99,14 +163,16 @@ pub async fn page_activity(
         Some((start, end))
     });
 
+    let filtered: Vec<PageActivityEvent> = events
+        .into_iter()
+        .filter(|ev| {
+            time_range.is_none_or(|(start, end)| ev.start_time >= start && ev.start_time <= end)
+        })
+        .collect();
+
     // Aggregate per-page totals, optionally filtered by completion date range.
     let mut page_map: HashMap<i64, (i64, i64)> = HashMap::new();
-    for ev in &events {
-        if let Some((start, end)) = time_range
-            && (ev.start_time < start || ev.start_time > end)
-        {
-            continue;
-        }
+    for ev in &filtered {
         let entry = page_map.entry(ev.page).or_insert((0, 0));
         entry.0 += ev.duration;
         entry.1 += 1;
@@ -121,6 +187,8 @@ pub async fn page_activity(
         })
         .collect();
     pages.sort_by_key(|p| p.page);
+
+    let (days, sittings) = reading_curve(&filtered, &rd.time_config);
 
     // Collect annotations that have a page number.
     let all_annotations = repo.get_annotations(item_id, None).await?;
@@ -144,7 +212,52 @@ pub async fn page_activity(
             total_pages,
             pages,
             annotations,
+            days,
+            sittings,
         },
         completions,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shelf::time_config::TimeConfig;
+
+    fn event(page: i64, start_time: i64, duration: i64) -> PageActivityEvent {
+        PageActivityEvent {
+            page,
+            start_time,
+            duration,
+        }
+    }
+
+    #[test]
+    fn curve_keeps_the_furthest_page_and_splits_sittings_on_the_gap() {
+        let time = TimeConfig::new(None, 0);
+        // 2026-12-21 12:00:00 UTC-ish; exact local day is not asserted.
+        let start = 1_766_318_400;
+        let events = [
+            event(10, start, 40),
+            event(12, start + 50, 30),
+            event(8, start + 90, 20),
+            event(40, start + 90 + 20 + 301, 60),
+            event(42, start + 86_400, 50),
+        ];
+        let (days, sittings) = reading_curve(&events, &time);
+
+        assert_eq!(days.len(), 2);
+        assert_eq!(days[0].reading_time_sec, 150);
+        assert_eq!(days[0].page, 40);
+        assert_eq!(days[1].reading_time_sec, 50);
+        assert_eq!(days[1].page, 42);
+
+        assert_eq!(sittings.len(), 3);
+        assert_eq!(sittings[0].start_page, 8);
+        assert_eq!(sittings[0].end_page, 12);
+        assert_eq!(sittings[0].duration_sec, 90);
+        assert_eq!(sittings[1].start_page, 40);
+        assert_eq!(sittings[1].end_page, 40);
+        assert_eq!(sittings[2].start_page, 42);
+    }
 }

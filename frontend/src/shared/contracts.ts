@@ -436,10 +436,26 @@ export interface PageActivityAnnotation {
     kind: 'highlight' | 'bookmark' | 'note';
 }
 
+export interface PageActivityDay {
+    day: string;
+    reading_time_sec: number;
+    page: number;
+}
+
+export interface PageActivitySitting {
+    day: string;
+    start_time: number;
+    duration_sec: number;
+    start_page: number;
+    end_page: number;
+}
+
 export interface PageActivityData {
     total_pages: number;
     pages: PageActivityPage[];
     annotations: PageActivityAnnotation[];
+    days?: PageActivityDay[];
+    sittings?: PageActivitySitting[];
 }
 
 // ── Static export types ──────────────────────────────────────────────────
@@ -464,6 +480,12 @@ export interface ExportReadingPeriods {
     };
 }
 
+export interface ExportPageActivitySlice {
+    pages: PageActivityPage[];
+    days?: PageActivityDay[];
+    sittings?: PageActivitySitting[];
+}
+
 export interface ExportPageActivityData extends PageActivityData {
-    by_completion: Record<string, PageActivityPage[]>;
+    by_completion: Record<string, PageActivityPage[] | ExportPageActivitySlice>;
 }

@@ -228,14 +228,21 @@ async fn export_item_details(
 
 // ── Page activity export ────────────────────────────────────────────────
 
+/// Page activity for one completion, including the reading curve.
+#[derive(Serialize)]
+struct ExportPageActivitySlice {
+    pages: Vec<crate::server::api::responses::library::PageActivityPage>,
+    days: Vec<crate::server::api::responses::library::PageActivityDay>,
+    sittings: Vec<crate::server::api::responses::library::PageActivitySitting>,
+}
+
 /// Pre-computed page-activity data with per-completion aggregated pages.
 #[derive(Serialize)]
 struct ExportPageActivityData {
     #[serde(flatten)]
     response: crate::server::api::responses::library::PageActivityResponse,
-    /// Aggregated pages per completion index (key = completion index as string).
-    /// Includes an "all" key for the unfiltered view.
-    by_completion: BTreeMap<String, Vec<crate::server::api::responses::library::PageActivityPage>>,
+    /// Page activity per completion index (key = completion index as string).
+    by_completion: BTreeMap<String, ExportPageActivitySlice>,
 }
 
 async fn export_page_activity(
@@ -265,7 +272,14 @@ async fn export_page_activity(
                     library::page_activity(library_repo, &item.id, reading_data, Some(comp.index))
                         .await?
                 {
-                    by_completion.insert(comp.index.to_string(), comp_result.response.pages);
+                    by_completion.insert(
+                        comp.index.to_string(),
+                        ExportPageActivitySlice {
+                            pages: comp_result.response.pages,
+                            days: comp_result.response.days,
+                            sittings: comp_result.response.sittings,
+                        },
+                    );
                 }
             }
 

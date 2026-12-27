@@ -500,6 +500,13 @@ page-activity = Oldalaktivitás
     .legend-bookmark = Könyvjelző
     .legend-chapter = Fejezet
     .info = Az oldalszámokat a dokumentum aktuális formázási beállításai befolyásolják. A KoShelf többi részétől eltérően ez a nézet nem támogatja a szintetikus oldalszámozást.
+    .curve = Reading curve
+    .curve-description = Daily minutes, and the furthest page reached by the end of each reading day.
+    .curve-minutes = Minutes
+    .curve-progress = Page
+    .sittings = Sittings
+    .sittings-description = The page range each recent sitting covered.
+    .sitting-range = Pages { $start }–{ $end }
 
 metadata-edit-stale = A metaadatok szerkesztés közben megváltoztak. A piszkozat megmaradt. Zárd be a szerkesztőt, és ellenőrizd az aktuális adatokat az újabb szerkesztés előtt.
 metadata-backup-edit = Ezek az adatok egy KOReader biztonsági mentésből származnak. Egy módosítás mentése visszaállítja az elsődleges metaadatfájlt.

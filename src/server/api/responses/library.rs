@@ -307,6 +307,27 @@ pub struct PageActivityResponse {
     pub total_pages: i64,
     pub pages: Vec<PageActivityPage>,
     pub annotations: Vec<PageActivityAnnotation>,
+    #[serde(default)]
+    pub days: Vec<PageActivityDay>,
+    #[serde(default)]
+    pub sittings: Vec<PageActivitySitting>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PageActivityDay {
+    pub day: String,
+    pub reading_time_sec: i64,
+    /// Furthest page reached by the end of this reading day.
+    pub page: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PageActivitySitting {
+    pub day: String,
+    pub start_time: i64,
+    pub duration_sec: i64,
+    pub start_page: i64,
+    pub end_page: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

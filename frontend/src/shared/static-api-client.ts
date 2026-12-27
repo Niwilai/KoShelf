@@ -299,10 +299,20 @@ export class StaticApiClient implements ApiClient {
         }
 
         if (completion !== undefined && completion !== 'all') {
-            const pages = exported.by_completion[completion];
+            const slice = exported.by_completion[completion];
+            if (Array.isArray(slice)) {
+                return {
+                    ...exported,
+                    pages: slice,
+                    days: [],
+                    sittings: [],
+                };
+            }
             return {
                 ...exported,
-                pages: pages ?? [],
+                pages: slice?.pages ?? [],
+                days: slice?.days ?? [],
+                sittings: slice?.sittings ?? [],
             };
         }
 

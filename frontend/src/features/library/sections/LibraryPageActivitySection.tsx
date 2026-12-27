@@ -13,6 +13,7 @@ import type {
     LibraryCompletions,
 } from '../../../shared/contracts';
 import { PageActivityGrid } from '../components/PageActivityGrid';
+import { ReadingCurveCharts } from '../components/ReadingCurveCharts';
 import { usePageActivityQuery } from '../hooks/usePageActivityQuery';
 import type { AggregatedPage } from '../lib/page-activity-data';
 import { formatCompletionDateRange } from '../lib/library-detail-formatters';
@@ -126,13 +127,20 @@ export function LibraryPageActivitySection({
                 )}
 
                 {!isLoading && hasData && (
-                    <PageActivityGrid
-                        totalPages={data.total_pages}
-                        pageData={pageData}
-                        annotations={data.annotations}
-                        chapters={chapters}
-                        animationSeed={animationSeed}
-                    />
+                    <>
+                        <PageActivityGrid
+                            totalPages={data.total_pages}
+                            pageData={pageData}
+                            annotations={data.annotations}
+                            chapters={chapters}
+                            animationSeed={animationSeed}
+                        />
+                        <ReadingCurveCharts
+                            days={data.days ?? []}
+                            sittings={data.sittings ?? []}
+                            totalPages={data.total_pages}
+                        />
+                    </>
                 )}
             </div>
 

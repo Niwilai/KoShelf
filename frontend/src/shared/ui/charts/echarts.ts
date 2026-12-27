@@ -1,8 +1,9 @@
-import { BarChart, ChordChart, HeatmapChart } from 'echarts/charts';
+import { BarChart, ChordChart, HeatmapChart, LineChart } from 'echarts/charts';
 import {
     CalendarComponent,
     DataZoomComponent,
     GridComponent,
+    LegendComponent,
     MarkAreaComponent,
     MarkPointComponent,
     TooltipComponent,
@@ -15,9 +16,11 @@ echarts.use([
     BarChart,
     ChordChart,
     HeatmapChart,
+    LineChart,
     CalendarComponent,
     DataZoomComponent,
     GridComponent,
+    LegendComponent,
     MarkAreaComponent,
     MarkPointComponent,
     TooltipComponent,
