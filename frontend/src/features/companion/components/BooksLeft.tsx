@@ -12,10 +12,46 @@ import {
     MAX_AGE,
     MIN_AGE,
     booksLeft,
+    booksLeftGrid,
     parseAge,
     yearWindowStart,
     yearsLeft,
 } from '../lib/books-left';
+
+function BooksLeftGrid({ count }: { count: number }) {
+    const grid = booksLeftGrid(count);
+    if (grid.marks === 0) return null;
+    return (
+        <div className="mt-4">
+            <div
+                role="img"
+                aria-label={translation.get('dashboard-books-left-count', {
+                    count,
+                })}
+                data-books-left-grid=""
+                className="grid w-fit grid-cols-10 gap-1.5"
+            >
+                {Array.from({ length: grid.marks }, (_, index) => (
+                    <span
+                        key={index}
+                        aria-hidden="true"
+                        data-books-left-mark=""
+                        className="relative block h-7 w-5 rounded-[2px] bg-emerald-700 dark:bg-emerald-400"
+                    >
+                        <span className="absolute inset-y-0.5 left-0.5 w-px bg-emerald-950/40" />
+                    </span>
+                ))}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+                {grid.each === 1
+                    ? translation.get('dashboard-books-left-grid')
+                    : translation.get('dashboard-books-left-grid-grouped', {
+                          count: grid.each,
+                      })}
+            </p>
+        </div>
+    );
+}
 
 const AGE_KEY = 'life-age';
 const UNTIL_KEY = 'life-until';
@@ -183,6 +219,7 @@ export function BooksLeft({ day }: { day: string }) {
                             until: untilAge,
                         })}
                     </p>
+                    {pace > 0 && <BooksLeftGrid count={remaining} />}
                     <p className="mt-3 text-sm text-muted-foreground">
                         {translation.get('dashboard-books-left-help')}
                     </p>

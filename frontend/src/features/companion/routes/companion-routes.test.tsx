@@ -397,6 +397,26 @@ it('shows helpful dashboard states without statistics or annotations', async () 
     expect(companionApi.setReadingGoal).not.toHaveBeenCalled();
 });
 
+it('draws one books-left mark for each book still ahead', async () => {
+    setup();
+    client.setQueryData(['dashboard'], {
+        day: '2026-12-09',
+        has_reading_data: true,
+        streaks: { current: { days: 1 }, longest: { days: 1 } },
+        week: [],
+        previous_week_reading_time_sec: 0,
+        time_to_read: [],
+        quote: null,
+    });
+    vi.mocked(api.getReadingSummary).mockResolvedValue(summary(1));
+    await render(<DashboardRoute />);
+    await flush();
+    expect(
+        container.querySelectorAll('[data-books-left-mark]'),
+    ).toHaveLength(40);
+    expect(container.textContent).toContain('dashboard-books-left-grid');
+});
+
 function summary(completions: number): ReadingSummaryData {
     return {
         range: { from: '2026-01-01', to: '2026-12-09', tz: 'UTC' },

@@ -715,6 +715,11 @@ dashboard-books-left-edit = Edit ages
 dashboard-books-left-age = Your age
 dashboard-books-left-until = Read until
 dashboard-books-left-save = Save ages
+dashboard-books-left-grid = Each mark is one book still ahead.
+dashboard-books-left-grid-grouped = { $count ->
+    [one] Each mark stands for { $count } book.
+   *[other] Each mark stands for { $count } books.
+}
 
 # Reading hours and taste
 insights-heading = Your reading habits

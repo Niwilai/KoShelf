@@ -39,3 +39,29 @@ export function booksLeft(pace: number, years: number): number {
     }
     return Math.round(pace * years);
 }
+
+/** Keep the dashboard grid readable when the remaining count is large. */
+export const BOOKS_LEFT_GRID_LIMIT = 120;
+
+export function booksLeftGrid(remaining: number): {
+    marks: number;
+    each: number;
+} {
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+        return { marks: 0, each: 1 };
+    }
+    const count = Math.round(remaining);
+    if (count <= BOOKS_LEFT_GRID_LIMIT) {
+        return { marks: count, each: 1 };
+    }
+    for (
+        let each = Math.ceil(count / BOOKS_LEFT_GRID_LIMIT);
+        each <= count;
+        each += 1
+    ) {
+        if (count % each === 0) {
+            return { marks: count / each, each };
+        }
+    }
+    return { marks: count, each: 1 };
+}

@@ -715,6 +715,11 @@ dashboard-books-left-edit = Alter ändern
 dashboard-books-left-age = Dein Alter
 dashboard-books-left-until = Lesen bis
 dashboard-books-left-save = Alter speichern
+dashboard-books-left-grid = Jede Markierung ist ein Buch, das noch vor dir liegt.
+dashboard-books-left-grid-grouped = { $count ->
+    [one] Jede Markierung steht für { $count } Buch.
+   *[other] Jede Markierung steht für { $count } Bücher.
+}
 
 # Reading hours and taste
 insights-heading = Deine Lesegewohnheiten
