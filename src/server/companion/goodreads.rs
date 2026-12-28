@@ -211,6 +211,89 @@ fn fetch_rating(book: &BookRef) -> (Option<GoodreadsRating>, bool) {
     )
 }
 
+/// Goodreads page for a title that is not on the shelf. The Audible id is not
+/// used: an identifier search keeps the first rated hit, which can be the wrong
+/// book. A title and author search uses the same match as a rating lookup, and
+/// a book with no rating can still be linked.
+pub(crate) fn lookup_show_url(title: &str, authors: &[String]) -> (Option<String>, bool) {
+    let title = title.trim();
+    if title.is_empty() {
+        return (None, true);
+    }
+    let book = BookRef {
+        goodreads_id: None,
+        isbn: None,
+        asin: None,
+        title: title.to_string(),
+        authors: authors
+            .iter()
+            .map(|author| author.trim().to_string())
+            .filter(|author| !author.is_empty())
+            .collect(),
+    };
+    let mut asked = false;
+    let mut reached = false;
+    if let Some(author) = book.authors.first()
+        && let Some(url) = show_url_from_autocomplete(
+            &book,
+            &format!("{} {author}", book.title),
+            &mut asked,
+            &mut reached,
+        )
+    {
+        return (Some(url), true);
+    }
+    (
+        show_url_from_autocomplete(&book, &book.title, &mut asked, &mut reached),
+        reached,
+    )
+}
+
+pub(crate) fn search_url(title: &str, authors: &[String]) -> String {
+    let title = title.trim();
+    let query = match authors
+        .first()
+        .map(|author| author.trim())
+        .filter(|author| !author.is_empty())
+    {
+        Some(author) if !title.is_empty() => format!("{title} {author}"),
+        Some(author) => author.to_string(),
+        None => title.to_string(),
+    };
+    format!(
+        "https://www.goodreads.com/search?q={}",
+        encode_query(&query)
+    )
+}
+
+pub(crate) fn is_linked_url(url: &str) -> bool {
+    url.starts_with("https://www.goodreads.com/book/show/")
+        || url.starts_with("https://www.goodreads.com/search?")
+}
+
+fn show_url_from_autocomplete(
+    book: &BookRef,
+    query: &str,
+    asked: &mut bool,
+    reached: &mut bool,
+) -> Option<String> {
+    let url = format!(
+        "https://www.goodreads.com/book/auto_complete?format=json&q={}",
+        encode_query(query)
+    );
+    let body = get_spaced(&url, JSON_ACCEPT, asked, reached)?;
+    choose_show_url(&parse_autocomplete(&body), book)
+}
+
+fn choose_show_url(items: &[AutoItem], book: &BookRef) -> Option<String> {
+    items
+        .iter()
+        .filter(|item| !is_derivative(&item.title_text()) || is_derivative(&book.title))
+        .filter_map(|item| Some((title_score(item, book)?, item.id()?)))
+        .max_by_key(|(score, _)| *score)
+        .map(|(_, id)| show_url(&id))
+}
+
 fn rating_from_show_page(
     book_id: &str,
     asked: &mut bool,
@@ -850,6 +933,33 @@ mod tests {
         assert_eq!(chosen.book_id, "56269054");
         assert_eq!(chosen.rating, 3.98);
         assert_eq!(chosen.rating_count, 83);
+    }
+
+    #[test]
+    fn a_related_title_links_to_the_matching_book_without_a_rating() {
+        let items = parse_autocomplete(
+            r#"[
+                {"bookId":"1","bookTitleBare":"Summary of Sex at Dawn","author":"Study Guide","avgRating":4.9,"ratingsCount":20},
+                {"bookId":"2","bookTitleBare":"Sex at Dawn","author":{"name":"Someone Else"},"avgRating":"3.50","ratingsCount":"9,000"},
+                {"bookId":"3","title":"Sex at Dawn: How We Mate","author":"Christopher Ryan","bookUrl":"/book/show/3"}
+            ]"#,
+        );
+        let url = choose_show_url(&items, &book("Sex at Dawn", &["Christopher Ryan"], &[]))
+            .expect("author match");
+        assert_eq!(url, "https://www.goodreads.com/book/show/3");
+    }
+
+    #[test]
+    fn a_missing_related_match_searches_goodreads() {
+        assert_eq!(
+            search_url("Coming Home to Yourself", &["Osho".into()]),
+            "https://www.goodreads.com/search?q=Coming+Home+to+Yourself+Osho"
+        );
+        assert!(is_linked_url("https://www.goodreads.com/book/show/3"));
+        assert!(is_linked_url(
+            "https://www.goodreads.com/search?q=Coming+Home+to+Yourself+Osho"
+        ));
+        assert!(!is_linked_url("https://www.audible.com/pd/NEW1"));
     }
 
     #[test]

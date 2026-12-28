@@ -410,7 +410,8 @@ it('shows related books from finished titles and books past halfway', async () =
                 title: 'Coming Home to Yourself',
                 authors: ['Osho'],
                 cover_url: '/assets/related-covers/NEW1',
-                url: 'https://www.audible.com/pd/NEW1',
+                url: 'https://www.goodreads.com/book/show/56269054',
+                asin: 'NEW1',
                 reasons: [
                     {
                         id: 'forgiveness',
@@ -428,7 +429,9 @@ it('shows related books from finished titles and books past halfway', async () =
     expect(container.textContent).toContain('dashboard-related-progress');
     expect(
         container
-            .querySelector('a[href="https://www.audible.com/pd/NEW1"] img')
+            .querySelector(
+                'a[href="https://www.goodreads.com/book/show/56269054"] img',
+            )
             ?.getAttribute('src'),
     ).toBe('/assets/related-covers/NEW1');
 });

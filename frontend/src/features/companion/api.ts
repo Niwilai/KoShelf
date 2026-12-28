@@ -108,6 +108,7 @@ export interface RelatedBook {
     authors: string[];
     cover_url: string | null;
     url: string;
+    asin?: string;
     reasons: RelatedReason[];
 }
 export interface RelatedBooksData {

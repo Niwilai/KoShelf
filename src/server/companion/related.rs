@@ -2,8 +2,10 @@
 //!
 //! Audible's catalog can list similar products. A seed is matched by title and
 //! author, then that product's similar list is ranked. Books already on the
-//! shelf are left out. The ranked list is cached so the dashboard does not ask
-//! Audible again on every visit.
+//! shelf are left out. Each suggestion is then linked to its Goodreads page.
+//! The ranked list is cached so the dashboard does not ask Audible again on
+//! every visit. The Audible id stays on the book so the cover can still be
+//! served after the link points at Goodreads.
 
 use super::Companion;
 use anyhow::{Context, Result};
@@ -41,6 +43,8 @@ pub struct RelatedBook {
     pub authors: Vec<String>,
     pub cover_url: Option<String>,
     pub url: String,
+    #[serde(default)]
+    pub asin: String,
     pub reasons: Vec<RelatedReason>,
 }
 
@@ -103,13 +107,13 @@ impl Companion {
         let key = cache_key(&seeds);
         let now = Utc::now();
         if let Some(cached) = read_cache(&self.pool, &key, now).await? {
-            return self.with_local_covers(cached).await;
+            return self.present_related(&key, cached).await;
         }
 
         let _guard = self.related_gate.lock().await;
         let now = Utc::now();
         if let Some(cached) = read_cache(&self.pool, &key, now).await? {
-            return self.with_local_covers(cached).await;
+            return self.present_related(&key, cached).await;
         }
 
         let seeds_for_lookup = seeds.clone();
@@ -120,7 +124,76 @@ impl Companion {
         let books = rank_suggestions(&seeds, &answers, &shelf);
         let related = RelatedBooks { books };
         write_cache(&self.pool, &key, &related, Utc::now()).await?;
-        self.with_local_covers(related).await
+        self.present_related(&key, related).await
+    }
+
+    async fn present_related(&self, key: &str, related: RelatedBooks) -> Result<RelatedBooks> {
+        let (shown, linked, changed) = self.link_to_goodreads(related).await?;
+        if changed {
+            write_cache(&self.pool, key, &linked, Utc::now()).await?;
+        }
+        self.with_local_covers(shown).await
+    }
+
+    async fn link_to_goodreads(
+        &self,
+        mut related: RelatedBooks,
+    ) -> Result<(RelatedBooks, RelatedBooks, bool)> {
+        let mut changed = false;
+        for book in &mut related.books {
+            if book.asin.is_empty()
+                && let Some(asin) = asin_from_product_url(&book.url)
+            {
+                book.asin = asin;
+                changed = true;
+            }
+        }
+        let pending: Vec<usize> = related
+            .books
+            .iter()
+            .enumerate()
+            .filter(|(_, book)| !super::goodreads::is_linked_url(&book.url))
+            .map(|(index, _)| index)
+            .collect();
+        if pending.is_empty() {
+            return Ok((related.clone(), related, changed));
+        }
+
+        let _guard = self.goodreads_gate.lock().await;
+        let queries: Vec<(String, Vec<String>)> = pending
+            .iter()
+            .map(|&index| {
+                (
+                    related.books[index].title.clone(),
+                    related.books[index].authors.clone(),
+                )
+            })
+            .collect();
+        let answers = tokio::task::spawn_blocking(move || {
+            queries
+                .into_iter()
+                .map(|(title, authors)| super::goodreads::lookup_show_url(&title, &authors))
+                .collect::<Vec<_>>()
+        })
+        .await
+        .context("Goodreads link lookup task failed")?;
+
+        let mut shown = related.clone();
+        for (index, (found, reached)) in pending.into_iter().zip(answers) {
+            let search = super::goodreads::search_url(
+                &related.books[index].title,
+                &related.books[index].authors,
+            );
+            let link = found.unwrap_or(search);
+            shown.books[index].url = link.clone();
+            // A dropped connection is not a miss. Keep the previous URL in the
+            // cache so the next visit can look the book up again.
+            if reached {
+                related.books[index].url = link;
+                changed = true;
+            }
+        }
+        Ok((shown, related, changed))
     }
 
     pub async fn related_cover(&self, asin: &str) -> Result<Option<(String, Vec<u8>)>> {
@@ -174,10 +247,9 @@ impl Companion {
         Ok(Some((content_type, bytes)))
     }
 
-    async fn with_local_covers(&self, related: RelatedBooks) -> Result<RelatedBooks> {
-        let mut books = related.books;
-        for book in &mut books {
-            let Some(asin) = asin_from_product_url(&book.url) else {
+    async fn with_local_covers(&self, mut related: RelatedBooks) -> Result<RelatedBooks> {
+        for book in &mut related.books {
+            let Some(asin) = cover_asin(book) else {
                 book.cover_url = None;
                 continue;
             };
@@ -192,7 +264,7 @@ impl Companion {
             remember_cover_source(&self.pool, &asin, source).await?;
             book.cover_url = Some(local_cover_path(&asin));
         }
-        Ok(RelatedBooks { books })
+        Ok(related)
     }
 }
 
@@ -417,6 +489,7 @@ fn rank_suggestions(
                         authors: candidate.authors.clone(),
                         cover_url: candidate.cover_url.clone(),
                         url: format!("https://www.audible.com/pd/{}", candidate.asin),
+                        asin: candidate.asin.clone(),
                         reasons: Vec::new(),
                     },
                     0.0,
@@ -507,6 +580,14 @@ fn valid_asin(asin: &str) -> bool {
 fn asin_from_product_url(url: &str) -> Option<String> {
     let asin = url.strip_prefix(AUDIBLE_PRODUCT_PREFIX)?;
     valid_asin(asin).then(|| asin.to_string())
+}
+
+fn cover_asin(book: &RelatedBook) -> Option<String> {
+    if valid_asin(&book.asin) {
+        Some(book.asin.clone())
+    } else {
+        asin_from_product_url(&book.url)
+    }
 }
 
 fn local_cover_path(asin: &str) -> String {
@@ -825,7 +906,24 @@ mod tests {
         assert_eq!(ranked.len(), 1);
         assert_eq!(ranked[0].title, "Coming Home to Yourself");
         assert_eq!(ranked[0].reasons[0].kind, RelatedKind::Progress);
+        assert_eq!(ranked[0].asin, "NEW1");
         assert_eq!(ranked[0].url, "https://www.audible.com/pd/NEW1");
+    }
+
+    #[test]
+    fn an_older_cached_suggestion_still_reads_and_keeps_its_cover_id() {
+        let related: RelatedBooks = serde_json::from_str(
+            r#"{"books":[{"title":"Coming Home to Yourself","authors":["Osho"],"cover_url":null,"url":"https://www.audible.com/pd/B002V8OHBW","reasons":[]}]}"#,
+        )
+        .expect("older cache");
+        assert!(related.books[0].asin.is_empty());
+        assert_eq!(cover_asin(&related.books[0]).as_deref(), Some("B002V8OHBW"));
+        let linked = RelatedBook {
+            url: "https://www.goodreads.com/book/show/1".into(),
+            asin: "B002V8OHBW".into(),
+            ..related.books[0].clone()
+        };
+        assert_eq!(cover_asin(&linked).as_deref(), Some("B002V8OHBW"));
     }
 
     #[test]
