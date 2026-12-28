@@ -45,6 +45,7 @@ vi.mock('../../../shared/ui/selectors/SearchableMultiSelect', () => ({
 vi.mock('../api', () => ({
     companionApi: {
         dashboard: vi.fn(),
+        relatedBooks: vi.fn(async () => ({ books: [] })),
         readingGoal: vi.fn(async () => ({ target: null })),
         setReadingGoal: vi.fn(async (target: number) => ({ target })),
         review: vi.fn(),
@@ -91,6 +92,8 @@ afterEach(async () => {
 });
 function setup() {
     vi.useFakeTimers();
+    vi.mocked(companionApi.relatedBooks).mockReset();
+    vi.mocked(companionApi.relatedBooks).mockResolvedValue({ books: [] });
     vi.mocked(companionApi.readingGoal).mockReset();
     vi.mocked(companionApi.readingGoal).mockResolvedValue({ target: null });
     vi.mocked(companionApi.setReadingGoal).mockReset();
@@ -397,6 +400,39 @@ it('shows helpful dashboard states without statistics or annotations', async () 
     expect(companionApi.setReadingGoal).not.toHaveBeenCalled();
 });
 
+it('shows related books from finished titles and books past halfway', async () => {
+    setup();
+    client.setQueryData(['dashboard'], dashboard());
+    vi.mocked(api.getReadingSummary).mockResolvedValue(summary(1));
+    vi.mocked(companionApi.relatedBooks).mockResolvedValue({
+        books: [
+            {
+                title: 'Coming Home to Yourself',
+                authors: ['Osho'],
+                cover_url: '/assets/related-covers/NEW1',
+                url: 'https://www.audible.com/pd/NEW1',
+                reasons: [
+                    {
+                        id: 'forgiveness',
+                        title: 'Forgiveness',
+                        kind: 'progress',
+                    },
+                ],
+            },
+        ],
+    });
+    await render(<DashboardRoute />);
+    await flush();
+    expect(container.textContent).toContain('dashboard-related');
+    expect(container.textContent).toContain('Coming Home to Yourself');
+    expect(container.textContent).toContain('dashboard-related-progress');
+    expect(
+        container
+            .querySelector('a[href="https://www.audible.com/pd/NEW1"] img')
+            ?.getAttribute('src'),
+    ).toBe('/assets/related-covers/NEW1');
+});
+
 it('draws one books-left mark for each book still ahead', async () => {
     setup();
     client.setQueryData(['dashboard'], {
@@ -411,9 +447,9 @@ it('draws one books-left mark for each book still ahead', async () => {
     vi.mocked(api.getReadingSummary).mockResolvedValue(summary(1));
     await render(<DashboardRoute />);
     await flush();
-    expect(
-        container.querySelectorAll('[data-books-left-mark]'),
-    ).toHaveLength(40);
+    expect(container.querySelectorAll('[data-books-left-mark]')).toHaveLength(
+        40,
+    );
     expect(container.textContent).toContain('dashboard-books-left-grid');
 });
 

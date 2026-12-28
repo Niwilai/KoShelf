@@ -693,6 +693,13 @@ dashboard-books-left-grid-grouped = { $count ->
    *[other] Each mark stands for { $count } books.
 }
 
+dashboard-related = Related books
+dashboard-related-help = Suggestions from books you finished and books you are at least halfway through.
+dashboard-related-loading = Looking for related books…
+dashboard-related-error = Related books could not be loaded just now.
+dashboard-related-finished = Because you finished { $title }
+dashboard-related-progress = Because you are reading { $title }
+
 # Reading hours and taste
 insights-heading = Your reading habits
 insights-hours = Reading hours

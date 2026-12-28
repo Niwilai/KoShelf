@@ -191,6 +191,13 @@ async fn fixture(command: Option<String>) -> (tempfile::TempDir, Arc<super::Comp
 }
 
 #[tokio::test]
+async fn related_books_stay_empty_without_a_finished_or_halfway_book() {
+    let (_dir, companion) = fixture(None).await;
+    let related = companion.related_books().await.unwrap();
+    assert!(related.books.is_empty());
+}
+
+#[tokio::test]
 async fn review_queue_keeps_schedule_when_ingest_replaces_annotation_ids() {
     use super::review::review_key;
     use crate::store::sqlite::repo::tests::{sample_annotation, sample_item};

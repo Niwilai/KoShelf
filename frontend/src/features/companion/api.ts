@@ -97,12 +97,30 @@ export interface GoodreadsRatingData {
     rating_count?: number | null;
     url?: string | null;
 }
+export type RelatedKind = 'finished' | 'progress';
+export interface RelatedReason {
+    id: string;
+    title: string;
+    kind: RelatedKind;
+}
+export interface RelatedBook {
+    title: string;
+    authors: string[];
+    cover_url: string | null;
+    url: string;
+    reasons: RelatedReason[];
+}
+export interface RelatedBooksData {
+    books: RelatedBook[];
+}
 export const companionApi = {
     insights: (range: InsightsRange) =>
         fetchJson(
             `/api/reading-insights?range=${range}`,
         ) as Promise<ReadingInsightsData>,
     dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
+    relatedBooks: () =>
+        fetchJson('/api/related-books') as Promise<RelatedBooksData>,
     readingGoal: () =>
         fetchJson('/api/reading-goal') as Promise<ReadingGoalData>,
     setReadingGoal: (target: number) =>

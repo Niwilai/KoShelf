@@ -19,6 +19,18 @@ pub struct TimeToReadSource {
     pub total_reading_time_sec: Option<i64>,
 }
 
+/// A library book that can seed or exclude a related-book suggestion.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct RelatedShelfBook {
+    pub id: String,
+    pub title: String,
+    pub authors_json: String,
+    pub series_json: Option<String>,
+    pub status: String,
+    pub progress_percentage: Option<f64>,
+    pub last_open_at: Option<String>,
+}
+
 /// Cover and title for a book that may appear in the dashboard week.
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct WeekCoverBook {

@@ -30,6 +30,7 @@ import { BooksLeft } from '../components/BooksLeft';
 import { YearlyGoal } from '../components/YearlyGoal';
 import { TimeToReadCard } from '../components/TimeToReadCard';
 import { YourWeekCard } from '../components/YourWeekCard';
+import { RelatedBooks } from '../components/RelatedBooks';
 
 function QuoteBookCover({ src }: { src: string }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -391,6 +392,7 @@ export function DashboardRoute() {
                                         </div>
                                     </section>
                                 </div>
+                                <RelatedBooks />
                                 <ReadingInsights />
                             </div>
                         )}

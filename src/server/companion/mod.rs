@@ -4,6 +4,7 @@ mod dashboard;
 mod goal;
 mod goodreads;
 mod insights;
+mod related;
 mod review;
 mod sidecar_send;
 mod sync;
@@ -19,7 +20,8 @@ use crate::store::sqlite::repo::LibraryRepository;
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
-    http::StatusCode,
+    http::{HeaderValue, StatusCode, header},
+    response::{IntoResponse, Response},
     routing::{get, post},
 };
 use serde::Deserialize;
@@ -40,6 +42,7 @@ pub struct Companion {
     gate: Arc<Semaphore>,
     live: Arc<Mutex<sync::LiveSync>>,
     goodreads_gate: Mutex<()>,
+    related_gate: Mutex<()>,
 }
 
 impl Companion {
@@ -69,6 +72,7 @@ impl Companion {
             gate: Arc::new(Semaphore::new(1)),
             live: Arc::new(Mutex::new(sync::LiveSync::default())),
             goodreads_gate: Mutex::new(()),
+            related_gate: Mutex::new(()),
         }))
     }
 }
@@ -76,6 +80,8 @@ impl Companion {
 pub fn routes() -> Router<ServerState> {
     Router::new()
         .route("/api/dashboard", get(dashboard))
+        .route("/api/related-books", get(related_books))
+        .route("/assets/related-covers/{asin}", get(related_cover))
         .route("/api/reading-insights", get(reading_insights))
         .route("/api/review", get(queue))
         .route("/api/review/{id}", post(review))
@@ -166,6 +172,36 @@ async fn dashboard(State(state): State<ServerState>) -> ApiResult<Json<dashboard
     Ok(Json(
         companion(&state)?.dashboard().await.map_err(internal)?,
     ))
+}
+
+async fn related_books(State(state): State<ServerState>) -> ApiResult<Json<related::RelatedBooks>> {
+    Ok(Json(
+        companion(&state)?.related_books().await.map_err(internal)?,
+    ))
+}
+
+async fn related_cover(
+    State(state): State<ServerState>,
+    Path(asin): Path<String>,
+) -> ApiResult<Response> {
+    let Some((content_type, bytes)) = companion(&state)?
+        .related_cover(&asin)
+        .await
+        .map_err(internal)?
+    else {
+        return Err(ApiResponseError::not_found());
+    };
+    let mut response = bytes.into_response();
+    let content_type = HeaderValue::from_str(&content_type)
+        .unwrap_or_else(|_| HeaderValue::from_static("image/jpeg"));
+    response
+        .headers_mut()
+        .insert(header::CONTENT_TYPE, content_type);
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("private, max-age=86400"),
+    );
+    Ok(response)
 }
 
 async fn goodreads_rating(

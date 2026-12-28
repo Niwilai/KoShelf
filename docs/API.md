@@ -1056,6 +1056,8 @@ POST and PUT requests require `X-KoShelf-Request: 1`.
 | `POST /api/sync/bookorbit` | JSON `{ "item_ids": ["…"] }`. Exchanges reading positions for those books only (no highlights). Returns 202, 400 if `item_ids` is empty or none of them have a position, or 409 if BookOrbit is not configured or a sync is already running. A BookOrbit run may queue sidecar writes; it does not wait for the send queue to be empty |
 | `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
 | `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
+| `GET /api/related-books` | `{ "books": [ ... ] }` of titles similar to finished books and books at least halfway. Each book has `title`, `authors`, `cover_url`, `url`, and `reasons` (`id`, `title`, `kind` of `finished` or `progress`). `cover_url` is `/assets/related-covers/{asin}` when Audible has a cover. Owned titles are omitted. The ranked list is cached in `koshelf.sqlite` for seven days |
+| `GET /assets/related-covers/{asin}` | The related-book cover image. KoShelf fetches it from Audible and caches the bytes in `koshelf.sqlite` |
 
 The reading goal is a single row in `koshelf.sqlite`. It is not tied to a year, so the same number is used until it is replaced. Replacing `library.sqlite` does not remove it.
 
@@ -1082,6 +1084,16 @@ most recently opened first, then unread books, each with `id`, `title`,
 remaining time for a started book follows the bookmark and the time already spent, the same way BookOrbit estimates it. The
 first request of a day persists the selected highlight reference in the
 application DB.
+
+`GET /api/related-books` (serve mode) looks up similar titles from Audible. Seeds
+are finished books, most recently opened first, then unfinished books whose
+progress is at least 50%, including books on hold. At most 12 seeds are used,
+with one work, at most two books by the same author, and one book from a series.
+A seed is matched by title and author, then that product's similar list is
+ranked. A title already on the shelf is left out. Each suggestion names the seed
+book and whether that seed was finished or still in progress. Covers are served
+from KoShelf at `/assets/related-covers/{asin}`, because the page only loads
+images from this server.
 
 `GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
 `range` accepts `30`, `90` (default), `365`, or `all`; other values return HTTP 400.

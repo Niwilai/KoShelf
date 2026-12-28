@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { HiOutlineBookOpen } from 'react-icons/hi2';
+import { LuSparkles } from 'react-icons/lu';
+import { isServeMode } from '../../../shared/api';
+import { translation } from '../../../shared/i18n';
+import { companionApi, type RelatedBook } from '../api';
+
+function RelatedCover({ book }: { book: RelatedBook }) {
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const cover = book.cover_url?.trim() ?? '';
+    const frame = 'h-[92px] w-[62px] shrink-0 rounded-[3px]';
+
+    if (!cover || failedSrc === cover) {
+        return (
+            <span
+                className={`${frame} inline-flex items-center justify-center bg-muted text-muted-foreground`}
+            >
+                <HiOutlineBookOpen className="h-5 w-5" aria-hidden="true" />
+            </span>
+        );
+    }
+
+    return (
+        <img
+            src={cover}
+            alt=""
+            className={`${frame} bg-card object-cover shadow-xs`}
+            onError={() => setFailedSrc(cover)}
+        />
+    );
+}
+
+function reasonOf(book: RelatedBook): string | null {
+    const reason = book.reasons[0];
+    if (!reason) return null;
+    return translation.get(
+        reason.kind === 'finished'
+            ? 'dashboard-related-finished'
+            : 'dashboard-related-progress',
+        { title: reason.title },
+    );
+}
+
+export function RelatedBooks() {
+    const query = useQuery({
+        queryKey: ['related-books'],
+        queryFn: companionApi.relatedBooks,
+        enabled: isServeMode(),
+        staleTime: 60 * 60 * 1000,
+    });
+    const books = query.data?.books ?? [];
+    if (!query.isLoading && !query.isError && books.length === 0) {
+        return null;
+    }
+
+    return (
+        <section
+            aria-labelledby="dashboard-related-heading"
+            className="rounded-2xl border border-stone-200/80 bg-card px-4 pt-3.5 pb-4 shadow-sm dark:border-stone-700/60"
+        >
+            <header className="mb-3.5 flex min-h-5 items-center gap-2">
+                <LuSparkles
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                />
+                <h3
+                    id="dashboard-related-heading"
+                    className="text-[15px] font-semibold"
+                >
+                    {translation.get('dashboard-related')}
+                </h3>
+            </header>
+            <p className="mb-4 text-sm text-muted-foreground">
+                {translation.get('dashboard-related-help')}
+            </p>
+            {query.isLoading && (
+                <p className="py-4 text-sm text-muted-foreground">
+                    {translation.get('dashboard-related-loading')}
+                </p>
+            )}
+            {query.isError && (
+                <p className="py-4 text-sm text-muted-foreground">
+                    {translation.get('dashboard-related-error')}
+                </p>
+            )}
+            {books.length > 0 && (
+                <ul className="flex gap-4 overflow-x-auto pb-1">
+                    {books.map((book) => {
+                        const reason = reasonOf(book);
+                        return (
+                            <li key={book.url} className="w-[7.5rem] shrink-0">
+                                <a
+                                    href={book.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="group block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                                >
+                                    <RelatedCover book={book} />
+                                    <p className="mt-2 line-clamp-2 text-sm font-medium leading-snug group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                                        {book.title}
+                                    </p>
+                                    {book.authors.length > 0 && (
+                                        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                                            {book.authors.join(', ')}
+                                        </p>
+                                    )}
+                                    {reason && (
+                                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                            {reason}
+                                        </p>
+                                    )}
+                                </a>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}

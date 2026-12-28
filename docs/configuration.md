@@ -302,6 +302,8 @@ Stop any other KoShelf process that is using the same data path first. Leave `--
 
 **Books left for your life** sits beside that goal. It multiplies the books finished in the last 365 days by the years from the saved age to the saved end age, then draws a grid with one mark for each remaining book. The ages default to 40 and 80 and stay in the browser.
 
+**Related books** is a dashboard shelf of titles similar to books you finished and books you are at least halfway through, including books on hold. KoShelf looks those titles up on Audible, drops books already on the shelf, and caches the ranked list in `koshelf.sqlite` for seven days. Cover images are fetched by KoShelf and served from `/assets/related-covers/`.
+
 **Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
 reschedules one day later; “Remembered” starts at seven days and doubles up to 90
 days; “Hide” removes the highlight from review until restored. Hiding does not
@@ -365,7 +367,8 @@ the books read on each of those days, most read on top, and compares that week's
 reading time with the seven days before it. Time to Read shows how far a sitting
 of 15 minutes, 30 minutes, an hour, or two hours would take the books marked
 reading, most recently opened first, and then unread books, and remembers the
-sitting you chose. Streaks count a day when a sitting lasted longer
+sitting you chose. Related books lists titles similar to finished books and to
+books at least halfway through. Streaks count a day when a sitting lasted longer
 than 3 minutes; a streak ending yesterday remains active until today ends.
 The configured timezone and day-start setting define the reading day. New activity
 appears after syncing the device.

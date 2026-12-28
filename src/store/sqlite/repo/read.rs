@@ -53,6 +53,19 @@ impl LibraryRepository {
         .context("Failed to load time-to-read books")
     }
 
+    /// Books used to seed related titles and to drop suggestions already owned.
+    pub async fn related_shelf_books(&self) -> Result<Vec<super::rows::RelatedShelfBook>> {
+        sqlx::query_as(
+            "SELECT id, title, authors_json, series_json, status, progress_percentage, last_open_at
+             FROM library_items
+             WHERE is_archived = 0 AND content_type = 'book'
+             ORDER BY id",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .context("Failed to load books for related titles")
+    }
+
     /// Titles and covers used to stack the books read on each dashboard day.
     pub async fn week_cover_books(&self) -> Result<Vec<super::rows::WeekCoverBook>> {
         sqlx::query_as(
