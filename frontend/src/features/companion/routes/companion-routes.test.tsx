@@ -405,35 +405,39 @@ it('shows related books from finished titles and books past halfway', async () =
     client.setQueryData(['dashboard'], dashboard());
     vi.mocked(api.getReadingSummary).mockResolvedValue(summary(1));
     vi.mocked(companionApi.relatedBooks).mockResolvedValue({
-        books: [
-            {
-                title: 'Coming Home to Yourself',
-                authors: ['Osho'],
-                cover_url: '/assets/related-covers/NEW1',
-                url: 'https://www.goodreads.com/book/show/56269054',
-                asin: 'NEW1',
-                reasons: [
-                    {
-                        id: 'forgiveness',
-                        title: 'Forgiveness',
-                        kind: 'progress',
-                    },
-                ],
-            },
-        ],
+        books: Array.from({ length: 10 }, (_, index) => ({
+            title: index === 0 ? 'Coming Home to Yourself' : `Related ${index}`,
+            authors: ['Osho'],
+            cover_url: `/assets/related-covers/NEW${index}`,
+            url: `https://www.goodreads.com/book/show/${56269054 + index}`,
+            asin: `NEW${index}`,
+            reasons: [
+                {
+                    id: 'forgiveness',
+                    title: 'Forgiveness',
+                    kind: 'progress' as const,
+                },
+            ],
+        })),
     });
     await render(<DashboardRoute />);
     await flush();
     expect(container.textContent).toContain('dashboard-related');
     expect(container.textContent).toContain('Coming Home to Yourself');
     expect(container.textContent).toContain('dashboard-related-progress');
+    expect(container.textContent).not.toContain('Related 9');
+    const shelf = container.querySelector(
+        '[aria-labelledby="dashboard-related-heading"] ul',
+    );
+    expect(shelf?.className).toContain('grid-cols-3');
+    expect(shelf?.querySelectorAll('li')).toHaveLength(9);
     expect(
         container
             .querySelector(
                 'a[href="https://www.goodreads.com/book/show/56269054"] img',
             )
             ?.getAttribute('src'),
-    ).toBe('/assets/related-covers/NEW1');
+    ).toBe('/assets/related-covers/NEW0');
 });
 
 it('draws one books-left mark for each book still ahead', async () => {

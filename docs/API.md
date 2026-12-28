@@ -1090,7 +1090,8 @@ are finished books, most recently opened first, then unfinished books whose
 progress is at least 50%, including books on hold. At most 12 seeds are used,
 with one work, at most two books by the same author, and one book from a series.
 A seed is matched by title and author, then that product's similar list is
-ranked. A title already on the shelf is left out. Each suggestion names the seed
+ranked. A title already on the shelf is left out. At most nine suggestions are
+returned, for the dashboard's three-by-three shelf. Each suggestion names the seed
 book and whether that seed was finished or still in progress. The suggestion
 itself is then matched on Goodreads by title and author, and `url` opens that
 Goodreads book. If Goodreads has no match, `url` is a Goodreads search for the

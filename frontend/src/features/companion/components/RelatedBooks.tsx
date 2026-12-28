@@ -49,7 +49,7 @@ export function RelatedBooks() {
         enabled: isServeMode(),
         staleTime: 60 * 60 * 1000,
     });
-    const books = query.data?.books ?? [];
+    const books = (query.data?.books ?? []).slice(0, 9);
     if (!query.isLoading && !query.isError && books.length === 0) {
         return null;
     }
@@ -85,11 +85,17 @@ export function RelatedBooks() {
                 </p>
             )}
             {books.length > 0 && (
-                <ul className="flex gap-4 overflow-x-auto pb-1">
+                <ul className="grid grid-cols-3 gap-x-4 gap-y-5">
                     {books.map((book) => {
                         const reason = reasonOf(book);
                         return (
-                            <li key={book.url} className="w-[7.5rem] shrink-0">
+                            <li
+                                key={
+                                    book.asin ||
+                                    `${book.title}|${book.authors.join(',')}`
+                                }
+                                className="min-w-0"
+                            >
                                 <a
                                     href={book.url}
                                     target="_blank"

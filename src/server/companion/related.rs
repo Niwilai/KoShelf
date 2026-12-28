@@ -4,8 +4,9 @@
 //! author, then that product's similar list is ranked. Books already on the
 //! shelf are left out. Each suggestion is then linked to its Goodreads page.
 //! The ranked list is cached so the dashboard does not ask Audible again on
-//! every visit. The Audible id stays on the book so the cover can still be
-//! served after the link points at Goodreads.
+//! every visit. The dashboard shows nine of those titles. The Audible id stays
+//! on the book so the cover can still be served after the link points at
+//! Goodreads.
 
 use super::Companion;
 use anyhow::{Context, Result};
@@ -19,7 +20,7 @@ use std::time::Duration as StdDuration;
 use crate::store::sqlite::repo::rows::RelatedShelfBook;
 
 const SEED_LIMIT: usize = 12;
-const SUGGESTION_LIMIT: usize = 20;
+const SUGGESTION_LIMIT: usize = 9;
 const PROGRESS_FLOOR: f64 = 0.5;
 const HIT_TTL: Duration = Duration::days(7);
 const REQUEST_GAP: StdDuration = StdDuration::from_millis(300);
