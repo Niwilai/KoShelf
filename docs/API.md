@@ -542,6 +542,8 @@ Returns page-level reading heatmap data for a single library item.
 
 ---
 
+Reading displays count a sitting only when it lasted longer than 3 minutes. A sitting is the page history for one book, split when the gap between page reads exceeds five minutes. Shorter sittings stay in `statistics.sqlite3` and are left out of Your Week, the calendar, streaks, statistics, and the book page.
+
 ### `GET /api/reading/summary`
 
 Returns aggregate reading statistics for a time period.

@@ -111,6 +111,7 @@ These flags are shared by both `serve` and `export`:
 - `--day-start-time`: Logical day start time as `HH:MM` (default: `00:00`)
 - `--min-pages-per-day`: Minimum pages read per book per day to be counted in statistics (optional)
 - `--min-time-per-day`: Minimum reading time per book per day to be counted in statistics (e.g., "30s", "15m", "1h", `off`). Default is `30s`.
+- Reading displays, including Your Week, the calendar, streaks, and statistics, count a sitting only when it lasted longer than 3 minutes. The statistics database is left unchanged.
     > **Note:** If both `--min-pages-per-day` and `--min-time-per-day` are provided, a book's data for a day is counted if **either** condition is met for that book on that day. These filters apply **per book per day**, meaning each book must individually meet the threshold for each day to be included in statistics. Since `--min-time-per-day` defaults to `30s`, it is active unless explicitly overridden. Use `--min-time-per-day off` to disable this filter.
 - `--include-all-stats`: By default, statistics are filtered to only include books present in your `--library-path` directories. This prevents deleted books or external files (like Wallabag articles) from skewing your recap and statistics. Use this flag to include statistics for all books in the database, regardless of whether they exist in your library.
 - `--ignore-stable-page-metadata`: Ignore KOReader stable page metadata for page totals and page-based stats scaling. By default, stable metadata is used when available. See [Stable Page Metadata](stable-page-metadata.md) for details.
@@ -364,8 +365,8 @@ the books read on each of those days, most read on top, and compares that week's
 reading time with the seven days before it. Time to Read shows how far a sitting
 of 15 minutes, 30 minutes, an hour, or two hours would take the books marked
 reading, most recently opened first, and then unread books, and remembers the
-sitting you chose. Streaks count days with positive
-recorded reading time; a streak ending yesterday remains active until today ends.
+sitting you chose. Streaks count a day when a sitting lasted longer
+than 3 minutes; a streak ending yesterday remains active until today ends.
 The configured timezone and day-start setting define the reading day. New activity
 appears after syncing the device.
 

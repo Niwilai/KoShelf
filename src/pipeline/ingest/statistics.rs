@@ -4,13 +4,16 @@
 //! tagging and library-item filtering.
 
 use crate::app::config::SiteConfig;
+use crate::shelf::statistics::compute::sessions;
 use crate::shelf::statistics::{PageScaling, StatisticsCalculator};
+use crate::shelf::time_config::TimeConfig;
 use crate::source::koreader::StatisticsParser;
+use crate::source::koreader::types::{PageStat, StatBook, StatisticsData};
 use crate::store::memory::ReadingData;
 use crate::store::sqlite::repo::LibraryRepository;
 use anyhow::Result;
 use log::{info, warn};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 /// Load and process reading statistics using DB queries for filtering and tagging.
@@ -69,6 +72,7 @@ pub async fn load_reading_data(
         .map(|id| id.to_lowercase())
         .collect();
     StatisticsCalculator::populate_completions(&mut data, &config.time_config, &completed_md5s);
+    apply_display_sitting_filter(&mut data, &config.time_config);
 
     let content_type_map = repo.load_content_types_by_id().await?;
     data.tag_content_types(&content_type_map);
@@ -101,6 +105,72 @@ pub async fn load_reading_data(
     sync_reading_stats_to_db(repo, &reading_data).await?;
 
     Ok(Some(reading_data))
+}
+
+/// Keep completions, then drop sittings of three minutes or less from every
+/// reading display. Book totals and completion times follow the sittings that remain.
+fn apply_display_sitting_filter(data: &mut StatisticsData, time_config: &TimeConfig) {
+    let books_with_stats: HashSet<i64> = data
+        .page_stats
+        .iter()
+        .filter(|stat| stat.duration > 0)
+        .map(|stat| stat.id_book)
+        .collect();
+    sessions::retain_display_sittings(&mut data.page_stats);
+
+    let mut time_by_book = HashMap::<i64, i64>::new();
+    let mut pages_by_book = HashMap::<i64, HashSet<i64>>::new();
+    for stat in &data.page_stats {
+        *time_by_book.entry(stat.id_book).or_default() += stat.duration;
+        pages_by_book
+            .entry(stat.id_book)
+            .or_default()
+            .insert(stat.page);
+    }
+
+    let page_stats = data.page_stats.clone();
+    for book in data.books.iter_mut().chain(data.stats_by_md5.values_mut()) {
+        if books_with_stats.contains(&book.id) {
+            book.total_read_time = Some(time_by_book.get(&book.id).copied().unwrap_or(0));
+            book.total_read_pages = Some(
+                pages_by_book
+                    .get(&book.id)
+                    .map(|pages| pages.len() as i64)
+                    .unwrap_or(0),
+            );
+        }
+        refresh_completion_stats(book, &page_stats, time_config);
+    }
+}
+
+fn refresh_completion_stats(
+    book: &mut StatBook,
+    page_stats: &[PageStat],
+    time_config: &TimeConfig,
+) {
+    let Some(completions) = book.completions.as_mut() else {
+        return;
+    };
+    for completion in &mut completions.entries {
+        let stats: Vec<&PageStat> = page_stats
+            .iter()
+            .filter(|stat| {
+                if stat.id_book != book.id || stat.duration <= 0 {
+                    return false;
+                }
+                let day = time_config.format_date(stat.start_time);
+                day >= completion.start_date && day <= completion.end_date
+            })
+            .collect();
+        completion.reading_time = stats.iter().map(|stat| stat.duration).sum();
+        completion.pages_read = stats
+            .iter()
+            .map(|stat| stat.page)
+            .collect::<HashSet<_>>()
+            .len() as i64;
+        let owned: Vec<PageStat> = stats.into_iter().cloned().collect();
+        completion.session_count = sessions::session_count(&owned);
+    }
 }
 
 /// Write `last_open_at` and `total_reading_time_sec` from in-memory
