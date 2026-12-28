@@ -4,7 +4,7 @@ import { HiOutlineBookOpen } from 'react-icons/hi2';
 import { LuRefreshCw, LuSparkles } from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
-import { companionApi, type RelatedBook } from '../api';
+import { companionApi, type RelatedBook, type RelatedBooksData } from '../api';
 
 function RelatedCover({ book }: { book: RelatedBook }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -48,20 +48,26 @@ export function RelatedBooks() {
     const [refreshFailed, setRefreshFailed] = useState(false);
     const query = useQuery({
         queryKey: ['related-books'],
-        queryFn: companionApi.relatedBooks,
+        queryFn: () => companionApi.relatedBooks(),
         enabled: isServeMode(),
         staleTime: 60 * 60 * 1000,
     });
     const books = (query.data?.books ?? []).slice(0, 9);
+    const page = query.data?.page ?? 1;
+    const pages = query.data?.pages ?? 1;
     if (!query.isLoading && !query.isError && books.length === 0) {
         return null;
     }
 
     async function refresh() {
+        await showPage(() => companionApi.refreshRelatedBooks());
+    }
+
+    async function showPage(load: () => Promise<RelatedBooksData>) {
         setRefreshing(true);
         setRefreshFailed(false);
         try {
-            const data = await companionApi.refreshRelatedBooks();
+            const data = await load();
             queryClient.setQueryData(['related-books'], data);
         } catch {
             setRefreshFailed(true);
@@ -152,6 +158,39 @@ export function RelatedBooks() {
                         );
                     })}
                 </ul>
+            )}
+            {pages > 1 && (
+                <nav
+                    className="mt-4 flex items-center justify-center gap-1"
+                    aria-label={translation.get('dashboard-related-pages')}
+                >
+                    {Array.from({ length: pages }, (_, index) => {
+                        const number = index + 1;
+                        const current = number === page;
+                        return (
+                            <button
+                                key={number}
+                                type="button"
+                                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs ${current ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                                aria-label={translation.get(
+                                    'dashboard-related-page',
+                                    { page: number },
+                                )}
+                                aria-current={current ? 'page' : undefined}
+                                disabled={refreshing || query.isLoading}
+                                onClick={() => {
+                                    if (!current) {
+                                        void showPage(() =>
+                                            companionApi.relatedBooks(number),
+                                        );
+                                    }
+                                }}
+                            >
+                                {number}
+                            </button>
+                        );
+                    })}
+                </nav>
             )}
         </section>
     );

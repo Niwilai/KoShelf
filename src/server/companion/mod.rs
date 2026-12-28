@@ -177,10 +177,22 @@ async fn dashboard(State(state): State<ServerState>) -> ApiResult<Json<dashboard
     ))
 }
 
-async fn related_books(State(state): State<ServerState>) -> ApiResult<Json<related::RelatedBooks>> {
-    Ok(Json(
-        companion(&state)?.related_books().await.map_err(internal)?,
-    ))
+#[derive(Deserialize)]
+struct RelatedQuery {
+    page: Option<usize>,
+}
+
+async fn related_books(
+    State(state): State<ServerState>,
+    Query(query): Query<RelatedQuery>,
+) -> ApiResult<Json<related::RelatedBooks>> {
+    let companion = companion(&state)?;
+    let related = if let Some(page) = query.page {
+        companion.related_books_page(page).await
+    } else {
+        companion.related_books().await
+    };
+    Ok(Json(related.map_err(internal)?))
 }
 
 async fn refresh_related_books(

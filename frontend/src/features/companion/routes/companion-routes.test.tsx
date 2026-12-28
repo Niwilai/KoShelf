@@ -405,13 +405,15 @@ it('shows related books from finished titles and books past halfway', async () =
     setup();
     client.setQueryData(['dashboard'], dashboard());
     vi.mocked(api.getReadingSummary).mockResolvedValue(summary(1));
-    vi.mocked(companionApi.relatedBooks).mockResolvedValue({
-        books: Array.from({ length: 10 }, (_, index) => ({
-            title: index === 0 ? 'Coming Home to Yourself' : `Related ${index}`,
+    const relatedPage = (page: number, title: string) => ({
+        page,
+        pages: 3,
+        books: Array.from({ length: 9 }, (_, index) => ({
+            title: index === 0 ? title : `${title} ${index}`,
             authors: ['Osho'],
-            cover_url: `/assets/related-covers/NEW${index}`,
-            url: `https://www.goodreads.com/book/show/${56269054 + index}`,
-            asin: `NEW${index}`,
+            cover_url: `/assets/related-covers/NEW${page}${index}`,
+            url: `https://www.goodreads.com/book/show/${56269054 + page * 10 + index}`,
+            asin: `NEW${page}${index}`,
             reasons: [
                 {
                     id: 'forgiveness',
@@ -421,6 +423,12 @@ it('shows related books from finished titles and books past halfway', async () =
             ],
         })),
     });
+    vi.mocked(companionApi.relatedBooks).mockImplementation(async (page) =>
+        relatedPage(
+            page ?? 1,
+            page === 2 ? 'Second Page Book' : 'Coming Home to Yourself',
+        ),
+    );
     await render(<DashboardRoute />);
     await flush();
     expect(container.textContent).toContain('dashboard-related');
@@ -435,10 +443,34 @@ it('shows related books from finished titles and books past halfway', async () =
     expect(
         container
             .querySelector(
-                'a[href="https://www.goodreads.com/book/show/56269054"] img',
+                'a[href="https://www.goodreads.com/book/show/56269064"] img',
             )
             ?.getAttribute('src'),
-    ).toBe('/assets/related-covers/NEW0');
+    ).toBe('/assets/related-covers/NEW10');
+    const pageButtons = container.querySelectorAll(
+        '[aria-label="dashboard-related-pages"] button',
+    );
+    expect(pageButtons).toHaveLength(3);
+    await act(async () => {
+        pageButtons[1]?.dispatchEvent(
+            new MouseEvent('click', { bubbles: true }),
+        );
+    });
+    await flush();
+    expect(companionApi.relatedBooks).toHaveBeenCalledWith(2);
+    expect(container.textContent).toContain('Second Page Book');
+    expect(container.textContent).not.toContain('Coming Home to Yourself');
+    await act(async () => {
+        container
+            .querySelectorAll(
+                '[aria-label="dashboard-related-pages"] button',
+            )[0]
+            ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await flush();
+    expect(companionApi.relatedBooks).toHaveBeenCalledWith(1);
+    expect(container.textContent).toContain('Coming Home to Yourself');
+    expect(container.textContent).not.toContain('Second Page Book');
     const refresh = container.querySelector(
         'button[aria-label="dashboard-related-refresh"]',
     );

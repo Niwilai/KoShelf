@@ -766,6 +766,8 @@ dashboard-related-help = Suggestions from books you finished and books you are a
 dashboard-related-loading = Looking for related books…
 dashboard-related-error = Related books could not be loaded just now.
 dashboard-related-refresh = Refresh related books
+dashboard-related-pages = Related book pages
+dashboard-related-page = Page { $page }
 dashboard-related-finished = Because you finished { $title }
 dashboard-related-progress = Because you are reading { $title }
 

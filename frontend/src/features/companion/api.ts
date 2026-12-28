@@ -113,6 +113,8 @@ export interface RelatedBook {
 }
 export interface RelatedBooksData {
     books: RelatedBook[];
+    page?: number;
+    pages?: number;
 }
 export const companionApi = {
     insights: (range: InsightsRange) =>
@@ -120,8 +122,10 @@ export const companionApi = {
             `/api/reading-insights?range=${range}`,
         ) as Promise<ReadingInsightsData>,
     dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
-    relatedBooks: () =>
-        fetchJson('/api/related-books') as Promise<RelatedBooksData>,
+    relatedBooks: (page?: number) =>
+        fetchJson(
+            page ? `/api/related-books?page=${page}` : '/api/related-books',
+        ) as Promise<RelatedBooksData>,
     refreshRelatedBooks: () =>
         fetchJson('/api/related-books', {
             method: 'POST',

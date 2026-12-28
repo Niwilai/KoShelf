@@ -4,9 +4,10 @@
 //! author, then that product's similar list is ranked. Books already on the
 //! shelf are left out. Each suggestion is then linked to its Goodreads page.
 //! The ranked list is cached so the dashboard does not ask Audible again on
-//! every visit. The dashboard shows nine of those titles. A refresh moves on to
-//! the next nine. The Audible id stays on the book so the cover can still be
-//! served after the link points at Goodreads.
+//! every visit. The dashboard shows nine of those titles, across three pages.
+//! A page number returns to an earlier page, and a refresh moves on to the next
+//! nine. The Audible id stays on the book so the cover can still be served
+//! after the link points at Goodreads.
 
 use super::Companion;
 use anyhow::{Context, Result};
@@ -21,6 +22,8 @@ use crate::store::sqlite::repo::rows::RelatedShelfBook;
 
 const SEED_LIMIT: usize = 12;
 const SUGGESTION_LIMIT: usize = 9;
+const PAGE_LIMIT: usize = 3;
+const POOL_LIMIT: usize = SUGGESTION_LIMIT * PAGE_LIMIT;
 const PROGRESS_FLOOR: f64 = 0.5;
 const HIT_TTL: Duration = Duration::days(7);
 const REQUEST_GAP: StdDuration = StdDuration::from_millis(300);
@@ -36,6 +39,14 @@ const COVER_HOSTS: &[&str] = &[
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct RelatedBooks {
     pub books: Vec<RelatedBook>,
+    #[serde(default = "first_page")]
+    pub page: usize,
+    #[serde(default)]
+    pub pages: usize,
+}
+
+fn first_page() -> usize {
+    1
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -43,6 +54,8 @@ struct RelatedCache {
     books: Vec<RelatedBook>,
     #[serde(default)]
     offset: usize,
+    #[serde(default)]
+    pooled: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -107,24 +120,37 @@ struct CoverCacheRow {
 
 impl Companion {
     pub async fn related_books(&self) -> Result<RelatedBooks> {
-        self.load_related_books(false).await
+        self.load_related_books(false, None).await
     }
 
     pub async fn refresh_related_books(&self) -> Result<RelatedBooks> {
-        self.load_related_books(true).await
+        self.load_related_books(true, None).await
     }
 
-    async fn load_related_books(&self, refresh: bool) -> Result<RelatedBooks> {
+    pub async fn related_books_page(&self, page: usize) -> Result<RelatedBooks> {
+        self.load_related_books(false, Some(page.max(1))).await
+    }
+
+    async fn load_related_books(
+        &self,
+        refresh: bool,
+        requested_page: Option<usize>,
+    ) -> Result<RelatedBooks> {
         let shelf = load_shelf(self).await?;
         let seeds = select_seeds(&shelf);
         if seeds.is_empty() {
-            return Ok(RelatedBooks { books: Vec::new() });
+            return Ok(RelatedBooks {
+                books: Vec::new(),
+                page: 1,
+                pages: 0,
+            });
         }
         let key = cache_key(&seeds);
         let now = Utc::now();
         if !refresh
+            && requested_page.is_none()
             && let Some(cached) = read_cache(&self.pool, &key, now).await?
-            && cached.books.len() > SUGGESTION_LIMIT
+            && cached.pooled
         {
             return self.present_page(&key, cached).await;
         }
@@ -132,16 +158,18 @@ impl Companion {
         let _guard = self.related_gate.lock().await;
         let now = Utc::now();
         if !refresh
+            && requested_page.is_none()
             && let Some(cached) = read_cache(&self.pool, &key, now).await?
-            && cached.books.len() > SUGGESTION_LIMIT
+            && cached.pooled
         {
             return self.present_page(&key, cached).await;
         }
 
         let cached = read_cache(&self.pool, &key, now).await?;
-        let mut cache = if let Some(cache) = cached.clone()
-            && cache.books.len() > SUGGESTION_LIMIT
+        let mut cache = if let Some(mut cache) = cached.clone()
+            && (cache.pooled || cache.books.len() > SUGGESTION_LIMIT)
         {
+            cache.pooled = true;
             cache
         } else {
             let seeds_for_lookup = seeds.clone();
@@ -152,9 +180,13 @@ impl Companion {
             RelatedCache {
                 books: rank_suggestions(&seeds, &answers, &shelf),
                 offset: cached.as_ref().map(|cache| cache.offset).unwrap_or(0),
+                pooled: true,
             }
         };
-        if refresh {
+        clamp_cache(&mut cache);
+        if let Some(page) = requested_page {
+            cache.offset = offset_for_page(&cache.books, page);
+        } else if refresh {
             cache.offset = next_offset(&cache.books, cache.offset);
         }
         write_cache(&self.pool, &key, &cache, Utc::now()).await?;
@@ -162,8 +194,11 @@ impl Companion {
     }
 
     async fn present_page(&self, key: &str, mut cache: RelatedCache) -> Result<RelatedBooks> {
+        clamp_cache(&mut cache);
         let page = RelatedBooks {
             books: page_books(&cache.books, cache.offset),
+            page: cache.offset / SUGGESTION_LIMIT + 1,
+            pages: page_count(cache.books.len()),
         };
         let (shown, linked, changed) = self.link_to_goodreads(page).await?;
         if changed {
@@ -180,7 +215,10 @@ impl Companion {
             }
             write_cache(&self.pool, key, &cache, Utc::now()).await?;
         }
-        self.with_local_covers(shown).await
+        let mut shown = self.with_local_covers(shown).await?;
+        shown.page = cache.offset / SUGGESTION_LIMIT + 1;
+        shown.pages = page_count(cache.books.len());
+        Ok(shown)
     }
 
     async fn link_to_goodreads(
@@ -561,7 +599,38 @@ fn rank_suggestions(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| left.0.title.cmp(&right.0.title))
     });
-    ranked.into_iter().map(|(book, _)| book).collect()
+    ranked
+        .into_iter()
+        .take(POOL_LIMIT)
+        .map(|(book, _)| book)
+        .collect()
+}
+
+fn page_count(len: usize) -> usize {
+    if len == 0 {
+        0
+    } else {
+        len.div_ceil(SUGGESTION_LIMIT).min(PAGE_LIMIT)
+    }
+}
+
+fn offset_for_page(books: &[RelatedBook], page: usize) -> usize {
+    let pages = page_count(books.len()).max(1);
+    let page = page.clamp(1, pages);
+    (page - 1) * SUGGESTION_LIMIT
+}
+
+fn clamp_cache(cache: &mut RelatedCache) {
+    cache.books.truncate(POOL_LIMIT);
+    if cache.books.is_empty() {
+        cache.offset = 0;
+        return;
+    }
+    let last = offset_for_page(&cache.books, page_count(cache.books.len()));
+    cache.offset = (cache.offset / SUGGESTION_LIMIT) * SUGGESTION_LIMIT;
+    if cache.offset > last {
+        cache.offset = last;
+    }
 }
 
 fn page_books(books: &[RelatedBook], offset: usize) -> Vec<RelatedBook> {
@@ -1001,6 +1070,31 @@ mod tests {
             ["Book 9", "Book 10", "Book 11"]
         );
         assert_eq!(next_offset(&books, next), 0);
+        assert_eq!(offset_for_page(&books, 1), 0);
+        assert_eq!(page_count(27), 3);
+        assert_eq!(page_count(28), 3);
+        let pages: Vec<RelatedBook> = (0..27)
+            .map(|index| RelatedBook {
+                title: format!("Book {index}"),
+                authors: vec!["Author".into()],
+                cover_url: None,
+                url: format!("https://www.audible.com/pd/B00PAGE{index:02}"),
+                asin: format!("B00PAGE{index:02}"),
+                reasons: Vec::new(),
+            })
+            .collect();
+        assert_eq!(offset_for_page(&pages, 3), 18);
+        assert_eq!(offset_for_page(&pages, 1), 0);
+        assert_eq!(page_books(&pages, 18)[0].title, "Book 18");
+        assert_eq!(page_books(&pages, 0)[0].title, "Book 0");
+        let mut cache = RelatedCache {
+            books: pages,
+            offset: 36,
+            pooled: false,
+        };
+        clamp_cache(&mut cache);
+        assert_eq!(cache.books.len(), 27);
+        assert_eq!(cache.offset, 18);
     }
 
     #[test]

@@ -1056,7 +1056,7 @@ POST and PUT requests require `X-KoShelf-Request: 1`.
 | `POST /api/sync/bookorbit` | JSON `{ "item_ids": ["…"] }`. Exchanges reading positions for those books only (no highlights). Returns 202, 400 if `item_ids` is empty or none of them have a position, or 409 if BookOrbit is not configured or a sync is already running. A BookOrbit run may queue sidecar writes; it does not wait for the send queue to be empty |
 | `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
 | `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
-| `GET /api/related-books` | `{ "books": [ ... ] }` of titles similar to finished books and books at least halfway. Each book has `title`, `authors`, `cover_url`, `url`, `asin`, and `reasons` (`id`, `title`, `kind` of `finished` or `progress`). `url` is the Goodreads book page, or a Goodreads search when no match is found. `asin` is the Audible id used for the cover. `cover_url` is `/assets/related-covers/{asin}` when Audible has a cover. Owned titles are omitted. The ranked list is cached in `koshelf.sqlite` for seven days |
+| `GET /api/related-books` | `{ "books": [ ... ], "page": 1, "pages": 3 }` of titles similar to finished books and books at least halfway. Each book has `title`, `authors`, `cover_url`, `url`, `asin`, and `reasons` (`id`, `title`, `kind` of `finished` or `progress`). `url` is the Goodreads book page, or a Goodreads search when no match is found. `asin` is the Audible id used for the cover. `cover_url` is `/assets/related-covers/{asin}` when Audible has a cover. Owned titles are omitted. The ranked list is cached in `koshelf.sqlite` for seven days. `GET /api/related-books?page=2` returns that page, including a return to page 1 |
 | `POST /api/related-books` | Returns the next nine related books from the ranked list, and the same shape as `GET /api/related-books` |
 | `GET /assets/related-covers/{asin}` | The related-book cover image. KoShelf fetches it from Audible and caches the bytes in `koshelf.sqlite` |
 
@@ -1091,14 +1091,16 @@ are finished books, most recently opened first, then unfinished books whose
 progress is at least 50%, including books on hold. At most 12 seeds are used,
 with one work, at most two books by the same author, and one book from a series.
 A seed is matched by title and author, then that product's similar list is
-ranked. A title already on the shelf is left out. At most nine suggestions are
-returned, for the dashboard's three-by-three shelf. Each suggestion names the seed
+ranked. A title already on the shelf is left out. At most 27 suggestions are
+kept, as three pages of nine for the dashboard's three-by-three shelf. Each
+response returns one page, with `page` and `pages`. `GET /api/related-books?page=1`
+returns the first page again. Each suggestion names the seed
 book and whether that seed was finished or still in progress. The suggestion
 itself is then matched on Goodreads by title and author, and `url` opens that
 Goodreads book. If Goodreads has no match, `url` is a Goodreads search for the
 title and author. The Audible id is kept only for the cover. Covers are served
 from KoShelf at `/assets/related-covers/{asin}`, because the page only loads
-images from this server. The ranked list can be longer than nine. `POST /api/related-books`
+images from this server. `POST /api/related-books`
 returns the next nine suggestions, and starts that list again after the last page.
 
 `GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
