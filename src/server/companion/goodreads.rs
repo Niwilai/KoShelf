@@ -453,7 +453,9 @@ fn title_contains_phrase(longer: &str, shorter: &str) -> bool {
     if needle.len() < 2 || haystack.len() < needle.len() {
         return false;
     }
-    haystack.windows(needle.len()).any(|window| window == needle.as_slice())
+    haystack
+        .windows(needle.len())
+        .any(|window| window == needle.as_slice())
 }
 
 fn title_extends(longer: &str, shorter: &str) -> bool {
@@ -797,7 +799,11 @@ mod tests {
         );
         let chosen = choose_autocomplete(
             &items,
-            &book("... trotzdem Ja zum Leben sagen", &["Viktor E. Frankl"], &[]),
+            &book(
+                "... trotzdem Ja zum Leben sagen",
+                &["Viktor E. Frankl"],
+                &[],
+            ),
             false,
         )
         .expect("Frankl");
