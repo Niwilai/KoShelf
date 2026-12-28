@@ -46,6 +46,7 @@ vi.mock('../api', () => ({
     companionApi: {
         dashboard: vi.fn(),
         relatedBooks: vi.fn(async () => ({ books: [] })),
+        refreshRelatedBooks: vi.fn(async () => ({ books: [] })),
         readingGoal: vi.fn(async () => ({ target: null })),
         setReadingGoal: vi.fn(async (target: number) => ({ target })),
         review: vi.fn(),
@@ -438,6 +439,35 @@ it('shows related books from finished titles and books past halfway', async () =
             )
             ?.getAttribute('src'),
     ).toBe('/assets/related-covers/NEW0');
+    const refresh = container.querySelector(
+        'button[aria-label="dashboard-related-refresh"]',
+    );
+    expect(refresh).not.toBeNull();
+    vi.mocked(companionApi.refreshRelatedBooks).mockResolvedValue({
+        books: [
+            {
+                title: 'A Fresh Suggestion',
+                authors: ['Osho'],
+                cover_url: '/assets/related-covers/NEWF',
+                url: 'https://www.goodreads.com/book/show/1',
+                asin: 'NEWFRESH',
+                reasons: [
+                    {
+                        id: 'forgiveness',
+                        title: 'Forgiveness',
+                        kind: 'progress',
+                    },
+                ],
+            },
+        ],
+    });
+    await act(async () => {
+        refresh?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await flush();
+    expect(companionApi.refreshRelatedBooks).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain('A Fresh Suggestion');
+    expect(container.textContent).not.toContain('Coming Home to Yourself');
 });
 
 it('draws one books-left mark for each book still ahead', async () => {

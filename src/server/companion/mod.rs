@@ -80,7 +80,10 @@ impl Companion {
 pub fn routes() -> Router<ServerState> {
     Router::new()
         .route("/api/dashboard", get(dashboard))
-        .route("/api/related-books", get(related_books))
+        .route(
+            "/api/related-books",
+            get(related_books).post(refresh_related_books),
+        )
         .route("/assets/related-covers/{asin}", get(related_cover))
         .route("/api/reading-insights", get(reading_insights))
         .route("/api/review", get(queue))
@@ -177,6 +180,17 @@ async fn dashboard(State(state): State<ServerState>) -> ApiResult<Json<dashboard
 async fn related_books(State(state): State<ServerState>) -> ApiResult<Json<related::RelatedBooks>> {
     Ok(Json(
         companion(&state)?.related_books().await.map_err(internal)?,
+    ))
+}
+
+async fn refresh_related_books(
+    State(state): State<ServerState>,
+) -> ApiResult<Json<related::RelatedBooks>> {
+    Ok(Json(
+        companion(&state)?
+            .refresh_related_books()
+            .await
+            .map_err(internal)?,
     ))
 }
 

@@ -725,6 +725,7 @@ dashboard-related = Ähnliche Bücher
 dashboard-related-help = Vorschläge zu Büchern, die du zu Ende gelesen hast, und zu Büchern, die du mindestens zur Hälfte gelesen hast.
 dashboard-related-loading = Ähnliche Bücher werden gesucht…
 dashboard-related-error = Ähnliche Bücher konnten gerade nicht geladen werden.
+dashboard-related-refresh = Ähnliche Bücher aktualisieren
 dashboard-related-finished = Weil du { $title } zu Ende gelesen hast
 dashboard-related-progress = Weil du { $title } liest
 

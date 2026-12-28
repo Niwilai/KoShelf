@@ -122,6 +122,10 @@ export const companionApi = {
     dashboard: () => fetchJson('/api/dashboard') as Promise<DashboardData>,
     relatedBooks: () =>
         fetchJson('/api/related-books') as Promise<RelatedBooksData>,
+    refreshRelatedBooks: () =>
+        fetchJson('/api/related-books', {
+            method: 'POST',
+        }) as Promise<RelatedBooksData>,
     readingGoal: () =>
         fetchJson('/api/reading-goal') as Promise<ReadingGoalData>,
     setReadingGoal: (target: number) =>

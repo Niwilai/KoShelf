@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HiOutlineBookOpen } from 'react-icons/hi2';
-import { LuSparkles } from 'react-icons/lu';
+import { LuRefreshCw, LuSparkles } from 'react-icons/lu';
 import { isServeMode } from '../../../shared/api';
 import { translation } from '../../../shared/i18n';
 import { companionApi, type RelatedBook } from '../api';
@@ -43,6 +43,9 @@ function reasonOf(book: RelatedBook): string | null {
 }
 
 export function RelatedBooks() {
+    const queryClient = useQueryClient();
+    const [refreshing, setRefreshing] = useState(false);
+    const [refreshFailed, setRefreshFailed] = useState(false);
     const query = useQuery({
         queryKey: ['related-books'],
         queryFn: companionApi.relatedBooks,
@@ -52,6 +55,19 @@ export function RelatedBooks() {
     const books = (query.data?.books ?? []).slice(0, 9);
     if (!query.isLoading && !query.isError && books.length === 0) {
         return null;
+    }
+
+    async function refresh() {
+        setRefreshing(true);
+        setRefreshFailed(false);
+        try {
+            const data = await companionApi.refreshRelatedBooks();
+            queryClient.setQueryData(['related-books'], data);
+        } catch {
+            setRefreshFailed(true);
+        } finally {
+            setRefreshing(false);
+        }
     }
 
     return (
@@ -70,6 +86,21 @@ export function RelatedBooks() {
                 >
                     {translation.get('dashboard-related')}
                 </h3>
+                <button
+                    type="button"
+                    className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:opacity-60"
+                    aria-label={translation.get('dashboard-related-refresh')}
+                    title={translation.get('dashboard-related-refresh')}
+                    disabled={refreshing || query.isLoading}
+                    onClick={() => {
+                        void refresh();
+                    }}
+                >
+                    <LuRefreshCw
+                        className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
+                        aria-hidden="true"
+                    />
+                </button>
             </header>
             <p className="mb-4 text-sm text-muted-foreground">
                 {translation.get('dashboard-related-help')}
@@ -79,7 +110,7 @@ export function RelatedBooks() {
                     {translation.get('dashboard-related-loading')}
                 </p>
             )}
-            {query.isError && (
+            {(query.isError || refreshFailed) && (
                 <p className="py-4 text-sm text-muted-foreground">
                     {translation.get('dashboard-related-error')}
                 </p>

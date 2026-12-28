@@ -1057,6 +1057,7 @@ POST and PUT requests require `X-KoShelf-Request: 1`.
 | `GET /api/reading-goal` | `{ "target": 12 }` or `{ "target": null }` when no goal is set |
 | `PUT /api/reading-goal` | JSON `{ "target": 12 }`, an integer from 1 to 999. Returns the saved goal. Other values return 400 |
 | `GET /api/related-books` | `{ "books": [ ... ] }` of titles similar to finished books and books at least halfway. Each book has `title`, `authors`, `cover_url`, `url`, `asin`, and `reasons` (`id`, `title`, `kind` of `finished` or `progress`). `url` is the Goodreads book page, or a Goodreads search when no match is found. `asin` is the Audible id used for the cover. `cover_url` is `/assets/related-covers/{asin}` when Audible has a cover. Owned titles are omitted. The ranked list is cached in `koshelf.sqlite` for seven days |
+| `POST /api/related-books` | Returns the next nine related books from the ranked list, and the same shape as `GET /api/related-books` |
 | `GET /assets/related-covers/{asin}` | The related-book cover image. KoShelf fetches it from Audible and caches the bytes in `koshelf.sqlite` |
 
 The reading goal is a single row in `koshelf.sqlite`. It is not tied to a year, so the same number is used until it is replaced. Replacing `library.sqlite` does not remove it.
@@ -1097,7 +1098,8 @@ itself is then matched on Goodreads by title and author, and `url` opens that
 Goodreads book. If Goodreads has no match, `url` is a Goodreads search for the
 title and author. The Audible id is kept only for the cover. Covers are served
 from KoShelf at `/assets/related-covers/{asin}`, because the page only loads
-images from this server.
+images from this server. The ranked list can be longer than nine. `POST /api/related-books`
+returns the next nine suggestions, and starts that list again after the last page.
 
 `GET /api/reading-insights?range=90` (serve mode) returns reading-time distributions.
 `range` accepts `30`, `90` (default), `365`, or `all`; other values return HTTP 400.

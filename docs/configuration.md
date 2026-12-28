@@ -302,7 +302,7 @@ Stop any other KoShelf process that is using the same data path first. Leave `--
 
 **Books left for your life** sits beside that goal. It multiplies the books finished in the last 365 days by the years from the saved age to the saved end age, then draws a grid with one mark for each remaining book. The ages default to 40 and 80 and stay in the browser.
 
-**Related books** is a dashboard shelf of nine titles, in three columns, similar to books you finished and books you are at least halfway through, including books on hold. KoShelf looks those titles up on Audible, drops books already on the shelf, and caches the ranked list in `koshelf.sqlite` for seven days. Each suggestion opens its Goodreads page. Cover images are fetched by KoShelf and served from `/assets/related-covers/`.
+**Related books** is a dashboard shelf of nine titles, in three columns, similar to books you finished and books you are at least halfway through, including books on hold. KoShelf looks those titles up on Audible, drops books already on the shelf, and caches the ranked list in `koshelf.sqlite` for seven days. Each suggestion opens its Goodreads page. The round arrow on the shelf shows the next nine suggestions. Cover images are fetched by KoShelf and served from `/assets/related-covers/`.
 
 **Highlight review** offers five highlights each day in serve mode. “Show tomorrow”
 reschedules one day later; “Remembered” starts at seven days and doubles up to 90
