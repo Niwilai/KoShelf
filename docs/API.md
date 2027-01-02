@@ -200,7 +200,7 @@ Returns all library items with optional filtering and sorting.
 | `title` | string | Item title |
 | `authors` | string[] | List of authors |
 | `series` | object? | Series info with `name` (string) and optional `index` (string) |
-| `status` | string | One of: `reading`, `complete`, `abandoned`, `unknown` |
+| `status` | string | One of: `reading`, `complete`, `abandoned`, `dnf`, `unknown`. `abandoned` is On Hold. `dnf` is Did not finish. |
 | `progress_percentage` | number? | Reading progress 0–100 |
 | `rating` | number? | User rating (typically 0–5) |
 | `annotation_count` | number | Number of annotations |
@@ -379,7 +379,7 @@ All fields use three-state patch semantics: omit the field to leave it unchanged
 |-------|------|-------------|
 | `review_note` | string? | User review / summary note. `null` clears it |
 | `rating` | number? | Rating 0–5. `0` or `null` clears the rating |
-| `status` | string? | One of: `reading`, `complete`, `abandoned` |
+| `status` | string? | One of: `reading`, `complete`, `abandoned`, `dnf` |
 
 **Response:** 204 No Content
 
@@ -1088,7 +1088,7 @@ application DB.
 
 `GET /api/related-books` (serve mode) looks up similar titles from Audible. Seeds
 are finished books, most recently opened first, then unfinished books whose
-progress is at least 50%, including books on hold. At most 12 seeds are used,
+progress is at least 50%, including books on hold and books marked did not finish. At most 12 seeds are used,
 with one work, at most two books by the same author, and one book from a series.
 A seed is matched by title and author, then that product's similar list is
 ranked. A title already on the shelf is left out. At most 27 suggestions are
