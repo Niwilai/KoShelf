@@ -29,6 +29,7 @@ function started(item: LibraryListItem): boolean {
     return (
         item.status === 'reading' ||
         item.status === 'abandoned' ||
+        item.status === 'dnf' ||
         item.status === 'complete' ||
         progressOf(item) > 0
     );
@@ -59,7 +60,7 @@ export function buildStopBands(items: readonly LibraryListItem[]): StopBands {
     };
 
     for (const item of items) {
-        if (item.status !== 'abandoned') continue;
+        if (item.status !== 'abandoned' && item.status !== 'dnf') continue;
         stopped[stopBandOf(progressOf(item))].push(item);
     }
 

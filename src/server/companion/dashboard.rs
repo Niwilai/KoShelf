@@ -573,6 +573,7 @@ mod tests {
             source("long", "unknown", None, None, Some(400)),
             source("done", "complete", Some(1.0), Some("2026-12-10"), Some(100)),
             source("held", "abandoned", Some(0.9), Some("2026-12-21"), Some(80)),
+            source("stopped", "dnf", Some(0.4), Some("2026-12-22"), Some(80)),
         ];
         let books = time_to_read_books(&sources, Some(&stats));
         assert_eq!(

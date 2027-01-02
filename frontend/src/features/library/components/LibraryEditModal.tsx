@@ -10,6 +10,7 @@ import { HiOutlineBookOpen } from 'react-icons/hi2';
 import {
     LuBan,
     LuBookOpen,
+    LuCircleSlash,
     LuCheck,
     LuFileText,
     LuImage,
@@ -81,6 +82,15 @@ const STATUS_OPTIONS: ReadonlyArray<{
             'bg-red-500/20 dark:bg-linear-to-br dark:from-red-500 dark:to-red-600',
         iconClassName: 'text-red-600 dark:text-foreground',
         icon: LuBan,
+    },
+    {
+        value: 'dnf',
+        labelKey: 'status.did-not-finish',
+        active: 'bg-slate-50 dark:bg-slate-500/10 border-slate-300 dark:border-slate-500/30 text-slate-700 dark:text-slate-300',
+        iconContainer:
+            'bg-slate-500/20 dark:bg-linear-to-br dark:from-slate-500 dark:to-slate-600',
+        iconClassName: 'text-slate-600 dark:text-foreground',
+        icon: LuCircleSlash,
     },
 ];
 

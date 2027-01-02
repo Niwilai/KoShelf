@@ -5,6 +5,7 @@ export type LibraryCollection = 'books' | 'comics';
 export const LIBRARY_SECTION_KEYS = [
     'reading',
     'abandoned',
+    'dnf',
     'completed',
     'unread',
 ] as const;
@@ -20,6 +21,7 @@ export const LIBRARY_FILTER_VALUES = [
     'reading',
     'completed',
     'abandoned',
+    'dnf',
     'unread',
 ] as const;
 
@@ -38,6 +40,7 @@ export type GoodreadsRatingById = ReadonlyMap<string, number | null>;
 const DEFAULT_SECTION_STATE: LibrarySectionVisibilityState = {
     reading: true,
     abandoned: false,
+    dnf: false,
     completed: true,
     unread: true,
 };
@@ -88,6 +91,10 @@ export function sectionFromLibraryItem(
 
     if (item.status === 'abandoned') {
         return 'abandoned';
+    }
+
+    if (item.status === 'dnf') {
+        return 'dnf';
     }
 
     return 'unread';
@@ -161,6 +168,7 @@ export function bucketLibraryItems(
     const buckets: LibrarySectionBuckets = {
         reading: [],
         abandoned: [],
+        dnf: [],
         completed: [],
         unread: [],
     };

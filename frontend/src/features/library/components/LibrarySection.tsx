@@ -19,6 +19,7 @@ type LibrarySectionProps = {
 const SECTION_BADGES: Record<LibrarySectionKey, string> = {
     reading: 'from-primary-500 to-primary-600',
     abandoned: 'from-orange-400 to-orange-600',
+    dnf: 'from-slate-500 to-slate-600',
     completed: 'from-green-500 to-green-600',
     unread: 'from-orange-500 to-orange-600',
 };
@@ -26,6 +27,7 @@ const SECTION_BADGES: Record<LibrarySectionKey, string> = {
 const DEFAULT_VISIBILITY: Record<LibrarySectionKey, boolean> = {
     reading: true,
     abandoned: false,
+    dnf: false,
     completed: true,
     unread: true,
 };

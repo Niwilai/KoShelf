@@ -576,6 +576,7 @@ pub enum BookStatus {
     Reading,
     Complete,
     Abandoned,
+    Dnf,
     #[serde(other)]
     Unknown,
 }
@@ -586,6 +587,7 @@ impl std::fmt::Display for BookStatus {
             BookStatus::Reading => write!(f, "reading"),
             BookStatus::Complete => write!(f, "complete"),
             BookStatus::Abandoned => write!(f, "abandoned"),
+            BookStatus::Dnf => write!(f, "dnf"),
             BookStatus::Unknown => write!(f, "unknown"),
         }
     }

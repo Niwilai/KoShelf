@@ -995,10 +995,18 @@ mod tests {
                 Some(0.8),
                 "2026-12-01",
             ),
+            book(
+                "stopped",
+                "Stopped Book",
+                "Eve",
+                "dnf",
+                Some(0.7),
+                "2026-12-05",
+            ),
         ];
         let seeds = select_seeds(&shelf);
         let ids: Vec<_> = seeds.iter().map(|seed| seed.id.as_str()).collect();
-        assert_eq!(ids, ["done", "held", "half"]);
+        assert_eq!(ids, ["done", "held", "stopped", "half"]);
         assert_eq!(seeds[0].kind, RelatedKind::Finished);
         assert_eq!(seeds[1].kind, RelatedKind::Progress);
     }

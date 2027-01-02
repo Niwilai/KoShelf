@@ -139,7 +139,8 @@ export function LibraryCard({
                     </div>
 
                     {(sectionKey === 'reading' ||
-                        sectionKey === 'abandoned') && (
+                        sectionKey === 'abandoned' ||
+                        sectionKey === 'dnf') && (
                         <div
                             className="book-progress-bar progress-reading"
                             style={{ width: `${progressPercentage}%` }}

@@ -38,6 +38,12 @@ describe('buildStopBands', () => {
                 progress_percentage: 0.51,
             }),
             item({
+                id: 'f',
+                title: 'Sisyphos',
+                status: 'dnf',
+                progress_percentage: 0.3,
+            }),
+            item({
                 id: 'd',
                 title: 'Done',
                 status: 'complete',
@@ -46,13 +52,16 @@ describe('buildStopBands', () => {
             item({ id: 'e', title: 'Unread', status: 'unknown' }),
         ]);
 
-        expect(bands.funnel.map((step) => step.count)).toEqual([4, 3, 2, 1, 1]);
+        expect(bands.funnel.map((step) => step.count)).toEqual([5, 4, 2, 1, 1]);
         expect(bands.stopped['before-quarter'].map((book) => book.id)).toEqual([
             'a',
+        ]);
+        expect(bands.stopped['quarter-half'].map((book) => book.id)).toEqual([
+            'f',
         ]);
         expect(
             bands.stopped['half-three-quarters'].map((book) => book.id),
         ).toEqual(['c']);
-        expect(bands.stoppedCount).toBe(2);
+        expect(bands.stoppedCount).toBe(3);
     });
 });
