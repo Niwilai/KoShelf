@@ -170,6 +170,11 @@ page-bookmark = Signet de page
 highlights-quotes = Surlignages & Citations
 additional-information = Informations supplémentaires
 reading-progress = Progression de lecture
+library-card-annotations = { $count ->
+    [one] { $count } annotation
+   *[other] { $count } annotations
+}
+library-card-progress = { $percent } %
 page-number = Page { $count }
 last-read = Dernière lecture
 pages = { $count ->

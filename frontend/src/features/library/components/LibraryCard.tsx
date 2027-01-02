@@ -58,6 +58,18 @@ export function LibraryCard({
     const goodreadsCount = goodreadsQuery.data?.rating_count ?? 0;
     const progressPercentage = toProgressPercentage(item.progress_percentage);
     const seriesDisplay = formatSeriesDisplay(item.series);
+    const showProgress =
+        sectionKey === 'reading' ||
+        sectionKey === 'abandoned' ||
+        sectionKey === 'dnf' ||
+        sectionKey === 'completed';
+    const progressLabel = translation.get('library-card-progress', {
+        percent: progressPercentage,
+    });
+    const annotationsLabel = translation.get(
+        'library-card-annotations',
+        annotationCount,
+    );
 
     const {
         imageRef,
@@ -75,15 +87,34 @@ export function LibraryCard({
         const title = primaryAuthor
             ? `${item.title} ${translation.get('by')} ${primaryAuthor}`
             : item.title;
+        const parts = [title];
+        if (annotationCount > 0) {
+            parts.push(annotationsLabel);
+        }
+        if (showProgress) {
+            parts.push(progressLabel);
+        }
         if (goodreadsText === null) {
-            return title;
+            return parts.join(', ');
         }
         const ratingLabel = `${translation.get('goodreads-rating')} ${goodreadsText}`;
+        parts.push(ratingLabel);
         if (goodreadsCount > 0) {
-            return `${title}, ${ratingLabel}, ${translation.get('goodreads-ratings-count', goodreadsCount)}`;
+            parts.push(
+                translation.get('goodreads-ratings-count', goodreadsCount),
+            );
         }
-        return `${title}, ${ratingLabel}`;
-    }, [goodreadsCount, goodreadsText, item.title, primaryAuthor]);
+        return parts.join(', ');
+    }, [
+        annotationCount,
+        annotationsLabel,
+        goodreadsCount,
+        goodreadsText,
+        item.title,
+        primaryAuthor,
+        progressLabel,
+        showProgress,
+    ]);
     const detailReturnState = createDetailReturnState(
         location.pathname,
         location.search,
@@ -154,18 +185,6 @@ export function LibraryCard({
                         </div>
                     )}
 
-                    {annotationCount > 0 && (
-                        <div className="absolute top-2 right-2 bg-blue-600 border border-blue-400/30 text-white text-xs px-2 py-1 rounded-lg shadow-lg backdrop-blur-xs flex items-center space-x-1">
-                            <FaHighlighter
-                                className="w-3 h-3"
-                                aria-hidden="true"
-                            />
-                            <span className="font-medium">
-                                {annotationCount}
-                            </span>
-                        </div>
-                    )}
-
                     {goodreadsText !== null && (
                         <div
                             className={`absolute left-2 ${item.availability === 'archived' || item.availability === 'metadata' ? 'bottom-8' : 'bottom-2'} bg-black/75 text-white text-xs px-1.5 py-0.5 rounded-md shadow-lg flex items-center gap-1`}
@@ -205,6 +224,32 @@ export function LibraryCard({
                             </span>
                         </div>
                     )}
+                </div>
+                <div className="flex min-h-7 items-center justify-between gap-2 px-2 py-1.5 text-xs text-muted-foreground">
+                    {annotationCount > 0 ? (
+                        <span
+                            className="inline-flex items-center gap-1"
+                            title={annotationsLabel}
+                        >
+                            <FaHighlighter
+                                className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400"
+                                aria-hidden="true"
+                            />
+                            <span className="font-medium tabular-nums text-foreground">
+                                {annotationCount}
+                            </span>
+                        </span>
+                    ) : (
+                        <span aria-hidden="true" />
+                    )}
+                    {showProgress ? (
+                        <span
+                            className="font-medium tabular-nums text-foreground"
+                            title={progressLabel}
+                        >
+                            {progressLabel}
+                        </span>
+                    ) : null}
                 </div>
             </Link>
         </article>

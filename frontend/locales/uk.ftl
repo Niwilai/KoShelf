@@ -184,6 +184,13 @@ page-bookmark = Закладка сторінки
 highlights-quotes = Виділення та цитати
 additional-information = Додаткова інформація
 reading-progress = Прогрес читання
+library-card-annotations = { $count ->
+    [one] { $count } анотація
+    [few] { $count } анотації
+    [many] { $count } анотацій
+   *[other] { $count } анотацій
+}
+library-card-progress = { $percent }%
 page-number = Сторінка { $count }
 last-read = Останнє читання
 pages = { $count ->

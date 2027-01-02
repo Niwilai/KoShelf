@@ -155,6 +155,10 @@ page-bookmark = Oldal könyvjelző
 highlights-quotes = Kiemelések és idézetek
 additional-information = További információk
 reading-progress = Olvasási folyamat
+library-card-annotations = { $count ->
+   *[other] { $count } jegyzet
+}
+library-card-progress = { $percent }%
 page-number = { $count }. oldal
 last-read = Utoljára olvasva
 pages = { $count ->

@@ -184,6 +184,13 @@ page-bookmark = Закладка страницы
 highlights-quotes = Выделения и цитаты
 additional-information = Дополнительная информация
 reading-progress = Прогресс чтения
+library-card-annotations = { $count ->
+    [one] { $count } аннотация
+    [few] { $count } аннотации
+    [many] { $count } аннотаций
+   *[other] { $count } аннотаций
+}
+library-card-progress = { $percent }%
 page-number = Страница { $count }
 last-read = Последнее чтение
 pages = { $count ->
